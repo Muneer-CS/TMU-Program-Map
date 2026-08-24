@@ -10,6 +10,7 @@
     "build": "vinext build",
     "build:pages": "vite build --config vite.pages.config.ts",
     "data:site": "node research/scripts/build_site_dataset.mjs",
+    "data:validate": "node research/scripts/validate_site_rules.mjs",
     "start": "vinext start",
     "test": "pnpm run build:pages && node --test tests/rendered-html.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",

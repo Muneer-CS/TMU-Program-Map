@@ -98,10 +98,46 @@ test("detail UI keeps antirequisites separate from prerequisites", async () => {
 test("program-specific requirement slots resolve official allowlists", async () => {
   const source = await readFile(new URL("app/page.tsx", root), "utf8");
   const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
-  assert.match(source, /function tableCodes/);
-  assert.match(source, /allowedCodes: pending\.codes\.length \? pending\.codes : tableAllowed/);
+  assert.match(source, /function programTables/);
+  assert.match(source, /table\.source\.startsWith\(program\.source\)/);
+  assert.match(source, /open_elective_status === "eligible"/);
+  assert.doesNotMatch(source, /selected\.section \? course\.sections/);
   assert.ok(atlas.program_tables.length > 0);
   assert.ok(atlas.program_tables.every((table) => table.source.startsWith("https://www.torontomu.ca/")));
+});
+
+test("shared requirement searches retain complete official tables and program restrictions", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const lower = atlas.shared_requirements.lower_liberal;
+  const upper = atlas.shared_requirements.upper_liberal;
+  const open = atlas.shared_requirements.open_elective;
+  assert.equal(lower.course_codes.length, 131);
+  assert.equal(upper.course_codes.length, 242);
+  assert.ok(lower.restrictions.some((rule) => rule.program_label === "Computer Science" && rule.text.includes("SCI courses")));
+  assert.ok(upper.restrictions.some((rule) => rule.program_label === "Computer Science" && rule.text.includes("CPS 650")));
+  assert.ok(open.restrictions.some((rule) => rule.program_label === "Computer Science" && rule.text.includes("CPS 100")));
+  for (const requirement of [lower, upper, open]) assert.match(requirement.source, /^https:\/\/www\.torontomu\.ca\/calendar\/2026-2027\//);
+});
+
+test("repeated official requirements generate separate selectable slots", async () => {
+  const source = await readFile(new URL("app/page.tsx", root), "utf8");
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const computerScience = atlas.programs.find((program) => program.name === "Computer Science");
+  const upperSemesters = computerScience.sequences.flatMap((sequence) => sequence.semesters).filter((semester) => [7, 8].includes(semester.number));
+  assert.ok(upperSemesters.every((semester) => semester.blocks.some((block) => block.text.includes("CORE ELECTIVE: Three courses"))));
+  assert.match(source, /const count = requirementCount\(text\)/);
+  assert.match(source, /for \(let index = 1; index <= count; index \+= 1\)/);
+  assert.match(source, /Lower Liberal/);
+  assert.match(source, /Upper Liberal/);
+});
+
+test("minor planner and direct prerequisite arrows are present", async () => {
+  const source = await readFile(new URL("app/page.tsx", root), "utf8");
+  assert.match(source, /View Minor Courses/);
+  assert.match(source, /Counts toward selected minor/);
+  assert.match(source, /direction: "incoming" \| "outgoing"/);
+  assert.match(source, /Requires on this map/);
+  assert.match(source, /Unlocks on this map/);
 });
 
 test("every selectable program-table code exists in the catalogue dataset", async () => {

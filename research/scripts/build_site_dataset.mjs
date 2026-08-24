@@ -5,12 +5,47 @@ const root = new URL("../../", import.meta.url);
 const calendarRoot = new URL("../calendar-2026-2027/", import.meta.url);
 const collectedPrograms = new URL("collected/programs/", calendarRoot);
 const normalizedRoot = new URL("normalized/", calendarRoot);
+const sharedRoot = new URL("collected/shared/", calendarRoot);
 const output = new URL("public/data/course-atlas.json", root);
 
 const readJson = async (url) => JSON.parse(await readFile(url, "utf8"));
 const semesterMarker = /^(\d+)(?:st|nd|rd|th) Semester$/i;
 const periodHeading = /^(?:\d+(?:st|nd|rd|th) & \d+(?:st|nd|rd|th) Semester|Level \d\b.*)$/i;
 const courseCode = /\b[A-Z]{2,4} \d{3}\b|\b[A-Z]{3} \d{2}A\/B\b/g;
+
+function liberalRestrictions(record) {
+  const restrictions = [];
+  let heading = "";
+  for (const block of record.blocks ?? []) {
+    if (block.kind === "heading") {
+      heading = block.level === 2 ? block.text : "";
+      continue;
+    }
+    if (heading && block.kind === "text" && /not available|cannot be used|not be used/i.test(block.text)) {
+      restrictions.push({ program_label: heading, text: block.text });
+    }
+  }
+  return restrictions;
+}
+
+function liberalTableCodes(record) {
+  const codes = new Set();
+  for (const block of record.blocks ?? []) {
+    if (block.kind === "heading" && /Restrictions/i.test(block.text)) break;
+    for (const code of block.text?.match(courseCode) ?? []) codes.add(code);
+  }
+  return [...codes];
+}
+
+function openElectiveRestrictions(record, programNames) {
+  const restrictions = [];
+  const texts = (record.blocks ?? []).filter((block) => block.kind === "text").map((block) => block.text);
+  for (let index = 0; index < texts.length - 1; index += 1) {
+    const program = programNames.find((name) => texts[index] === name);
+    if (program && /cannot|may not|No .* courses/i.test(texts[index + 1])) restrictions.push({ program_label: program, text: texts[index + 1] });
+  }
+  return restrictions;
+}
 
 function compactBlock(block) {
   const links = (block.links ?? []).filter((link) => link.url?.includes("torontomu.ca"));
@@ -229,6 +264,9 @@ const minorsSource = await readJson(new URL("minors.json", normalizedRoot));
 const programTablesSource = await readJson(new URL("program-tables.json", normalizedRoot));
 const compatibilitySource = await readJson(new URL("major-minor-compatibility.json", normalizedRoot));
 const unresolvedSource = await readJson(new URL("unresolved-course-references.json", normalizedRoot));
+const lowerLiberalSource = await readJson(new URL("lower-level-liberal-studies-table-a.json", sharedRoot));
+const upperLiberalSource = await readJson(new URL("upper-level-liberal-studies-table-b.json", sharedRoot));
+const openElectiveSource = await readJson(new URL("open-electives.json", sharedRoot));
 
 for (const program of programs) {
   program.unresolved_references = unresolvedSource.records
@@ -255,8 +293,30 @@ const programTables = programTablesSource.records.map((table) => ({
   name: table.name,
   title: table.title,
   course_codes: table.course_codes_referenced,
+  rules: table.sections.filter((section) => section.level === 1).flatMap((section) => section.content.filter((text) => /must|required|minimum|maximum|no more than|choose|select/i.test(text))),
+  groups: table.sections.filter((section) => section.course_codes.length > 0).map((section) => ({ label: section.heading, course_codes: section.course_codes })),
   source: table.evidence.source_url,
 }));
+
+const sharedRequirements = {
+  lower_liberal: {
+    label: "Lower Liberal",
+    source: lowerLiberalSource.source_url,
+    course_codes: liberalTableCodes(lowerLiberalSource),
+    restrictions: liberalRestrictions(lowerLiberalSource),
+  },
+  upper_liberal: {
+    label: "Upper Liberal",
+    source: upperLiberalSource.source_url,
+    course_codes: liberalTableCodes(upperLiberalSource),
+    restrictions: liberalRestrictions(upperLiberalSource),
+  },
+  open_elective: {
+    label: "Open Elective",
+    source: openElectiveSource.source_url,
+    restrictions: openElectiveRestrictions(openElectiveSource, programs.map((program) => program.name)),
+  },
+};
 
 const dataset = {
   metadata: {
@@ -279,6 +339,7 @@ const dataset = {
   programs,
   minors,
   program_tables: programTables,
+  shared_requirements: sharedRequirements,
   compatibility: compatibilitySource.records,
   unresolved_references: unresolvedSource.records,
 };
