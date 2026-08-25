@@ -22,7 +22,7 @@ const courseUrls = ["data/electives.json", "electives.json"];
 const atlasUrls = ["data/course-atlas.json", "course-atlas.json"];
 const courseCodePattern = /\b[A-Z]{2,4} \d{3}\b/g;
 const numberWords: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
-const requirementStart = /(?:(?:Aircraft|Avionics|Spacecraft) Stream Core Elective|LIBERAL STUDIES|CORE ELECTIVE(?:\s+GROUP\s*\d+|\s*\(PRACTICUM\))?[†¶*]?|OPEN ELECTIVES?|REQUIRED GROUP\s*\d*|REQUIRED SCIENCE GROUP|PROFESSIONALLY-RELATED|PROFESSIONAL|STREAM ELECTIVE|STUDIO COURSE)\s*:/gi;
+const requirementStart = /(?:(?:Aircraft|Avionics|Spacecraft) Stream Core Elective|LIBERAL STUDIES|CORE ELECTIVE(?:\s+GROUP\s*\d+|\s*\(PRACTICUM\))?\s*[†¶*]?|OPEN ELECTIVES?\s*[†¶*]?|REQUIRED GROUP\s*\d*\s*[†¶*]?(?:\s*-\s*[^:]+)?|REQUIRED SCIENCE GROUP|PROFESSIONALLY-RELATED|PROFESSIONAL|STREAM ELECTIVE|STUDIO COURSE)\s*:/gi;
 
 function codesIn(texts: string[] = []) { return [...new Set(texts.flatMap((text) => text.match(courseCodePattern) ?? []))]; }
 function cleanMinorName(name: string) { return name.replace(/\s*\(opens in new window\)\s*/gi, "").trim(); }

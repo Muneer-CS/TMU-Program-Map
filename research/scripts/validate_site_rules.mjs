@@ -7,6 +7,8 @@ const catalogue = JSON.parse(await readFile(new URL("public/data/electives.json"
 const catalogueCodes = new Set(catalogue.courses.map((course) => course.code));
 const unresolved = new Set(atlas.unresolved_references.map((record) => record.code));
 const misses = [];
+const requirementHeading = /(?:(?:Aircraft|Avionics|Spacecraft) Stream Core Elective|LIBERAL STUDIES|CORE ELECTIVE(?:\s+GROUP\s*\d+|\s*\(PRACTICUM\))?\s*[†¶*]?|OPEN ELECTIVES?\s*[†¶*]?|REQUIRED GROUP\s*\d*\s*[†¶*]?(?:\s*-\s*[^:]+)?|REQUIRED SCIENCE GROUP|PROFESSIONALLY-RELATED|PROFESSIONAL|STREAM ELECTIVE|STUDIO COURSE)\s*:/i;
+const requirementKeyword = /^(?:LIBERAL STUDIES|CORE ELECTIVE|OPEN ELECTIVE|REQUIRED GROUP|REQUIRED SCIENCE GROUP|PROFESSIONALLY-RELATED|PROFESSIONAL|STREAM ELECTIVE|STUDIO COURSE)/i;
 
 assert.equal(atlas.programs.length, 72);
 assert.equal(atlas.minors.length, 69);
@@ -18,6 +20,7 @@ for (const program of atlas.programs) {
   for (const sequence of program.sequences) {
     for (const semester of sequence.semesters) {
       for (const block of semester.blocks) {
+        if (requirementKeyword.test(block.text)) assert.match(block.text, requirementHeading, `Requirement heading cannot be rendered: ${program.name}, Semester ${semester.number} - ${block.text}`);
         if (/LIBERAL STUDIES/i.test(block.text) && !/Table [AB]|Lower Level|Upper Level/i.test(block.text)) {
           const explicitCodes = block.course_codes ?? [];
           assert.ok(/following/i.test(block.text) || explicitCodes.length === 0, `Unclassified Liberal Studies requirement: ${program.name} - ${block.text}`);

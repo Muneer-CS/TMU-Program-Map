@@ -131,6 +131,15 @@ test("repeated official requirements generate separate selectable slots", async 
   assert.match(source, /Upper Liberal/);
 });
 
+test("symbol-marked official requirements still render as choice slots", async () => {
+  const source = await readFile(new URL("app/page.tsx", root), "utf8");
+  assert.match(source, /OPEN ELECTIVES\?\\s\*\[†¶\*\]\?/);
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const computerScience = atlas.programs.find((program) => program.name === "Computer Science");
+  const semesterThree = computerScience.sequences.flatMap((sequence) => sequence.semesters).find((semester) => semester.number === 3);
+  assert.ok(semesterThree.blocks.some((block) => block.text === "OPEN ELECTIVE*: One Open Elective ."));
+});
+
 test("minor planner and direct prerequisite arrows are present", async () => {
   const source = await readFile(new URL("app/page.tsx", root), "utf8");
   assert.match(source, /View Minor Courses/);
