@@ -85,6 +85,14 @@ test("map export produces a complete branded PNG surface", async () => {
   assert.match(source, /completed\.has\(code\)/);
   assert.match(source, /minorCodes\.has\(code\)/);
   assert.match(source, /-program-map\.png/);
+  assert.match(source, /width = exportRef\.current\.scrollWidth/);
+  assert.match(source, /pixelRatio: 2, width, height/);
+});
+
+test("unselected requirement slots do not create prerequisite arrows", async () => {
+  const source = await readFile(new URL("app/page.tsx", root), "utf8");
+  assert.match(source, /const nodeCodes = item\.type === "course" \? item\.code : chosenCode/);
+  assert.doesNotMatch(source, /item\.type === "slot" \? item\.allowedCodes\?\.join/);
 });
 
 test("course dataset is complete, unique, and uses official TMU sources", async () => {
