@@ -19,7 +19,6 @@ Every academic record retains its official TMU source. Unresolved historical or 
 - Course details with prerequisites, antirequisites and direct relationship lines
 - Compatible minor overlays and minor-course planning
 - Optional Eligibility Mode for completed-course exploration
-- Full program-map PNG export
 - Dedicated usage guide and official TMU source links
 
 ## Development

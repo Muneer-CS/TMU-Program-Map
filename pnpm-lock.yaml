@@ -11,9 +11,6 @@ importers:
       drizzle-orm:
         specifier: 0.45.2
         version: 0.45.2
-      html-to-image:
-        specifier: ^1.11.13
-        version: 1.11.13
       react:
         specifier: 19.2.6
         version: 19.2.6
@@ -2163,9 +2160,6 @@ packages:
   hex-rgb@4.3.0:
     resolution: {integrity: sha512-Ox1pJVrDCyGHMG9CFg1tmrRUMRPRsAWYc/PinY0XzJU4K7y7vjNoLKIQ7BR5UJMCxNN8EM1MNDmHWA/B3aZUuw==}
     engines: {node: '>=6'}
-
-  html-to-image@1.11.13:
-    resolution: {integrity: sha512-cuOPoI7WApyhBElTTb9oqsawRvZ0rHhaHwghRLlTuffoD1B2aDemlCruLeZrUIIdvG7gs9xeELEPm6PhuASqrg==}
 
   ignore@5.3.2:
     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
@@ -5090,8 +5084,6 @@ snapshots:
       hermes-estree: 0.25.1
 
   hex-rgb@4.3.0: {}
-
-  html-to-image@1.11.13: {}
 
   ignore@5.3.2: {}
 

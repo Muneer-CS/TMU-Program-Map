@@ -71,22 +71,9 @@ test("About page includes the biography and social profiles", async () => {
 test("dedicated guide explains every primary planning workflow", async () => {
   const html = await readFile(new URL("pages-dist/guide.html", root), "utf8");
   assert.match(html, /<title>Guide - TMU Program Map<\/title>/);
-  for (const topic of ["Choose your program and path", "Search a requirement slot", "Explore a minor", "Try Eligibility Mode", "Export your complete map"]) assert.match(html, new RegExp(topic));
+  for (const topic of ["Choose your program and path", "Search a requirement slot", "Explore a minor", "Try Eligibility Mode"]) assert.match(html, new RegExp(topic));
   assert.match(html, /not affiliated with or endorsed by Toronto Metropolitan University/);
   assert.doesNotMatch(html, /—/);
-});
-
-test("map export produces a complete branded PNG surface", async () => {
-  const source = await readFile(new URL("app/page.tsx", root), "utf8");
-  assert.match(source, /import \{ toPng \} from "html-to-image"/);
-  assert.match(source, /className=\{dark \? "map-export-surface dark"/);
-  assert.match(source, /rows\.map/);
-  assert.match(source, /slotSelections\[item\.id\]/);
-  assert.match(source, /completed\.has\(code\)/);
-  assert.match(source, /minorCodes\.has\(code\)/);
-  assert.match(source, /-program-map\.png/);
-  assert.match(source, /width = exportRef\.current\.scrollWidth/);
-  assert.match(source, /pixelRatio: 2, width, height/);
 });
 
 test("unselected requirement slots do not create prerequisite arrows", async () => {
