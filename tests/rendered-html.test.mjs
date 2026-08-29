@@ -8,7 +8,8 @@ const root = new URL("../", import.meta.url);
 test("GitHub Pages build contains the complete deployable site", async () => {
   await Promise.all([
     access(new URL("pages-dist/about.html", root)),
-    access(new URL("pages-dist/favicon.png", root)),
+    access(new URL("pages-dist/favicon.svg", root)),
+    access(new URL("pages-dist/guide.html", root)),
     access(new URL("pages-dist/electives.json.gz", root)),
     access(new URL("pages-dist/electives.json", root)),
   ]);
@@ -21,8 +22,8 @@ test("GitHub Pages build contains the complete deployable site", async () => {
     access(new URL(`pages-dist/${scriptPath}`, root)),
     access(new URL(`pages-dist/${stylePath}`, root)),
   ]);
-  assert.match(html, /<title>Course Atlas - TMU Programs<\/title>/);
-  assert.match(html, /<link rel="icon" type="image\/png" href="\.\/favicon\.png"/);
+  assert.match(html, /<title>TMU Program Map<\/title>/);
+  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\.\/favicon\.svg"/);
   assert.doesNotMatch(html, /tmu-elective-atlas\.goatcounter\.com/);
   assert.match(scriptPath, /^app-[A-Za-z0-9_-]+\.js$/);
   assert.match(stylePath, /^[A-Za-z0-9_-]+-[A-Za-z0-9_-]+\.css$/);
@@ -60,11 +61,30 @@ test("program and minor controls use the complete verified planning dataset", as
 
 test("About page includes the biography and social profiles", async () => {
   const html = await readFile(new URL("pages-dist/about.html", root), "utf8");
-  assert.match(html, /<title>About - Course Atlas<\/title>/);
+  assert.match(html, /<title>About - TMU Program Map<\/title>/);
   assert.match(html, /github\.com\/Muneer-CS/);
   assert.match(html, /linkedin\.com\/in\/muneer-mahmoud/);
   assert.doesNotMatch(html, /tmu-elective-atlas\.goatcounter\.com/);
   assert.doesNotMatch(html, /—/);
+});
+
+test("dedicated guide explains every primary planning workflow", async () => {
+  const html = await readFile(new URL("pages-dist/guide.html", root), "utf8");
+  assert.match(html, /<title>Guide - TMU Program Map<\/title>/);
+  for (const topic of ["Choose your program and path", "Search a requirement slot", "Explore a minor", "Try Eligibility Mode", "Export your complete map"]) assert.match(html, new RegExp(topic));
+  assert.match(html, /not affiliated with or endorsed by Toronto Metropolitan University/);
+  assert.doesNotMatch(html, /—/);
+});
+
+test("map export produces a complete branded PNG surface", async () => {
+  const source = await readFile(new URL("app/page.tsx", root), "utf8");
+  assert.match(source, /import \{ toPng \} from "html-to-image"/);
+  assert.match(source, /className=\{dark \? "map-export-surface dark"/);
+  assert.match(source, /rows\.map/);
+  assert.match(source, /slotSelections\[item\.id\]/);
+  assert.match(source, /completed\.has\(code\)/);
+  assert.match(source, /minorCodes\.has\(code\)/);
+  assert.match(source, /-program-map\.png/);
 });
 
 test("course dataset is complete, unique, and uses official TMU sources", async () => {

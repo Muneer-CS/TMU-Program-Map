@@ -1,6 +1,6 @@
-# Course Atlas
+# TMU Program Map
 
-Course Atlas is an evidence-based undergraduate curriculum explorer for Toronto Metropolitan University students. It is designed to show complete program structures, permitted elective choices, prerequisite relationships, co-op sequencing and compatible minors using the official 2026-2027 TMU Undergraduate Calendar.
+TMU Program Map is an evidence-based undergraduate curriculum explorer for Toronto Metropolitan University students. It is designed to show complete program structures, permitted elective choices, prerequisite relationships, co-op sequencing and compatible minors using the official 2026-2027 TMU Undergraduate Calendar.
 
 ## Current data coverage
 
@@ -11,6 +11,16 @@ Course Atlas is an evidence-based undergraduate curriculum explorer for Toronto 
 - 4,968 program-to-minor compatibility assessments
 
 Every academic record retains its official TMU source. Unresolved historical or table-only references are flagged rather than presented as ordinary current courses.
+
+## Main features
+
+- Complete published program sequences in one continuous map
+- Strict program-specific searches for elective, liberal and other requirement slots
+- Course details with prerequisites, antirequisites and direct relationship lines
+- Compatible minor overlays and minor-course planning
+- Optional Eligibility Mode for completed-course exploration
+- Full program-map PNG export
+- Dedicated usage guide and official TMU source links
 
 ## Development
 

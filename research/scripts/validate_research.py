@@ -1,4 +1,4 @@
-"""Validate the Course Atlas research release and write a readable summary."""
+"""Validate the TMU Program Map research release and write a readable summary."""
 
 from __future__ import annotations
 
@@ -113,4 +113,3 @@ The research collection is complete, but Eligibility Mode must use only normaliz
 
 if __name__ == "__main__":
     main()
-

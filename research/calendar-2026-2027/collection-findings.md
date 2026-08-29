@@ -2,13 +2,13 @@
 
 ## Confirmed structural cases
 
-The first official program-page review confirms that Course Atlas cannot assume every degree is a simple eight-semester list.
+The first official program-page review confirms that TMU Program Map cannot assume every degree is a simple eight-semester list.
 
 ### Cohort-specific curricula
 
 Arts and Contemporary Studies publishes separate curricula for students admitted Fall 2025 and before and students admitted Fall 2026 and after. The new curriculum is introduced progressively across later academic years. Its Liberal Studies counts also change by admission cohort.
 
-Course Atlas must therefore attach curriculum rules to an admission cohort even though the public interface displays only the 2026-2027 calendar.
+TMU Program Map must therefore attach curriculum rules to an admission cohort even though the public interface displays only the 2026-2027 calendar.
 
 Official source: https://www.torontomu.ca/calendar/2026-2027/programs/arts/arts_contemporary/
 
@@ -36,4 +36,3 @@ Official source: https://www.torontomu.ca/calendar/2026-2027/programs/fcad/perfo
 - Co-op, practicum, partnership, and direct-entry conditions use explicit rule types.
 - A future-year portion of a phased curriculum remains linked to its official source and is not treated as currently offered course scheduling.
 - Liberal Studies and Open Elective eligibility is evaluated against both the general policy and the program-specific restrictions.
-

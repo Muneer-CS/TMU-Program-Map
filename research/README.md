@@ -1,6 +1,6 @@
-# Course Atlas research
+# TMU Program Map research
 
-This directory is the evidence layer for Course Atlas. Website code must not invent, infer, or silently repair academic rules.
+This directory is the evidence layer for TMU Program Map. Website code must not invent, infer, or silently repair academic rules.
 
 ## Current scope
 
@@ -27,7 +27,7 @@ Every published academic claim must include:
 4. The exact program, plan, admission cohort, stream, or other scope to which it applies.
 5. A manual-review flag when the source cannot be represented without ambiguity.
 
-Course Atlas distinguishes three kinds of information:
+TMU Program Map distinguishes three kinds of information:
 
 - `official`: stated directly by an official TMU source.
 - `derived`: mechanically calculated from official facts, such as whether completed prerequisites satisfy a Boolean prerequisite expression.

@@ -1,6 +1,6 @@
 # Curriculum rule normalization
 
-Course Atlas keeps collected evidence separate from rules that are safe to publish as interactive planning guidance.
+TMU Program Map keeps collected evidence separate from rules that are safe to publish as interactive planning guidance.
 
 ## Publication states
 
@@ -21,4 +21,3 @@ Course Atlas keeps collected evidence separate from rules that are safe to publi
 3. Run `pnpm data:site` to rebuild the site-ready dataset and publication report.
 4. Review every `manual_variant_review` record and all newly unresolved references.
 5. Run the automated test suite before publishing.
-

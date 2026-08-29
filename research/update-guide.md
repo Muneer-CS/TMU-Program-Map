@@ -1,10 +1,10 @@
 # Annual calendar update procedure
 
-This file is the handoff for a future Course Atlas update task.
+This file is the handoff for a future TMU Program Map update task.
 
 ## Requested task format
 
-Example: `Update Course Atlas to the 2027-2028 TMU Undergraduate Calendar using only official TMU sources.`
+Example: `Update TMU Program Map to the 2027-2028 TMU Undergraduate Calendar using only official TMU sources.`
 
 ## Safe update workflow
 

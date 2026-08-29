@@ -25,6 +25,7 @@ export default defineConfig({
       input: {
         app: resolve("index.html"),
         about: resolve("about.html"),
+        guide: resolve("guide.html"),
       },
       output: { entryFileNames: "[name]-[hash].js", assetFileNames: "[name]-[hash][extname]" },
     },

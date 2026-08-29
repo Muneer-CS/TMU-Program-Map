@@ -1,4 +1,4 @@
-# Course Atlas data model
+# TMU Program Map data model
 
 The stored data is calendar-versioned and independent from the interface. Stable identifiers allow a later calendar to be compared without overwriting historical evidence.
 
@@ -78,4 +78,3 @@ Eligibility Mode calculates only one of these states:
 - `requirement_choice`
 
 It does not claim that a course is scheduled, has seats, avoids timetable conflicts, or is open to a particular student. Those checks remain in TMU systems.
-
