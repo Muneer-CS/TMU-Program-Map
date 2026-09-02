@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { academicTableReferences, resolveAcademicTables } from "../../app/academic-table-resolution.mjs";
 
 const root = new URL("../../", import.meta.url);
 const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
@@ -29,10 +30,9 @@ for (const program of atlas.programs) {
             assert.ok(course?.sections.some((section) => /Liberal Studies/.test(section)), `Explicit Liberal Studies option lacks an official liberal classification: ${program.name} - ${code}`);
           }
         }
-        const table = block.text.match(/Table\s+([IVX]+)/i)?.[1];
-        if (!table || !/(?:CORE ELECTIVE|REQUIRED GROUP|PROFESSIONAL|STREAM ELECTIVE|STUDIO COURSE)/i.test(block.text)) continue;
-        const match = atlas.program_tables.some((record) => record.source.startsWith(program.source) && new RegExp(`tables?[\\s\\S]*\\b${table}\\b`, "i").test(`${record.name} ${record.title}`));
-        if (!match) misses.push({ program: program.name, semester: semester.number, requirement: block.text });
+        if (!requirementHeading.test(block.text) || !/Table\s+[IVX]+/i.test(block.text) || !/(?:CORE ELECTIVE|REQUIRED GROUP|PROFESSIONAL|STREAM ELECTIVE|STUDIO COURSE)/i.test(block.text)) continue;
+        const references = academicTableReferences(block.text, block.links);
+        if (!resolveAcademicTables(references, atlas.program_tables).length) misses.push({ program: program.name, semester: semester.number, requirement: block.text });
       }
     }
   }

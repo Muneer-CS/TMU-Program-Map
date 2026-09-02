@@ -47,8 +47,8 @@ function openElectiveRestrictions(record, programNames) {
   return restrictions;
 }
 
-function compactBlock(block) {
-  const links = (block.links ?? []).filter((link) => link.url?.includes("torontomu.ca"));
+function compactBlock(block, academicTableSources) {
+  const links = (block.links ?? []).filter((link) => academicTableSources.has(link.url));
   return {
     kind: block.kind,
     text: block.text,
@@ -57,8 +57,22 @@ function compactBlock(block) {
   };
 }
 
-function compactText(text) {
-  return { kind: "text", text, course_codes: [...new Set(text.match(courseCode) ?? [])] };
+function evidenceLinksByText(blocks = [], academicTableSources) {
+  const linksByText = new Map();
+  for (const block of blocks) {
+    if (!block.text || !block.links?.length) continue;
+    const links = linksByText.get(block.text) ?? [];
+    for (const link of block.links) {
+      if (academicTableSources.has(link.url) && !links.some((item) => item.text === link.text && item.url === link.url)) links.push(link);
+    }
+    linksByText.set(block.text, links);
+  }
+  return linksByText;
+}
+
+function compactText(text, linksByText = new Map()) {
+  const links = linksByText.get(text) ?? [];
+  return { kind: "text", text, course_codes: [...new Set(text.match(courseCode) ?? [])], ...(links.length ? { links } : {}) };
 }
 
 function audienceFromQualifiers(qualifiers, context = []) {
@@ -78,8 +92,9 @@ function audienceFromQualifiers(qualifiers, context = []) {
   };
 }
 
-function extractNormalizedSequences(program) {
+function extractNormalizedSequences(program, evidenceBlocks, academicTableSources) {
   const sequences = [];
+  const linksByText = evidenceLinksByText(evidenceBlocks, academicTableSources);
   const periodRecords = [...(program.curriculum_periods ?? [])];
   let periodRecordIndex = 0;
   let trackContext = "";
@@ -104,9 +119,9 @@ function extractNormalizedSequences(program) {
       .filter((text) => /admitted|offered|revised|program|option|co-op|full-time|part-time|stream|curriculum/i.test(text));
     const semesters = markerIndexes.map((marker, markerIndex) => {
       const end = markerIndexes[markerIndex + 1]?.index ?? academicContent.length;
-      return { number: Number(marker.match[1]), blocks: academicContent.slice(marker.index + 1, end).map(compactText) };
+      return { number: Number(marker.match[1]), blocks: academicContent.slice(marker.index + 1, end).map((text) => compactText(text, linksByText)) };
     });
-    const periodBlocks = academicContent.map(compactText);
+    const periodBlocks = academicContent.map((text) => compactText(text, linksByText));
     sequences.push({
       id: `${program.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${sequences.length + 1}`,
       context,
@@ -142,7 +157,7 @@ function applyVerifiedVariantOverrides(programName, sequences) {
   });
 }
 
-function extractSemesterSequences(program) {
+function extractSemesterSequences(program, academicTableSources) {
   const sequences = [];
   const headingStack = new Map();
   const recentTexts = [];
@@ -204,7 +219,7 @@ function extractSemesterSequences(program) {
     }
 
     if (sequence && ["text", "list_item"].includes(block.kind) && block.text) {
-      const compact = compactBlock(block);
+      const compact = compactBlock(block, academicTableSources);
       sequence.period_blocks.push(compact);
       if (semester) semester.blocks.push(compact);
     }
@@ -231,12 +246,14 @@ function extractSemesterSequences(program) {
 
 const programFiles = (await readdir(collectedPrograms)).filter((name) => name.endsWith(".json")).sort();
 const normalizedProgramsSource = await readJson(new URL("programs.json", normalizedRoot));
+const programTablesSource = await readJson(new URL("program-tables.json", normalizedRoot));
+const academicTableSources = new Set(programTablesSource.records.map((table) => table.evidence.source_url));
 const normalizedProgramsByName = new Map(normalizedProgramsSource.records.map((program) => [program.name, program]));
 const programs = [];
 for (const file of programFiles) {
   const record = await readJson(new URL(file, collectedPrograms));
   const normalized = normalizedProgramsByName.get(record.inventory_name || record.title);
-  const extractedSequences = normalized ? extractNormalizedSequences(normalized) : extractSemesterSequences(record);
+  const extractedSequences = normalized ? extractNormalizedSequences(normalized, record.blocks, academicTableSources) : extractSemesterSequences(record, academicTableSources);
   const sequences = applyVerifiedVariantOverrides(record.inventory_name || record.title, extractedSequences);
   const periodGroups = Map.groupBy(sequences, (item) => item.period);
   const variantGroups = [...periodGroups.values()].filter((items) => new Set(items.map((item) => JSON.stringify(item.semesters))).size > 1);
@@ -261,7 +278,6 @@ for (const file of programFiles) {
 }
 
 const minorsSource = await readJson(new URL("minors.json", normalizedRoot));
-const programTablesSource = await readJson(new URL("program-tables.json", normalizedRoot));
 const compatibilitySource = await readJson(new URL("major-minor-compatibility.json", normalizedRoot));
 const unresolvedSource = await readJson(new URL("unresolved-course-references.json", normalizedRoot));
 const lowerLiberalSource = await readJson(new URL("lower-level-liberal-studies-table-a.json", sharedRoot));

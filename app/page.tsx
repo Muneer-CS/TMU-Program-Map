@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { academicTableReferences, resolveAcademicTables } from "./academic-table-resolution.mjs";
 
 type CourseRecord = { code: string; name: string; description: string; sections: string[]; prerequisites: string[]; corequisites: string[]; antirequisites: string[]; restrictions: string[]; source: string; requisite_text?: string; open_elective_status?: string; topic_tags_inferred?: string[] };
-type EvidenceBlock = { text: string; course_codes: string[] };
+type EvidenceLink = { text: string; url: string };
+type EvidenceBlock = { text: string; course_codes: string[]; links?: EvidenceLink[] };
 type AtlasSemester = { number: number; blocks: EvidenceBlock[] };
 type AtlasSequence = { period: string; context: string[]; semesters: AtlasSemester[]; period_blocks: EvidenceBlock[]; display_mode: "semester" | "published_period"; path_key: string; path_label: string };
 type AtlasProgram = { id: string; name: string; title: string; source: string; sequences: AtlasSequence[] };
@@ -86,13 +88,10 @@ function permittedByRestrictions(course: CourseRecord, restrictions: string[]) {
   }
   return true;
 }
-function programTables(program: AtlasProgram, text: string, tables: AtlasTable[]) {
-  const roman = text.match(/Table\s+([IVX]+)/i)?.[1]?.toUpperCase();
-  if (!roman) return [];
-  const own = tables.filter((table) => table.source.startsWith(program.source));
-  return own.filter((table) => new RegExp(`tables?[\\s\\S]*\\b${roman}\\b`, "i").test(`${table.name} ${table.title}`));
+function programTables(text: string, links: EvidenceLink[], tables: AtlasTable[]) {
+  return resolveAcademicTables(academicTableReferences(text, links), tables) as AtlasTable[];
 }
-function allowedForRequirement(text: string, program: AtlasProgram, atlas: AtlasDataset, courses: CourseRecord[]) {
+function allowedForRequirement(text: string, program: AtlasProgram, atlas: AtlasDataset, courses: CourseRecord[], links: EvidenceLink[] = []) {
   const key = sharedKey(text);
   if (key) {
     const shared = atlas.shared_requirements[key];
@@ -100,12 +99,12 @@ function allowedForRequirement(text: string, program: AtlasProgram, atlas: Atlas
     const restrictions = programRestrictions(program, shared);
     return { codes: allowed.filter((code) => { const course = courses.find((item) => item.code === code); return course ? permittedByRestrictions(course, restrictions) : false; }), source: shared.source, restrictions, groups: {}, rules: [] };
   }
-  const tables = programTables(program, text, atlas.program_tables);
+  const tables = programTables(text, links, atlas.program_tables);
   return { codes: [...new Set(tables.flatMap((table) => table.course_codes))], source: tables[0]?.source, restrictions: [], groups: Object.fromEntries(tables.flatMap((table) => table.groups.flatMap((group) => group.course_codes.map((code) => [code, group.label])))), rules: tables.flatMap((table) => table.rules) };
 }
 function blocksToItems(blocks: EvidenceBlock[], rowKey: string, program: AtlasProgram, atlas: AtlasDataset, courses: CourseRecord[], courseMap: Map<string, CourseRecord>) {
   const items: MapItem[] = [];
-  let pending: { text: string; codes: string[]; source?: string; restrictions: string[] } | null = null;
+  let pending: { text: string; codes: string[]; source?: string; restrictions: string[]; links: EvidenceLink[] } | null = null;
   const addSlots = (text: string, codes: string[], source?: string, restrictions: string[] = [], groups: Record<string, string> = {}, rules: string[] = []) => {
     let label = slotLabel(text);
     if (/LIBERAL STUDIES/i.test(text) && label === "Course Choice" && codes.length) {
@@ -121,11 +120,11 @@ function blocksToItems(blocks: EvidenceBlock[], rowKey: string, program: AtlasPr
     const text = block.text.trim();
     if (!text || /^Note:|^Students must/i.test(text)) continue;
     if (pending && /LIBERAL STUDIES/i.test(pending.text) && /Table [AB]|Lower Level Liberal|Upper Level Liberal/i.test(text)) {
-      const merged = `${pending.text} ${text}`; const allow = allowedForRequirement(merged, program, atlas, courses); addSlots(merged, allow.codes, allow.source, allow.restrictions, allow.groups, allow.rules); pending = null; continue;
+      const merged = `${pending.text} ${text}`; const links = [...pending.links, ...(block.links ?? [])]; const allow = allowedForRequirement(merged, program, atlas, courses, links); addSlots(merged, allow.codes, allow.source, allow.restrictions, allow.groups, allow.rules); pending = null; continue;
     }
     if (/^CORE ELECTIVE\/OPEN ELECTIVE\s*:/i.test(text)) {
       flush();
-      const core = allowedForRequirement(text.replace(/^CORE ELECTIVE\/OPEN ELECTIVE/i, "CORE ELECTIVE"), program, atlas, courses);
+      const core = allowedForRequirement(text.replace(/^CORE ELECTIVE\/OPEN ELECTIVE/i, "CORE ELECTIVE"), program, atlas, courses, block.links);
       const open = allowedForRequirement("OPEN ELECTIVE: One Open Elective", program, atlas, courses);
       addSlots(text.replace(/^CORE ELECTIVE\/OPEN ELECTIVE/i, "Core or Open Elective"), [...core.codes, ...open.codes], core.source ?? open.source, [...core.restrictions, ...open.restrictions], core.groups, core.rules);
       const item = items.at(-1); if (item && open.source && open.source !== item.source) item.additionalSources = [{ label: "Official TMU Open Elective rules", url: open.source }];
@@ -134,7 +133,7 @@ function blocksToItems(blocks: EvidenceBlock[], rowKey: string, program: AtlasPr
     if (/^LIBERAL STUDIES\/CORE ELECTIVE\s*:/i.test(text)) {
       flush();
       const liberal = allowedForRequirement("LIBERAL STUDIES: One course from Table B - Upper Level Liberal Studies", program, atlas, courses);
-      const core = allowedForRequirement(text.replace(/^LIBERAL STUDIES\/CORE ELECTIVE/i, "CORE ELECTIVE"), program, atlas, courses);
+      const core = allowedForRequirement(text.replace(/^LIBERAL STUDIES\/CORE ELECTIVE/i, "CORE ELECTIVE"), program, atlas, courses, block.links);
       addSlots(text.replace(/^LIBERAL STUDIES\/CORE ELECTIVE/i, "Upper Liberal or Core Elective"), [...liberal.codes, ...core.codes], liberal.source, [...liberal.restrictions, ...core.restrictions], core.groups, core.rules);
       const item = items.at(-1); if (item && core.source && core.source !== item.source) item.additionalSources = [{ label: "Official TMU Core Elective table", url: core.source }];
       continue;
@@ -143,9 +142,9 @@ function blocksToItems(blocks: EvidenceBlock[], rowKey: string, program: AtlasPr
     if (requirements.length) {
       flush();
       for (const requirement of requirements) {
-        const allow = allowedForRequirement(requirement, program, atlas, courses);
+        const allow = allowedForRequirement(requirement, program, atlas, courses, block.links);
         if (allow.codes.length || sharedKey(requirement) || /Table\s+[IVX]+/i.test(requirement)) addSlots(requirement, allow.codes, allow.source, allow.restrictions, allow.groups, allow.rules);
-        else pending = { text: requirement, codes: [], source: program.source, restrictions: [] };
+        else pending = { text: requirement, codes: [], source: program.source, restrictions: [], links: block.links ?? [] };
       }
       continue;
     }

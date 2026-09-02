@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
+import { academicTableReferences, resolveAcademicTables } from "../app/academic-table-resolution.mjs";
 import { courseSubject, matchesCourseSearch } from "../app/course-search.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -114,11 +115,68 @@ test("program-specific requirement slots resolve official allowlists", async () 
   const source = await readFile(new URL("app/page.tsx", root), "utf8");
   const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
   assert.match(source, /function programTables/);
-  assert.match(source, /table\.source\.startsWith\(program\.source\)/);
+  assert.match(source, /resolveAcademicTables\(academicTableReferences\(text, links\), tables\)/);
   assert.match(source, /open_elective_status === "eligible"/);
   assert.doesNotMatch(source, /selected\.section \? course\.sections/);
   assert.ok(atlas.program_tables.length > 0);
   assert.ok(atlas.program_tables.every((table) => table.source.startsWith("https://www.torontomu.ca/")));
+});
+
+test("academic tables resolve only from exact curriculum references", () => {
+  const tables = [
+    { source: "https://example.test/program/core-table-i/", course_codes: ["COR 101"] },
+    { source: "https://example.test/program/core-table-ii/", course_codes: ["COR 201"] },
+    { source: "https://example.test/program/required-group-table-i/", course_codes: ["NON 101"] },
+  ];
+  const links = [
+    { text: "Core Elective Table I", url: tables[0].source },
+    { text: "Core Elective Table II", url: tables[1].source },
+    { text: "Required Group Table I", url: tables[2].source },
+  ];
+  const references = academicTableReferences("CORE ELECTIVE: One course from Core Elective Table I.", links);
+  assert.deepEqual(references, [tables[0].source]);
+  assert.deepEqual(resolveAcademicTables(references, tables).flatMap((table) => table.course_codes), ["COR 101"]);
+});
+
+test("similar table identifiers do not partially or fuzzily match", () => {
+  const tables = [
+    { source: "https://example.test/table-i/" },
+    { source: "https://example.test/table-ii/" },
+    { source: "https://example.test/table-i-extra/" },
+  ];
+  assert.deepEqual(resolveAcademicTables(["https://example.test/table-i/"], tables), [tables[0]]);
+  assert.deepEqual(resolveAcademicTables(["https://example.test/table-i"], tables), []);
+});
+
+test("unknown or missing academic table references fail closed and visibly", async () => {
+  const tables = [{ source: "https://example.test/known-table/", course_codes: ["BAD 101"] }];
+  assert.deepEqual(resolveAcademicTables(["https://example.test/unknown-table/"], tables), []);
+  assert.deepEqual(resolveAcademicTables([], tables), []);
+  const source = await readFile(new URL("app/page.tsx", root), "utf8");
+  assert.match(source, /This requirement has no verified selectable course list in the official data/);
+});
+
+test("core-elective references cannot include a same-number required-group table", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const program = atlas.programs.find((item) => item.name === "Arts and Contemporary Studies");
+  const coreTable = atlas.program_tables.find((table) => table.name === "Arts and Contemporary Studies Core Elective Table I");
+  const requiredTable = atlas.program_tables.find((table) => table.name === "Arts and Contemporary Studies Required Group 1 - Table I");
+  const block = program.sequences.flatMap((sequence) => sequence.semesters).flatMap((semester) => semester.blocks)
+    .find((item) => item.text === "CORE ELECTIVE: One course from Core Elective Table I.");
+  const references = academicTableReferences(block.text, block.links);
+  const resolved = resolveAcademicTables(references, atlas.program_tables);
+  const requiredOnlyCodes = requiredTable.course_codes.filter((code) => !coreTable.course_codes.includes(code));
+  assert.deepEqual(resolved.map((table) => table.source), [coreTable.source]);
+  assert.ok(requiredOnlyCodes.length > 0);
+  assert.ok(!resolved.flatMap((table) => table.course_codes).some((code) => requiredOnlyCodes.includes(code)));
+});
+
+test("shared and fixed-course requirements remain independent of academic table resolution", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const computerScience = atlas.programs.find((program) => program.name === "Computer Science");
+  assert.equal(atlas.shared_requirements.upper_liberal.course_codes.length, 242);
+  assert.ok(computerScience.sequences.flatMap((sequence) => sequence.semesters).flatMap((semester) => semester.blocks)
+    .some((block) => block.course_codes.length === 1 && block.text.startsWith(block.course_codes[0])));
 });
 
 test("shared requirement searches retain complete official tables and program restrictions", async () => {
