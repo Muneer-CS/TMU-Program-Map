@@ -33,9 +33,13 @@ for (const record of restrictionRecords) {
 }
 assert.deepEqual(atlas.metadata.restriction_audit.unresolved_program_labels, restrictionRecords.filter((record) => record.association_status === "unresolved").map((record) => record.program_label));
 assert.deepEqual(atlas.metadata.restriction_audit.unresolved_clauses, restrictionClauses.filter((clause) => clause.status === "unresolved").map((clause) => clause.text));
-const prerequisiteAudit = auditPrerequisiteExpressions(catalogue.courses);
+const prerequisiteAudit = auditPrerequisiteExpressions(catalogue.courses, {
+  programNames: [...programNames],
+  unresolvedReferences: atlas.unresolved_references,
+});
 assert.deepEqual(atlas.metadata.prerequisite_audit, prerequisiteAudit);
 assert.equal(Object.values(prerequisiteAudit.parse_statuses).reduce((total, count) => total + count, 0), prerequisiteAudit.expressions);
+assert.deepEqual(prerequisiteAudit.lost_catalogue_references, []);
 
 for (const program of atlas.programs) {
   assert.ok(program.source.startsWith("https://www.torontomu.ca/"));

@@ -6,6 +6,7 @@ import { courseSubject, matchesCourseSearch } from "../app/course-search.mjs";
 import {
   PREREQUISITE_STATUSES,
   auditPrerequisiteExpressions,
+  catalogueCourseCodesInPrerequisiteText,
   combinePrerequisiteStatuses,
   evaluatePrerequisiteExpression,
   parsePrerequisiteExpression,
@@ -15,6 +16,9 @@ import { permittedByRestrictions, resolveProgramAssociation, restrictionsForProg
 const root = new URL("../", import.meta.url);
 const prerequisiteDataset = JSON.parse(await readFile(new URL("public/data/electives.json", root), "utf8"));
 const prerequisiteCatalogueCodes = new Set(prerequisiteDataset.courses.map((course) => course.code));
+const prerequisiteUnresolved = JSON.parse(await readFile(new URL("research/calendar-2026-2027/normalized/unresolved-course-references.json", root), "utf8")).records;
+const prerequisiteAtlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+const prerequisiteOptions = { programNames: prerequisiteAtlas.programs.map((program) => program.name), unresolvedReferences: prerequisiteUnresolved };
 const prerequisiteFor = (code) => prerequisiteDataset.courses.find((course) => course.code === code).prerequisites[0];
 
 test("GitHub Pages build contains the complete deployable site", async () => {
@@ -196,7 +200,9 @@ test("unspaced course codes normalize only when present in the catalogue", () =>
 
   const unknown = parsePrerequisiteExpression("ACC 100 and ZZZ999", prerequisiteCatalogueCodes);
   assert.deepEqual(unknown.course_codes, ["ACC 100"]);
-  assert.deepEqual(unknown.unevaluated_conditions, [{ category: "other", text: "ZZZ999" }]);
+  assert.equal(unknown.expression.operands[1].type, "unknown_course_reference");
+  assert.deepEqual(unknown.unknown_course_references, [{ code: "ZZZ 999", text: "ZZZ999" }]);
+  assert.deepEqual(unknown.unevaluated_conditions, [{ category: "unknown_course_reference", text: "ZZZ999" }]);
   assert.deepEqual(unknown.warnings, [{ code: "unknown_course_reference", text: "ZZZ999" }]);
   assert.equal(evaluatePrerequisiteExpression(unknown, { completedCourses: new Set(["ACC 100"]) }), "manual_check");
 });
@@ -247,14 +253,131 @@ test("three-state prerequisite AND and OR truth tables are conservative", () => 
   assert.equal(combinePrerequisiteStatuses("or", [MET, MANUAL_CHECK]), MET);
 });
 
+test("exact program and path phrases retain Boolean words inside one condition atom", () => {
+  const cases = [
+    ["PLG 200 or in Urban and Regional Planning Post Baccalaureate Program", "in Urban and Regional Planning Post Baccalaureate Program"],
+    ["ENH 220 or in Occupational Health and Safety Degree Completion", "in Occupational Health and Safety Degree Completion"],
+    ["LAW 534 and in Law and Business or Law and Business Co-op program", "in Law and Business"],
+  ];
+  for (const [source, phrase] of cases) {
+    const parsed = parsePrerequisiteExpression(source, prerequisiteCatalogueCodes, prerequisiteOptions);
+    assert.ok(parsed.unevaluated_conditions.some((condition) => condition.category === "program" && condition.text === phrase));
+    assert.ok(!parsed.unevaluated_conditions.some((condition) => condition.category === "other"));
+  }
+});
+
+test("Urban Planning plan identifiers stay inside exact program-condition atoms", () => {
+  const source = "PLG 420 or in the Urban Plan. Post-Bacc. (UP002) or the Urban Plan. Degree Comp. program (UP003)";
+  const parsed = parsePrerequisiteExpression(source, prerequisiteCatalogueCodes, prerequisiteOptions);
+  assert.deepEqual(parsed.unknown_course_references, []);
+  assert.deepEqual(parsed.warnings, []);
+  assert.deepEqual(parsed.unevaluated_conditions.map((condition) => condition.text), [
+    "in the Urban Plan. Post-Bacc. (UP002)",
+    "the Urban Plan. Degree Comp. program (UP003)",
+  ]);
+  assert.ok(parsed.unevaluated_conditions.every((condition) => condition.category === "program"));
+
+  const compact = parsePrerequisiteExpression("PLG 420 or UP002 or UP003", prerequisiteCatalogueCodes, { ...prerequisiteOptions, dependentCourseCode: "PLG 520" });
+  assert.deepEqual(compact.unknown_course_references, []);
+  assert.deepEqual(compact.warnings, []);
+  assert.deepEqual(compact.unevaluated_conditions.map((condition) => condition.category), ["program", "program"]);
+});
+
+test("URLs are annotations and placement-test score alternatives remain one condition", () => {
+  const parsed = parsePrerequisiteExpression("ARB 101 or placement test score of 201 or 301 required (www.torontomu.ca/llc)", prerequisiteCatalogueCodes, prerequisiteOptions);
+  assert.deepEqual(parsed.course_codes, ["ARB 101"]);
+  assert.deepEqual(parsed.unevaluated_conditions, [{ category: "placement_test", text: "placement test score of 201 or 301 required" }]);
+  assert.deepEqual(parsed.annotations, [{ type: "source_url", value: "www.torontomu.ca/llc" }]);
+  assert.equal(parsed.expression.type, "or");
+});
+
+test("course counts and cardinality bind to their relevant course groups", () => {
+  const philosophy = parsePrerequisiteExpression("Minimum of six PHL/CPHL courses, which must include PHL 403 or PHL 708", prerequisiteCatalogueCodes, prerequisiteOptions);
+  assert.equal(philosophy.expression.type, "and");
+  assert.equal(philosophy.expression.operands[0].category, "course_count");
+  assert.deepEqual(philosophy.expression.operands[1], {
+    type: "cardinality",
+    category: "cardinality",
+    kind: "must_include",
+    count: 1,
+    raw: "which must include",
+    operand: { type: "or", operands: [
+      { type: "course", code: "PHL 403", raw: "PHL 403" },
+      { type: "course", code: "PHL 708", raw: "PHL 708" },
+    ] },
+  });
+  assert.equal(evaluatePrerequisiteExpression(philosophy, { completedCourses: new Set(["PHL 403", "PHL 708"]) }), "manual_check");
+
+  const psychology = parsePrerequisiteExpression("A minimum of 14 PSY courses, one of which must be PSY 511", prerequisiteCatalogueCodes, prerequisiteOptions);
+  assert.deepEqual(psychology.unevaluated_conditions.map((condition) => condition.category), ["course_count", "cardinality"]);
+  assert.equal(psychology.expression.operands[1].operand.code, "PSY 511");
+
+  for (const [source, count] of [["two of (ACC 100 or ACC 110)", 2], ["one of (ACC 100 or ACC 110)", 1]]) {
+    const parsed = parsePrerequisiteExpression(source, prerequisiteCatalogueCodes, prerequisiteOptions);
+    assert.equal(parsed.expression.type, "cardinality");
+    assert.equal(parsed.expression.count, count);
+    assert.deepEqual(parsed.course_codes, ["ACC 100", "ACC 110"]);
+  }
+});
+
+test("ordinal standing clauses remain intact", () => {
+  const parsed = parsePrerequisiteExpression("All 3rd and 4th Semester Required Courses or Direct Entry", prerequisiteCatalogueCodes, prerequisiteOptions);
+  assert.deepEqual(parsed.unevaluated_conditions, [
+    { category: "standing", text: "All 3rd and 4th Semester Required Courses" },
+    { category: "program", text: "Direct Entry" },
+  ]);
+  assert.equal(parsed.expression.type, "or");
+});
+
+test("operator-adjacent course references recover only at exact catalogue boundaries", () => {
+  const valid = parsePrerequisiteExpression("MPF 115 orMPF 423", prerequisiteCatalogueCodes, prerequisiteOptions);
+  assert.deepEqual(valid.course_codes, ["MPF 115", "MPF 423"]);
+  assert.equal(valid.expression.type, "or");
+  assert.deepEqual(valid.annotations.map((annotation) => annotation.type), ["recovered_operator_spacing"]);
+
+  const mixed = parsePrerequisiteExpression("FSN 121or FCD 121", prerequisiteCatalogueCodes, prerequisiteOptions);
+  assert.equal(mixed.expression.type, "or");
+  assert.deepEqual(mixed.course_codes, ["FCD 121"]);
+  assert.deepEqual(mixed.unknown_course_references.map((reference) => reference.code), ["FSN 121"]);
+
+  const ordinary = parsePrerequisiteExpression("portfolio coordination", prerequisiteCatalogueCodes, prerequisiteOptions);
+  assert.equal(ordinary.expression.type, "condition");
+  assert.equal(ordinary.expression.raw, "portfolio coordination");
+});
+
+test("unknown course atoms remain manual and carry official audit provenance", () => {
+  const parsed = parsePrerequisiteExpression("THP 202 or ACC 100", prerequisiteCatalogueCodes, prerequisiteOptions);
+  assert.equal(parsed.expression.operands[0].type, "unknown_course_reference");
+  assert.equal(parsed.unknown_course_references[0].provenance.classification, "published_reference_missing_from_course_catalog");
+  assert.equal(evaluatePrerequisiteExpression(parsed), "manual_check");
+  assert.equal(evaluatePrerequisiteExpression(parsed, { evaluateCondition: () => "met" }), "manual_check");
+  assert.equal(evaluatePrerequisiteExpression(parsed, { completedCourses: new Set(["ACC 100"]) }), "met");
+});
+
+test("dataset tokenization never loses a lexically present valid catalogue code", () => {
+  for (const course of prerequisiteDataset.courses) {
+    for (const source of course.prerequisites) {
+      const parsed = parsePrerequisiteExpression(source, prerequisiteCatalogueCodes, { ...prerequisiteOptions, dependentCourseCode: course.code });
+      const expected = catalogueCourseCodesInPrerequisiteText(source, prerequisiteCatalogueCodes);
+      assert.deepEqual(expected.filter((code) => !parsed.course_codes.includes(code)), [], `${course.code}: ${source}`);
+      assert.ok(parsed.unknown_course_references.every((reference) => !prerequisiteCatalogueCodes.has(reference.code)), `${course.code}: valid code marked unknown`);
+    }
+  }
+});
+
 test("prerequisite audit covers every expression without integrating the new evaluator into the UI", async () => {
   const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
-  const audit = auditPrerequisiteExpressions(prerequisiteDataset.courses);
+  const audit = auditPrerequisiteExpressions(prerequisiteDataset.courses, prerequisiteOptions);
   assert.deepEqual(atlas.metadata.prerequisite_audit, audit);
   assert.equal(Object.values(audit.parse_statuses).reduce((total, count) => total + count, 0), audit.expressions);
   assert.ok(audit.parse_statuses.fully_parsed > 0);
   assert.ok(audit.parse_statuses.partially_parsed > 0);
   assert.ok(audit.parse_statuses.manual_only > 0);
+  assert.deepEqual(audit.lost_catalogue_references, []);
+  assert.equal(audit.unknown_references.occurrences, audit.manual_condition_categories.unknown_course_reference);
+  assert.equal(audit.manual_condition_categories.other, 0);
+  assert.equal(audit.annotation_types.recovered_operator_spacing, 2);
+  assert.equal(audit.annotation_types.source_url, 57);
 
   const page = await readFile(new URL("app/page.tsx", root), "utf8");
   assert.match(page, /function requirementMet\(/);

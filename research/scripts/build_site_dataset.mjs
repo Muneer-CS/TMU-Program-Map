@@ -349,7 +349,10 @@ const restrictionAudit = {
   unresolved_program_labels: restrictionRecords.filter((record) => record.association_status === "unresolved").map((record) => record.program_label),
   unresolved_clauses: restrictionClauses.filter((clause) => clause.status === "unresolved").map((clause) => clause.text),
 };
-const prerequisiteAudit = auditPrerequisiteExpressions(catalogue.courses);
+const prerequisiteAudit = auditPrerequisiteExpressions(catalogue.courses, {
+  programNames,
+  unresolvedReferences: unresolvedSource.records,
+});
 
 const dataset = {
   metadata: {
