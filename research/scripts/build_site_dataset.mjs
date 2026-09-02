@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { auditRestrictionRecords } from "../../app/restriction-resolution.mjs";
+import { auditPrerequisiteExpressions } from "../../app/prerequisite-resolution.mjs";
 
 const root = new URL("../../", import.meta.url);
 const calendarRoot = new URL("../calendar-2026-2027/", import.meta.url);
@@ -348,6 +349,7 @@ const restrictionAudit = {
   unresolved_program_labels: restrictionRecords.filter((record) => record.association_status === "unresolved").map((record) => record.program_label),
   unresolved_clauses: restrictionClauses.filter((clause) => clause.status === "unresolved").map((clause) => clause.text),
 };
+const prerequisiteAudit = auditPrerequisiteExpressions(catalogue.courses);
 
 const dataset = {
   metadata: {
@@ -356,6 +358,7 @@ const dataset = {
     generated_at: new Date().toISOString(),
     publication_status: "review_required",
     restriction_audit: restrictionAudit,
+    prerequisite_audit: prerequisiteAudit,
   },
   counts: {
     programs: programs.length,

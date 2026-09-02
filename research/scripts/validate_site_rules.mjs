@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { academicTableReferences, resolveAcademicTables } from "../../app/academic-table-resolution.mjs";
+import { auditPrerequisiteExpressions } from "../../app/prerequisite-resolution.mjs";
 
 const root = new URL("../../", import.meta.url);
 const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
@@ -32,6 +33,9 @@ for (const record of restrictionRecords) {
 }
 assert.deepEqual(atlas.metadata.restriction_audit.unresolved_program_labels, restrictionRecords.filter((record) => record.association_status === "unresolved").map((record) => record.program_label));
 assert.deepEqual(atlas.metadata.restriction_audit.unresolved_clauses, restrictionClauses.filter((clause) => clause.status === "unresolved").map((clause) => clause.text));
+const prerequisiteAudit = auditPrerequisiteExpressions(catalogue.courses);
+assert.deepEqual(atlas.metadata.prerequisite_audit, prerequisiteAudit);
+assert.equal(Object.values(prerequisiteAudit.parse_statuses).reduce((total, count) => total + count, 0), prerequisiteAudit.expressions);
 
 for (const program of atlas.programs) {
   assert.ok(program.source.startsWith("https://www.torontomu.ca/"));
@@ -67,3 +71,4 @@ for (const minor of atlas.minors) {
 assert.deepEqual(misses, [], `Official program tables could not be resolved:\n${JSON.stringify(misses, null, 2)}`);
 console.log(`Validated ${atlas.programs.length} programs, ${atlas.minors.length} minors, ${atlas.program_tables.length} program tables, ${catalogue.courses.length} course records, and ${restrictionClauses.length} classified restriction clauses.`);
 console.log(`Restriction audit: ${JSON.stringify(atlas.metadata.restriction_audit)}`);
+console.log(`Prerequisite audit: ${JSON.stringify(atlas.metadata.prerequisite_audit)}`);

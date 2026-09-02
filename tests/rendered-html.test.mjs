@@ -3,9 +3,19 @@ import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 import { academicTableReferences, resolveAcademicTables } from "../app/academic-table-resolution.mjs";
 import { courseSubject, matchesCourseSearch } from "../app/course-search.mjs";
+import {
+  PREREQUISITE_STATUSES,
+  auditPrerequisiteExpressions,
+  combinePrerequisiteStatuses,
+  evaluatePrerequisiteExpression,
+  parsePrerequisiteExpression,
+} from "../app/prerequisite-resolution.mjs";
 import { permittedByRestrictions, resolveProgramAssociation, restrictionsForProgram } from "../app/restriction-resolution.mjs";
 
 const root = new URL("../", import.meta.url);
+const prerequisiteDataset = JSON.parse(await readFile(new URL("public/data/electives.json", root), "utf8"));
+const prerequisiteCatalogueCodes = new Set(prerequisiteDataset.courses.map((course) => course.code));
+const prerequisiteFor = (code) => prerequisiteDataset.courses.find((course) => course.code === code).prerequisites[0];
 
 test("GitHub Pages build contains the complete deployable site", async () => {
   await Promise.all([
@@ -121,6 +131,134 @@ test("program-specific requirement slots resolve official allowlists", async () 
   assert.doesNotMatch(source, /selected\.section \? course\.sections/);
   assert.ok(atlas.program_tables.length > 0);
   assert.ok(atlas.program_tables.every((table) => table.source.startsWith("https://www.torontomu.ca/")));
+});
+
+test("prerequisite parser preserves AND/OR groups and operator precedence", () => {
+  const accounting = parsePrerequisiteExpression("(ACC 504 and ACC 514) or ACC 550", prerequisiteCatalogueCodes);
+  assert.equal(accounting.expression.type, "or");
+  assert.equal(accounting.expression.operands[0].type, "and");
+  assert.deepEqual(accounting.course_codes, ["ACC 504", "ACC 514", "ACC 550"]);
+  assert.equal(evaluatePrerequisiteExpression(accounting, { completedCourses: new Set(["ACC 504"]) }), "unmet");
+  assert.equal(evaluatePrerequisiteExpression(accounting, { completedCourses: new Set(["ACC 504", "ACC 514"]) }), "met");
+  assert.equal(evaluatePrerequisiteExpression(accounting, { completedCourses: new Set(["ACC 550"]) }), "met");
+
+  const arts = parsePrerequisiteExpression("ACS 500 and (ACS 800 or ACS 900)", prerequisiteCatalogueCodes);
+  assert.equal(arts.expression.type, "and");
+  assert.equal(arts.expression.operands[1].type, "or");
+  assert.equal(evaluatePrerequisiteExpression(arts, { completedCourses: new Set(["ACS 800"]) }), "unmet");
+  assert.equal(evaluatePrerequisiteExpression(arts, { completedCourses: new Set(["ACS 500", "ACS 900"]) }), "met");
+
+  const precedence = parsePrerequisiteExpression("ACC 504 or ACC 514 and ACC 550", prerequisiteCatalogueCodes);
+  assert.equal(precedence.expression.type, "or");
+  assert.equal(precedence.expression.operands[1].type, "and");
+});
+
+test("nested ITM prerequisite keeps its program-condition alternative manual", () => {
+  const source = prerequisiteFor("ITM 207");
+  const parsed = parsePrerequisiteExpression(source, prerequisiteCatalogueCodes);
+  assert.equal(parsed.expression.type, "or");
+  assert.equal(parsed.expression.operands[0].type, "and");
+  assert.deepEqual(parsed.unevaluated_conditions, [{ category: "program", text: "in the Business Technology Management 2-Year Public Ontario College Diploma Graduate - Degree Completion Program" }]);
+  assert.equal(evaluatePrerequisiteExpression(parsed, { completedCourses: new Set(["ITM 100", "ITM 107"]) }), "met");
+  assert.equal(evaluatePrerequisiteExpression(parsed, { completedCourses: new Set() }), "manual_check");
+});
+
+test("ACC 406 alternatives do not turn a student condition into a course", () => {
+  const parsed = parsePrerequisiteExpression(prerequisiteFor("ACC 406"), prerequisiteCatalogueCodes);
+  assert.deepEqual(parsed.course_codes, ["ACC 100", "ACC 110", "AFA 100"]);
+  assert.deepEqual(parsed.unevaluated_conditions, [{ category: "program", text: "Business Management Special student" }]);
+  assert.equal(evaluatePrerequisiteExpression(parsed, { completedCourses: new Set(["ACC 110"]) }), "met");
+  assert.equal(evaluatePrerequisiteExpression(parsed, { completedCourses: new Set() }), "manual_check");
+});
+
+test("grade and placement-test prerequisites remain auditable manual checks", () => {
+  const biology = parsePrerequisiteExpression(prerequisiteFor("BLG 111"), prerequisiteCatalogueCodes);
+  assert.deepEqual(biology.course_codes, ["BLG 101", "NSE 101", "NSE 111", "PPN 101"]);
+  assert.ok(biology.unevaluated_conditions.some((condition) => condition.category === "grade"));
+  assert.equal(evaluatePrerequisiteExpression(biology, { completedCourses: new Set(biology.course_codes) }), "manual_check");
+  assert.equal(evaluatePrerequisiteExpression(biology, { completedCourses: new Set(["NSE 101", "NSE 111", "PPN 101"]) }), "unmet");
+
+  const arabic = parsePrerequisiteExpression(prerequisiteFor("ARB 101"), prerequisiteCatalogueCodes);
+  assert.equal(arabic.parse_status, "manual_only");
+  assert.ok(arabic.unevaluated_conditions.some((condition) => condition.category === "placement_test"));
+  assert.equal(evaluatePrerequisiteExpression(arabic), "manual_check");
+});
+
+test("unspaced course codes normalize only when present in the catalogue", () => {
+  const accounting = parsePrerequisiteExpression(prerequisiteFor("ACC 696"), prerequisiteCatalogueCodes);
+  assert.deepEqual(accounting.course_codes, ["ITM 102"]);
+  assert.equal(accounting.expression.raw, "ITM102");
+
+  const computerScience = parsePrerequisiteExpression(prerequisiteFor("CPS 853"), prerequisiteCatalogueCodes);
+  assert.deepEqual(computerScience.course_codes, ["CPS 406", "CPS 420", "MTH 210", "CPS 510", "ITM 500"]);
+  assert.equal(computerScience.expression.type, "and");
+  assert.deepEqual(computerScience.expression.operands.map((operand) => operand.type), ["course", "or", "or"]);
+
+  const unknown = parsePrerequisiteExpression("ACC 100 and ZZZ999", prerequisiteCatalogueCodes);
+  assert.deepEqual(unknown.course_codes, ["ACC 100"]);
+  assert.deepEqual(unknown.unevaluated_conditions, [{ category: "other", text: "ZZZ999" }]);
+  assert.deepEqual(unknown.warnings, [{ code: "unknown_course_reference", text: "ZZZ999" }]);
+  assert.equal(evaluatePrerequisiteExpression(unknown, { completedCourses: new Set(["ACC 100"]) }), "manual_check");
+});
+
+test("parentheses, square brackets, and supported commas retain their Boolean meaning", () => {
+  const square = parsePrerequisiteExpression("[(ACC 406 or ACC 410) and (GMS 401 or ACC 100)]", prerequisiteCatalogueCodes);
+  assert.equal(square.expression.type, "and");
+  assert.deepEqual(square.expression.operands.map((operand) => operand.type), ["or", "or"]);
+
+  const comma = parsePrerequisiteExpression("AER 626, AER 715, AER716, and AER 722", prerequisiteCatalogueCodes);
+  assert.equal(comma.expression.type, "and");
+  assert.deepEqual(comma.course_codes, ["AER 626", "AER 715", "AER 716", "AER 722"]);
+  assert.equal(evaluatePrerequisiteExpression(comma, { completedCourses: new Set(comma.course_codes) }), "met");
+
+  const malformed = parsePrerequisiteExpression("ACC 100 and (ACC 110 or ACC 406]", prerequisiteCatalogueCodes);
+  assert.equal(malformed.parse_status, "manual_only");
+  assert.equal(malformed.expression.type, "condition");
+  assert.equal(malformed.expression.raw, malformed.original);
+  assert.equal(evaluatePrerequisiteExpression(malformed), "manual_check");
+});
+
+test("manual prerequisite atom categories are explicit and independently resolvable", () => {
+  const cases = [
+    ["minimum grade of C", "grade"],
+    ["placement test score required", "placement_test"],
+    ["enrolled in the Accounting major", "program"],
+    ["completion of three courses", "course_count"],
+    ["third-year standing", "standing"],
+    ["minimum CGPA of 2.5", "gpa"],
+    ["permission of the instructor", "permission"],
+    ["portfolio review", "other"],
+  ];
+  for (const [source, category] of cases) {
+    const parsed = parsePrerequisiteExpression(source, prerequisiteCatalogueCodes);
+    assert.equal(parsed.unevaluated_conditions[0].category, category);
+    assert.equal(evaluatePrerequisiteExpression(parsed), "manual_check");
+    assert.equal(evaluatePrerequisiteExpression(parsed, { evaluateCondition: () => "met" }), "met");
+  }
+});
+
+test("three-state prerequisite AND and OR truth tables are conservative", () => {
+  const { MET, UNMET, MANUAL_CHECK } = PREREQUISITE_STATUSES;
+  assert.equal(combinePrerequisiteStatuses("and", [MET, MET]), MET);
+  assert.equal(combinePrerequisiteStatuses("and", [MET, MANUAL_CHECK]), MANUAL_CHECK);
+  assert.equal(combinePrerequisiteStatuses("and", [UNMET, MANUAL_CHECK]), UNMET);
+  assert.equal(combinePrerequisiteStatuses("or", [UNMET, UNMET]), UNMET);
+  assert.equal(combinePrerequisiteStatuses("or", [UNMET, MANUAL_CHECK]), MANUAL_CHECK);
+  assert.equal(combinePrerequisiteStatuses("or", [MET, MANUAL_CHECK]), MET);
+});
+
+test("prerequisite audit covers every expression without integrating the new evaluator into the UI", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const audit = auditPrerequisiteExpressions(prerequisiteDataset.courses);
+  assert.deepEqual(atlas.metadata.prerequisite_audit, audit);
+  assert.equal(Object.values(audit.parse_statuses).reduce((total, count) => total + count, 0), audit.expressions);
+  assert.ok(audit.parse_statuses.fully_parsed > 0);
+  assert.ok(audit.parse_statuses.partially_parsed > 0);
+  assert.ok(audit.parse_statuses.manual_only > 0);
+
+  const page = await readFile(new URL("app/page.tsx", root), "utf8");
+  assert.match(page, /function requirementMet\(/);
+  assert.doesNotMatch(page, /prerequisite-resolution/);
 });
 
 test("academic tables resolve only from exact curriculum references", () => {
