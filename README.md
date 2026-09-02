@@ -18,7 +18,7 @@ Every academic record retains its official TMU source. Unresolved historical or 
 - Strict program-specific searches for elective, liberal and other requirement slots
 - Course details with prerequisites, antirequisites and direct relationship lines
 - Compatible minor overlays and minor-course planning
-- Optional Eligibility Mode for completed-course exploration
+- Optional conservative prerequisite check based on explicitly marked completed courses
 - Dedicated usage guide and official TMU source links
 
 ## Development

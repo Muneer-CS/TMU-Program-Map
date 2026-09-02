@@ -11,6 +11,14 @@ import {
   evaluatePrerequisiteExpression,
   parsePrerequisiteExpression,
 } from "../app/prerequisite-resolution.mjs";
+import {
+  buildPrerequisiteContext,
+  evaluateCoursePrerequisites,
+  prerequisiteCourseReferences,
+  prerequisiteExplanation,
+  prerequisiteStateForMapItem,
+  PREREQUISITE_STATUS_TEXT,
+} from "../app/prerequisite-ui.mjs";
 import { permittedByRestrictions, resolveProgramAssociation, restrictionsForProgram } from "../app/restriction-resolution.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -87,7 +95,8 @@ test("About page includes the biography and social profiles", async () => {
 test("dedicated guide explains every primary planning workflow", async () => {
   const html = await readFile(new URL("pages-dist/guide.html", root), "utf8");
   assert.match(html, /<title>Guide - TMU Program Map<\/title>/);
-  for (const topic of ["Choose your program and path", "Search a requirement slot", "Explore a minor", "Try Eligibility Mode"]) assert.match(html, new RegExp(topic));
+  for (const topic of ["Choose your program and path", "Search a requirement slot", "Explore a minor", "Try the prerequisite check"]) assert.match(html, new RegExp(topic));
+  assert.match(html, /not an enrolment eligibility decision/);
   assert.match(html, /not affiliated with or endorsed by Toronto Metropolitan University/);
   assert.doesNotMatch(html, /—/);
 });
@@ -121,7 +130,7 @@ test("course dataset is complete, unique, and uses official TMU sources", async 
 
 test("detail UI keeps antirequisites separate from prerequisites", async () => {
   const page = await readFile(new URL("app/page.tsx", root), "utf8");
-  assert.match(page, /<dt>Prerequisites<\/dt><dd>\{selectedRecord\?\.prerequisites\.join/);
+  assert.match(page, /<dt>Official prerequisite text<\/dt><dd>\{selectedRecord\?\.prerequisites\.join/);
   assert.match(page, /<dt>Antirequisites<\/dt><dd>\{selectedRecord\?\.antirequisites\.join/);
   assert.doesNotMatch(page, /const requisite = course\.requisite_text/);
 });
@@ -365,7 +374,7 @@ test("dataset tokenization never loses a lexically present valid catalogue code"
   }
 });
 
-test("prerequisite audit covers every expression without integrating the new evaluator into the UI", async () => {
+test("prerequisite audit covers every expression and the verified evaluator is integrated into the UI", async () => {
   const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
   const audit = auditPrerequisiteExpressions(prerequisiteDataset.courses, prerequisiteOptions);
   assert.deepEqual(atlas.metadata.prerequisite_audit, audit);
@@ -380,8 +389,104 @@ test("prerequisite audit covers every expression without integrating the new eva
   assert.equal(audit.annotation_types.source_url, 57);
 
   const page = await readFile(new URL("app/page.tsx", root), "utf8");
-  assert.match(page, /function requirementMet\(/);
-  assert.doesNotMatch(page, /prerequisite-resolution/);
+  assert.doesNotMatch(page, /function requirementMet\(/);
+  assert.match(page, /parsePrerequisiteExpression/);
+  assert.match(page, /evaluateCoursePrerequisites/);
+  assert.match(page, /const parsedPrerequisites = useMemo/);
+});
+
+test("prerequisite UI adapter maps conservative evaluator states without overclaiming", () => {
+  const context = buildPrerequisiteContext({
+    catalogueCodes: prerequisiteCatalogueCodes,
+    programNames: prerequisiteOptions.programNames,
+    activeProgram: "Computer Science",
+    activePath: "Software Engineering Option",
+    completedCourses: new Set(),
+  });
+  assert.equal(context.activeProgram, "Computer Science");
+  assert.equal(context.activePath, "Software Engineering Option");
+  assert.equal(context.catalogueCodes, prerequisiteCatalogueCodes);
+  assert.equal(evaluateCoursePrerequisites([], context), "none");
+
+  const accounting = [parsePrerequisiteExpression("(ACC 504 and ACC 514) or ACC 550", prerequisiteCatalogueCodes)];
+  assert.equal(evaluateCoursePrerequisites(accounting, context), "unmet");
+  assert.equal(evaluateCoursePrerequisites(accounting, { ...context, completedCourses: new Set(["ACC 504", "ACC 514"]) }), "met");
+  assert.equal(evaluateCoursePrerequisites(accounting, { ...context, completedCourses: new Set(["ACC 550"]) }), "met");
+
+  const arts = [parsePrerequisiteExpression("ACS 500 and (ACS 800 or ACS 900)", prerequisiteCatalogueCodes)];
+  assert.equal(evaluateCoursePrerequisites(arts, { ...context, completedCourses: new Set(["ACS 500", "ACS 800"]) }), "met");
+  assert.equal(evaluateCoursePrerequisites(arts, { ...context, completedCourses: new Set(["ACS 800"]) }), "unmet");
+
+  const mixed = [parsePrerequisiteExpression("ACC 110 or students in Accounting", prerequisiteCatalogueCodes, prerequisiteOptions)];
+  assert.equal(evaluateCoursePrerequisites(mixed, context), "manual_check");
+  assert.equal(evaluateCoursePrerequisites(mixed, { ...context, completedCourses: new Set(["ACC 110"]) }), "met");
+  let receivedContext;
+  evaluateCoursePrerequisites(mixed, context, { evaluateCondition: (_condition, evaluatorContext) => { receivedContext = evaluatorContext; return "manual_check"; } });
+  assert.equal(receivedContext, context);
+
+  const grade = [parsePrerequisiteExpression("Minimum grade of 70% in ACC 100", prerequisiteCatalogueCodes, prerequisiteOptions)];
+  const placement = [parsePrerequisiteExpression("ARB 101 or placement test score of 201 required", prerequisiteCatalogueCodes, prerequisiteOptions)];
+  const unknown = [parsePrerequisiteExpression("ACC 100 and ZZZ999", prerequisiteCatalogueCodes, prerequisiteOptions)];
+  assert.equal(evaluateCoursePrerequisites(grade, { ...context, completedCourses: new Set(["ACC 100"]) }), "manual_check");
+  assert.equal(evaluateCoursePrerequisites(placement, context), "manual_check");
+  assert.equal(evaluateCoursePrerequisites(unknown, { ...context, completedCourses: new Set(["ACC 100"]) }), "manual_check");
+  assert.equal(PREREQUISITE_STATUS_TEXT.met, "Prerequisites appear met based on courses marked completed.");
+  assert.equal(PREREQUISITE_STATUS_TEXT.unmet, "Prerequisites not met based on courses marked completed.");
+  assert.equal(PREREQUISITE_STATUS_TEXT.manual_check, "Manual check required.");
+  assert.equal(PREREQUISITE_STATUS_TEXT.none, "No prerequisites listed.");
+});
+
+test("prerequisite explanations preserve nested alternatives and expose manual evidence", () => {
+  const accounting = parsePrerequisiteExpression("(ACC 504 and ACC 514) or ACC 550", prerequisiteCatalogueCodes);
+  const explanation = prerequisiteExplanation([accounting], new Set(["ACC 504"]));
+  assert.match(explanation.logic[0].text, /^\(\(ACC 504 \(completed\) and ACC 514 \(not marked completed\)\) or ACC 550 \(not marked completed\)\)$/);
+  assert.deepEqual(explanation.satisfiedCourses, ["ACC 504"]);
+  assert.deepEqual(explanation.missingCourses, ["ACC 514", "ACC 550"]);
+
+  const manual = prerequisiteExplanation([
+    parsePrerequisiteExpression("Minimum grade of 70% in ACC 100 or ZZZ999", prerequisiteCatalogueCodes, prerequisiteOptions),
+  ]);
+  assert.ok(manual.manualConditions.some((condition) => condition.label === "grade"));
+  assert.ok(manual.manualConditions.every((condition) => condition.category !== "unknown_course_reference"));
+  assert.deepEqual(manual.unknownReferences.map((reference) => reference.code), ["ZZZ 999"]);
+  assert.ok(manual.warnings.some((warning) => warning.includes("Unknown catalogue reference")));
+});
+
+test("map status resolves selected elective courses and leaves unselected slots unevaluated", () => {
+  const slot = { id: "semester-core-elective", code: "Core Elective", type: "slot" };
+  const statuses = new Map([["ACC 550", "met"]]);
+  assert.equal(prerequisiteStateForMapItem(slot, {}, new Set(), statuses), null);
+  assert.equal(prerequisiteStateForMapItem(slot, { [slot.id]: "ACC 550" }, new Set(), statuses), "met");
+  assert.equal(prerequisiteStateForMapItem(slot, { [slot.id]: "ACC 550" }, new Set(["ACC 550"]), statuses), "completed");
+});
+
+test("normalized known prerequisite references drive UI connections", async () => {
+  const parsed = parsePrerequisiteExpression("ACC504 or ACC 550 and ZZZ999", prerequisiteCatalogueCodes, prerequisiteOptions);
+  assert.deepEqual(prerequisiteCourseReferences([parsed]), ["ACC 504", "ACC 550"]);
+  const page = await readFile(new URL("app/page.tsx", root), "utf8");
+  assert.match(page, /prerequisiteCourseReferences\(selectedParsedPrerequisites\)/);
+  assert.match(page, /prerequisiteCourseReferences\(parsedPrerequisites\.get\(code\)\)/);
+  assert.doesNotMatch(page, /codesIn\(.*prerequisites/);
+});
+
+test("completion is explicit and prerequisite state is visible text", async () => {
+  const page = await readFile(new URL("app/page.tsx", root), "utf8");
+  const chooseItem = page.match(/const chooseItem =[^\n]+/)?.[0] ?? "";
+  assert.match(chooseItem, /setSelected\(item\)/);
+  assert.doesNotMatch(chooseItem, /setCompleted/);
+  assert.match(page, />\{completed\.has\(selected\.code\) \? "Remove completed" : "Mark completed"\}<\/button>/);
+  assert.match(page, /openCourse\(code\)/);
+  assert.match(page, /className="prerequisite-state-text"/);
+  assert.match(page, /aria-label=\{`Prerequisite status:/);
+  assert.doesNotMatch(page, />Available</);
+
+  const html = await readFile(new URL("pages-dist/index.html", root), "utf8");
+  const scriptPath = html.match(/src="\.\/([^"]+\.js)"/)?.[1];
+  assert.ok(scriptPath);
+  const bundle = await readFile(new URL(`pages-dist/${scriptPath}`, root), "utf8");
+  assert.match(bundle, /Manual check required\./);
+  assert.match(bundle, /Prerequisites appear met based on courses marked completed\./);
+  assert.match(bundle, /No prerequisites listed\./);
 });
 
 test("academic tables resolve only from exact curriculum references", () => {
