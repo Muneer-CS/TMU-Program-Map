@@ -3,6 +3,7 @@ import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 import { academicTableReferences, resolveAcademicTables } from "../app/academic-table-resolution.mjs";
 import { courseSubject, matchesCourseSearch } from "../app/course-search.mjs";
+import { permittedByRestrictions, resolveProgramAssociation, restrictionsForProgram } from "../app/restriction-resolution.mjs";
 
 const root = new URL("../", import.meta.url);
 
@@ -190,6 +191,98 @@ test("shared requirement searches retain complete official tables and program re
   assert.ok(upper.restrictions.some((rule) => rule.program_label === "Computer Science" && rule.text.includes("CPS 650")));
   assert.ok(open.restrictions.some((rule) => rule.program_label === "Computer Science" && rule.text.includes("CPS 100")));
   for (const requirement of [lower, upper, open]) assert.match(requirement.source, /^https:\/\/www\.torontomu\.ca\/calendar\/2026-2027\//);
+});
+
+test("Computer Science restrictions enforce explicit codes, ranges, subjects, and exceptions", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const lower = restrictionsForProgram("Computer Science", atlas.shared_requirements.lower_liberal.restrictions);
+  const upper = restrictionsForProgram("Computer Science", atlas.shared_requirements.upper_liberal.restrictions);
+  const open = restrictionsForProgram("Computer Science", atlas.shared_requirements.open_elective.restrictions);
+  assert.equal(permittedByRestrictions({ code: "PCS 111" }, lower), false);
+  assert.equal(permittedByRestrictions({ code: "SCI 999" }, lower), false);
+  assert.equal(permittedByRestrictions({ code: "CPS 650" }, upper), false);
+  assert.equal(permittedByRestrictions({ code: "CPS 300" }, open), false);
+  assert.equal(permittedByRestrictions({ code: "ITM 200" }, open), false);
+  assert.equal(permittedByRestrictions({ code: "ITM 330" }, open), true);
+});
+
+test("subject-name and parenthetical-acronym restrictions resolve catalogue prefixes", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const psychology = restrictionsForProgram("Psychology", atlas.shared_requirements.lower_liberal.restrictions);
+  const economics = restrictionsForProgram("Economics and Finance", atlas.shared_requirements.lower_liberal.restrictions);
+  assert.ok(psychology.some((rule) => rule.clauses.some((clause) => clause.prefixes.includes("PSY"))));
+  assert.equal(permittedByRestrictions({ code: "PSY 102" }, psychology), false);
+  assert.ok(economics.some((rule) => rule.clauses.some((clause) => clause.prefixes.includes("ECN"))));
+  assert.equal(permittedByRestrictions({ code: "ECN 102" }, economics), false);
+});
+
+test("multiple explicit exclusions in one official sentence are all enforced", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const restrictions = restrictionsForProgram("Computer Science", atlas.shared_requirements.upper_liberal.restrictions);
+  for (const code of ["CPS 650", "ELE 900", "GEO 609", "MTH 511", "MTH 599"]) {
+    assert.equal(permittedByRestrictions({ code }, restrictions), false, code);
+  }
+});
+
+test("grouped program headings resolve deterministically against known programs", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const names = atlas.programs.map((program) => program.name);
+  const allEngineering = resolveProgramAssociation("Engineering (All)", names);
+  const engineeringGroup = resolveProgramAssociation("Aerospace, Biomedical, Chemical, Civil, Computer, Electrical, Mechanical Engineering and Mechatronics", names);
+  assert.equal(allEngineering.status, "grouped");
+  assert.ok(allEngineering.matched_programs.includes("Industrial Engineering"));
+  assert.equal(engineeringGroup.status, "grouped");
+  assert.ok(engineeringGroup.matched_programs.includes("Chemical Engineering Co-operative Program"));
+  assert.ok(!engineeringGroup.matched_programs.includes("Industrial Engineering"));
+});
+
+test("similarly named programs and double majors do not share restrictions", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const nursingRules = atlas.shared_requirements.upper_liberal.restrictions;
+  const collaborative = restrictionsForProgram("Nursing - Collaborative Program", nursingRules);
+  const postDiploma = restrictionsForProgram("Nursing - Post-Diploma Degree Completion", nursingRules);
+  const advanced = restrictionsForProgram("Nursing - Advanced Entry Program", nursingRules);
+  assert.equal(permittedByRestrictions({ code: "PHL 509" }, collaborative), true);
+  assert.equal(permittedByRestrictions({ code: "PHL 509" }, postDiploma), false);
+  assert.equal(advanced.length, 0);
+
+  const lowerRules = atlas.shared_requirements.lower_liberal.restrictions;
+  const doubleMajor = restrictionsForProgram("Criminology and History Double Major", lowerRules);
+  const criminology = restrictionsForProgram("Criminology", lowerRules);
+  assert.ok(doubleMajor.some((rule) => rule.program_label === "Criminology and History Double Major"));
+  assert.ok(!criminology.some((rule) => rule.program_label === "Criminology and History Double Major"));
+});
+
+test("conditional and numerical restrictions remain visible but are not converted to bans", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const mathematics = restrictionsForProgram("Mathematics and Its Applications", atlas.shared_requirements.lower_liberal.restrictions);
+  const optionRule = mathematics.find((rule) => rule.text.includes("Economics Option"));
+  assert.ok(optionRule.clauses.every((clause) => clause.status === "conditional"));
+  assert.equal(permittedByRestrictions({ code: "ECN 101" }, [optionRule]), true);
+  assert.equal(permittedByRestrictions({ code: "ECN 101" }, [optionRule], ["Economics Option, Full-Time Four-Year Program"]), false);
+  assert.equal(permittedByRestrictions({ code: "ECN 101" }, [optionRule], ["Computer Science Option, Full-Time Four-Year Program"]), true);
+
+  const arts = restrictionsForProgram("Arts and Contemporary Studies", atlas.shared_requirements.lower_liberal.restrictions);
+  const admissionRule = arts.find((rule) => rule.text.includes("Students admitted Fall 2025"));
+  assert.ok(admissionRule.clauses.some((clause) => clause.status === "conditional" && clause.categories.includes("conditional")));
+  assert.equal(permittedByRestrictions({ code: "PHL 214" }, [admissionRule], ["students admitted Fall 2025 and before"]), false);
+  assert.equal(permittedByRestrictions({ code: "PHL 214" }, [admissionRule], ["students admitted Fall 2026 and after"]), true);
+  const business = restrictionsForProgram("Business Management", atlas.shared_requirements.upper_liberal.restrictions);
+  assert.ok(business.find((rule) => rule.text.startsWith("Economics and Management Science Majors:")).clauses.every((clause) => clause.status === "conditional"));
+
+  const interior = restrictionsForProgram("Interior Design", atlas.shared_requirements.upper_liberal.restrictions);
+  const numericalClause = interior.flatMap((rule) => rule.clauses).find((clause) => clause.categories.includes("numerical_limit"));
+  assert.equal(numericalClause.status, "informational");
+  assert.equal(permittedByRestrictions({ code: "PSY 102" }, interior), true);
+});
+
+test("unknown associations and unsupported wording remain auditable and visible", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const page = await readFile(new URL("app/page.tsx", root), "utf8");
+  assert.ok(atlas.metadata.restriction_audit.unresolved_program_labels.includes("IMPORTANT NOTE:"));
+  assert.ok(atlas.metadata.restriction_audit.unresolved_clauses.some((text) => text.includes("Certain courses cannot be taken")));
+  assert.match(page, /Contains a condition, aggregate limit or unsupported clause shown for review/);
+  assert.match(page, /only restrictions this planner can evaluate/);
 });
 
 test("repeated official requirements generate separate selectable slots", async () => {

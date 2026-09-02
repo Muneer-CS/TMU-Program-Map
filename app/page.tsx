@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { academicTableReferences, resolveAcademicTables } from "./academic-table-resolution.mjs";
+import { permittedByRestrictions, restrictionsForProgram } from "./restriction-resolution.mjs";
 
 type CourseRecord = { code: string; name: string; description: string; sections: string[]; prerequisites: string[]; corequisites: string[]; antirequisites: string[]; restrictions: string[]; source: string; requisite_text?: string; open_elective_status?: string; topic_tags_inferred?: string[] };
 type EvidenceLink = { text: string; url: string };
@@ -13,10 +14,12 @@ type MinorOption = { text: string; course_codes: string[] };
 type MinorGroup = { label: string; options: MinorOption[] };
 type AtlasMinor = { name: string; title: string; required_course_count: number | null; exclusions: string[]; groups: MinorGroup[]; notes: string[]; source: string };
 type AtlasTable = { name: string; title: string; course_codes: string[]; rules: string[]; groups: { label: string; course_codes: string[] }[]; source: string };
-type SharedRequirement = { label: string; source: string; course_codes?: string[]; restrictions: { program_label: string; text: string }[] };
+type RestrictionClause = { text: string; status: "enforced" | "conditional" | "informational" | "unresolved"; categories: string[]; explicit_codes: string[]; prefixes: string[]; ranges: { prefix: string; minimum: number; maximum: number }[]; exceptions: string[]; conditions: { admission?: { year: number; direction: string }; scopes: string[] } };
+type RestrictionRule = { program_label: string; text: string; source: string; association_status: "exact" | "grouped" | "unresolved"; matched_programs: string[]; unresolved_parts: string[]; clauses: RestrictionClause[] };
+type SharedRequirement = { label: string; source: string; course_codes?: string[]; restrictions: RestrictionRule[] };
 type Compatibility = { program: string; minor: string; status: string };
 type AtlasDataset = { programs: AtlasProgram[]; minors: AtlasMinor[]; program_tables: AtlasTable[]; compatibility: Compatibility[]; shared_requirements: Record<string, SharedRequirement> };
-type MapItem = { id: string; code: string; name: string; type: "course" | "slot"; allowedCodes?: string[]; allowedGroups?: Record<string, string>; source?: string; additionalSources?: { label: string; url: string }[]; evidence?: string; restrictions?: string[]; rules?: string[] };
+type MapItem = { id: string; code: string; name: string; type: "course" | "slot"; allowedCodes?: string[]; allowedGroups?: Record<string, string>; source?: string; additionalSources?: { label: string; url: string }[]; evidence?: string; restrictions?: RestrictionRule[]; rules?: string[] };
 type MapRow = { key: string; title: string; subtitle: string; items: MapItem[] };
 type ConnectionLine = { x1: number; y1: number; x2: number; y2: number; direction: "incoming" | "outgoing" };
 
@@ -62,50 +65,26 @@ function slotLabel(text: string) {
   return "Course Choice";
 }
 function programRestrictions(program: AtlasProgram, requirement?: SharedRequirement) {
-  if (!requirement) return [];
-  const name = program.name.toLowerCase();
-  return requirement.restrictions.filter((rule) => {
-    const labels = rule.program_label.toLowerCase();
-    return labels === name || labels.split(/,|\band\b/).some((label) => label.trim() === name) || name.includes(labels) || labels.includes(name);
-  }).map((rule) => rule.text);
-}
-function permittedByRestrictions(course: CourseRecord, restrictions: string[]) {
-  const code = course.code;
-  const prefix = code.split(" ")[0];
-  for (const text of restrictions) {
-    const exceptions = codesIn([text.match(/(?:except(?:ion)?(?: of)?|other than)[\s\S]*/i)?.[0] ?? ""]);
-    const explicit = codesIn([text.split(/except(?:ion)?|other than/i)[0]]);
-    if (explicit.includes(code) && /not available|cannot|may not|No /i.test(text)) return false;
-    const range = text.match(/(?:any\s+)?([A-Z]{2,4}) courses? between \1 (\d{3}) and \1 (\d{3})/i);
-    if (range && prefix === range[1].toUpperCase()) {
-      const number = Number(code.split(" ")[1]);
-      if (number >= Number(range[2]) && number <= Number(range[3]) && !exceptions.includes(code)) return false;
-    }
-    const prefixRule = text.match(/(?:any|No)\s+([A-Z]{2,4})(?:\s+or\s+([A-Z]{2,4}))?\s+courses?/i);
-    if (prefixRule && [prefixRule[1], prefixRule[2]].filter(Boolean).map((item) => item.toUpperCase()).includes(prefix) && !exceptions.includes(code)) return false;
-    const namedPrefix = text.match(/\b([A-Z]{2,4}) courses are not available/i)?.[1];
-    if (namedPrefix?.toUpperCase() === prefix) return false;
-  }
-  return true;
+  return requirement ? restrictionsForProgram(program.name, requirement.restrictions) as RestrictionRule[] : [];
 }
 function programTables(text: string, links: EvidenceLink[], tables: AtlasTable[]) {
   return resolveAcademicTables(academicTableReferences(text, links), tables) as AtlasTable[];
 }
-function allowedForRequirement(text: string, program: AtlasProgram, atlas: AtlasDataset, courses: CourseRecord[], links: EvidenceLink[] = []) {
+function allowedForRequirement(text: string, program: AtlasProgram, atlas: AtlasDataset, courses: CourseRecord[], links: EvidenceLink[] = [], activeContext: string[] = []) {
   const key = sharedKey(text);
   if (key) {
     const shared = atlas.shared_requirements[key];
     const allowed = key === "open_elective" ? courses.filter((course) => course.open_elective_status === "eligible" || course.sections.includes("Open Elective")).map((course) => course.code) : shared.course_codes ?? [];
     const restrictions = programRestrictions(program, shared);
-    return { codes: allowed.filter((code) => { const course = courses.find((item) => item.code === code); return course ? permittedByRestrictions(course, restrictions) : false; }), source: shared.source, restrictions, groups: {}, rules: [] };
+    return { codes: allowed.filter((code) => { const course = courses.find((item) => item.code === code); return course ? permittedByRestrictions(course, restrictions, activeContext) : false; }), source: shared.source, restrictions, groups: {}, rules: [] };
   }
   const tables = programTables(text, links, atlas.program_tables);
   return { codes: [...new Set(tables.flatMap((table) => table.course_codes))], source: tables[0]?.source, restrictions: [], groups: Object.fromEntries(tables.flatMap((table) => table.groups.flatMap((group) => group.course_codes.map((code) => [code, group.label])))), rules: tables.flatMap((table) => table.rules) };
 }
-function blocksToItems(blocks: EvidenceBlock[], rowKey: string, program: AtlasProgram, atlas: AtlasDataset, courses: CourseRecord[], courseMap: Map<string, CourseRecord>) {
+function blocksToItems(blocks: EvidenceBlock[], rowKey: string, program: AtlasProgram, atlas: AtlasDataset, courses: CourseRecord[], courseMap: Map<string, CourseRecord>, activeContext: string[]) {
   const items: MapItem[] = [];
-  let pending: { text: string; codes: string[]; source?: string; restrictions: string[]; links: EvidenceLink[] } | null = null;
-  const addSlots = (text: string, codes: string[], source?: string, restrictions: string[] = [], groups: Record<string, string> = {}, rules: string[] = []) => {
+  let pending: { text: string; codes: string[]; source?: string; restrictions: RestrictionRule[]; links: EvidenceLink[] } | null = null;
+  const addSlots = (text: string, codes: string[], source?: string, restrictions: RestrictionRule[] = [], groups: Record<string, string> = {}, rules: string[] = []) => {
     let label = slotLabel(text);
     if (/LIBERAL STUDIES/i.test(text) && label === "Course Choice" && codes.length) {
       const records = codes.map((code) => courseMap.get(code)).filter(Boolean) as CourseRecord[];
@@ -120,20 +99,20 @@ function blocksToItems(blocks: EvidenceBlock[], rowKey: string, program: AtlasPr
     const text = block.text.trim();
     if (!text || /^Note:|^Students must/i.test(text)) continue;
     if (pending && /LIBERAL STUDIES/i.test(pending.text) && /Table [AB]|Lower Level Liberal|Upper Level Liberal/i.test(text)) {
-      const merged = `${pending.text} ${text}`; const links = [...pending.links, ...(block.links ?? [])]; const allow = allowedForRequirement(merged, program, atlas, courses, links); addSlots(merged, allow.codes, allow.source, allow.restrictions, allow.groups, allow.rules); pending = null; continue;
+      const merged = `${pending.text} ${text}`; const links = [...pending.links, ...(block.links ?? [])]; const allow = allowedForRequirement(merged, program, atlas, courses, links, activeContext); addSlots(merged, allow.codes, allow.source, allow.restrictions, allow.groups, allow.rules); pending = null; continue;
     }
     if (/^CORE ELECTIVE\/OPEN ELECTIVE\s*:/i.test(text)) {
       flush();
-      const core = allowedForRequirement(text.replace(/^CORE ELECTIVE\/OPEN ELECTIVE/i, "CORE ELECTIVE"), program, atlas, courses, block.links);
-      const open = allowedForRequirement("OPEN ELECTIVE: One Open Elective", program, atlas, courses);
+      const core = allowedForRequirement(text.replace(/^CORE ELECTIVE\/OPEN ELECTIVE/i, "CORE ELECTIVE"), program, atlas, courses, block.links, activeContext);
+      const open = allowedForRequirement("OPEN ELECTIVE: One Open Elective", program, atlas, courses, [], activeContext);
       addSlots(text.replace(/^CORE ELECTIVE\/OPEN ELECTIVE/i, "Core or Open Elective"), [...core.codes, ...open.codes], core.source ?? open.source, [...core.restrictions, ...open.restrictions], core.groups, core.rules);
       const item = items.at(-1); if (item && open.source && open.source !== item.source) item.additionalSources = [{ label: "Official TMU Open Elective rules", url: open.source }];
       continue;
     }
     if (/^LIBERAL STUDIES\/CORE ELECTIVE\s*:/i.test(text)) {
       flush();
-      const liberal = allowedForRequirement("LIBERAL STUDIES: One course from Table B - Upper Level Liberal Studies", program, atlas, courses);
-      const core = allowedForRequirement(text.replace(/^LIBERAL STUDIES\/CORE ELECTIVE/i, "CORE ELECTIVE"), program, atlas, courses, block.links);
+      const liberal = allowedForRequirement("LIBERAL STUDIES: One course from Table B - Upper Level Liberal Studies", program, atlas, courses, [], activeContext);
+      const core = allowedForRequirement(text.replace(/^LIBERAL STUDIES\/CORE ELECTIVE/i, "CORE ELECTIVE"), program, atlas, courses, block.links, activeContext);
       addSlots(text.replace(/^LIBERAL STUDIES\/CORE ELECTIVE/i, "Upper Liberal or Core Elective"), [...liberal.codes, ...core.codes], liberal.source, [...liberal.restrictions, ...core.restrictions], core.groups, core.rules);
       const item = items.at(-1); if (item && core.source && core.source !== item.source) item.additionalSources = [{ label: "Official TMU Core Elective table", url: core.source }];
       continue;
@@ -142,7 +121,7 @@ function blocksToItems(blocks: EvidenceBlock[], rowKey: string, program: AtlasPr
     if (requirements.length) {
       flush();
       for (const requirement of requirements) {
-        const allow = allowedForRequirement(requirement, program, atlas, courses, block.links);
+        const allow = allowedForRequirement(requirement, program, atlas, courses, block.links, activeContext);
         if (allow.codes.length || sharedKey(requirement) || /Table\s+[IVX]+/i.test(requirement)) addSlots(requirement, allow.codes, allow.source, allow.restrictions, allow.groups, allow.rules);
         else pending = { text: requirement, codes: [], source: program.source, restrictions: [], links: block.links ?? [] };
       }
@@ -192,7 +171,7 @@ export default function Home() {
   const pathOptions = useMemo(() => { if (!program) return []; const options = new Map<string, string>(); for (const sequence of program.sequences) if (!/common/i.test(sequence.path_label)) options.set(sequence.path_key, sequence.path_label); if (!options.size) options.set("all", program.name); return [...options].map(([key, label]) => ({ key, label })); }, [program]);
   const activePathKey = pathOptions.some((option) => option.key === pathKey) ? pathKey : pathOptions[0]?.key ?? "all";
   const sequences = useMemo(() => { if (!program) return []; const exact = program.sequences.filter((sequence) => sequence.path_key === activePathKey); const common = program.sequences.filter((sequence) => /common/i.test(sequence.path_label)); const selectedSequences = [...common, ...exact].length ? [...common, ...exact] : program.sequences; return selectedSequences.filter((sequence, index, all) => all.findIndex((candidate) => candidate.period === sequence.period && candidate.path_key === sequence.path_key) === index); }, [activePathKey, program]);
-  const rows = useMemo<MapRow[]>(() => { if (!program || !atlas) return []; return sequences.flatMap((sequence) => sequence.semesters.length ? sequence.semesters.map((semester) => { const key = `${sequence.path_key}-${sequence.period}-${semester.number}`; return { key, title: `Semester ${semester.number}`, subtitle: `Year ${Math.ceil(semester.number / 2)}`, items: blocksToItems(semester.blocks, key, program, atlas, courses, courseMap) }; }) : (() => { const key = `${sequence.path_key}-${sequence.period}`; return [{ key, title: sequence.period, subtitle: "Published together by TMU", items: blocksToItems(sequence.period_blocks, key, program, atlas, courses, courseMap) }]; })()).filter((row, index, all) => all.findIndex((candidate) => candidate.title === row.title && JSON.stringify(candidate.items) === JSON.stringify(row.items)) === index); }, [atlas, courseMap, courses, program, sequences]);
+  const rows = useMemo<MapRow[]>(() => { if (!program || !atlas) return []; return sequences.flatMap((sequence) => { const activeContext = [sequence.path_label, sequence.audience_label, ...sequence.context]; return sequence.semesters.length ? sequence.semesters.map((semester) => { const key = `${sequence.path_key}-${sequence.period}-${semester.number}`; return { key, title: `Semester ${semester.number}`, subtitle: `Year ${Math.ceil(semester.number / 2)}`, items: blocksToItems(semester.blocks, key, program, atlas, courses, courseMap, activeContext) }; }) : (() => { const key = `${sequence.path_key}-${sequence.period}`; return [{ key, title: sequence.period, subtitle: "Published together by TMU", items: blocksToItems(sequence.period_blocks, key, program, atlas, courses, courseMap, activeContext) }]; })(); }).filter((row, index, all) => all.findIndex((candidate) => candidate.title === row.title && JSON.stringify(candidate.items) === JSON.stringify(row.items)) === index); }, [atlas, courseMap, courses, program, sequences]);
 
   const compatibleMinors = useMemo(() => { if (!atlas || !program) return []; const statuses = new Map(atlas.compatibility.filter((item) => item.program === program.name).map((item) => [item.minor, item.status])); return atlas.minors.filter((minor) => statuses.get(minor.name) !== "officially_excluded"); }, [atlas, program]);
   const activeMinorName = compatibleMinors.some((minor) => minor.name === minorName) ? minorName : "";
@@ -239,7 +218,7 @@ export default function Home() {
       <aside className="detail-panel" aria-live="polite">
         {!selected && !minorPanel && <><p className="panel-label">Program overview</p><h3>{program?.name}</h3><p className="panel-copy">Select a course to inspect its official information and direct connections. Select a requirement slot to search only its permitted choices.</p><dl><div><dt>Calendar</dt><dd>2026-2027 Undergraduate Calendar</dd></div><div><dt>Displayed</dt><dd>{rows.length} academic periods and {displayedItems.filter((item) => item.type === "slot").length} choice slots</dd></div><div><dt>Completed</dt><dd>{completed.size} courses marked</dd></div></dl>{program && <a className="official-link" href={program.source} target="_blank" rel="noreferrer">Official TMU program source</a>}</>}
         {selected?.type === "course" && <><button className="panel-close" type="button" onClick={() => setSelected(null)}>Close</button><p className="panel-label">Course details</p><h3>{selected.code}</h3><p className="panel-course-name">{selected.name}</p><p className="panel-copy">{selectedRecord?.description}</p><dl><div><dt>Prerequisites</dt><dd>{selectedRecord?.prerequisites.join("; ") || "None listed"}</dd></div><div><dt>Corequisites</dt><dd>{selectedRecord?.corequisites.join("; ") || "None listed"}</dd></div><div><dt>Antirequisites</dt><dd>{selectedRecord?.antirequisites.join("; ") || "None listed"}</dd></div><div><dt>Restrictions and notes</dt><dd>{selectedRecord?.restrictions.join(" ") || "No restriction listed"}</dd></div><div><dt>Requires on this map</dt><dd>{directBefore.join(", ") || "No direct prerequisite course shown"}</dd></div><div><dt>Unlocks on this map</dt><dd>{directAfter.join(", ") || "No immediate dependent course shown"}</dd></div></dl><a className="official-link" href={selectedRecord?.source || program?.source} target="_blank" rel="noreferrer">Official TMU course page</a></>}
-        {selectedSlot && <><button className="panel-close" type="button" onClick={() => setSelected(null)}>Close</button><p className="panel-label">Requirement search</p><h3>{selectedSlot.code}</h3><p className="panel-copy">Search results are restricted to the official courses permitted for this exact requirement and program.</p>{selectedSlotCourse && <p className="selected-choice"><strong>Selected:</strong> {selectedSlotCourse.code} {selectedSlotCourse.name}</p>}<label className="slot-search">Search allowed courses<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Course code, title or topic" /></label><div className="slot-results">{slotResults.map((course) => { const duplicate = Object.values(slotSelections).includes(course.code) && slotSelections[selectedSlot.id] !== course.code; return <article key={course.code} className={minorCodes.has(course.code) ? "minor-result" : ""}><button type="button" onClick={() => setSelected({ id: `${selectedSlot.id}-detail-${course.code}`, code: course.code, name: course.name, type: "course", source: course.source })}><strong>{course.code}</strong><span>{course.name}</span>{selectedSlot.allowedGroups?.[course.code] && <small>{selectedSlot.allowedGroups[course.code]}</small>}{minorCodes.has(course.code) && <small>Counts toward selected minor</small>}</button><button className="select-course" type="button" disabled={duplicate} onClick={() => selectForSlot(selectedSlot, course)}>{duplicate ? "Already selected" : "Select"}</button></article>; })}{!selectedSlot.allowedCodes?.length && <p>This requirement has no verified selectable course list in the official data, so TMU Program Map does not display results.</p>}{selectedSlot.allowedCodes?.length && slotResults.length === 0 && <p>No allowed course matches this search.</p>}</div>{selectedSlot.source && <a className="official-link" href={selectedSlot.source} target="_blank" rel="noreferrer">View official TMU table or rules</a>}{selectedSlot.rules?.length ? <div className="restriction-note"><strong>Official table rules</strong>{selectedSlot.rules.map((text) => <p key={text}>{text}</p>)}</div> : null}{selectedSlot.restrictions?.length ? <div className="restriction-note"><strong>Program restrictions</strong>{selectedSlot.restrictions.map((text) => <p key={text}>{text}</p>)}</div> : null}</>}
+        {selectedSlot && <><button className="panel-close" type="button" onClick={() => setSelected(null)}>Close</button><p className="panel-label">Requirement search</p><h3>{selectedSlot.code}</h3><p className="panel-copy">Results use the official course list and only restrictions this planner can evaluate. Review attached conditions and limits before selecting a course.</p>{selectedSlotCourse && <p className="selected-choice"><strong>Selected:</strong> {selectedSlotCourse.code} {selectedSlotCourse.name}</p>}<label className="slot-search">Search allowed courses<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Course code, title or topic" /></label><div className="slot-results">{slotResults.map((course) => { const duplicate = Object.values(slotSelections).includes(course.code) && slotSelections[selectedSlot.id] !== course.code; return <article key={course.code} className={minorCodes.has(course.code) ? "minor-result" : ""}><button type="button" onClick={() => setSelected({ id: `${selectedSlot.id}-detail-${course.code}`, code: course.code, name: course.name, type: "course", source: course.source })}><strong>{course.code}</strong><span>{course.name}</span>{selectedSlot.allowedGroups?.[course.code] && <small>{selectedSlot.allowedGroups[course.code]}</small>}{minorCodes.has(course.code) && <small>Counts toward selected minor</small>}</button><button className="select-course" type="button" disabled={duplicate} onClick={() => selectForSlot(selectedSlot, course)}>{duplicate ? "Already selected" : "Select"}</button></article>; })}{!selectedSlot.allowedCodes?.length && <p>This requirement has no verified selectable course list in the official data, so TMU Program Map does not display results.</p>}{selectedSlot.allowedCodes?.length && slotResults.length === 0 && <p>No allowed course matches this search.</p>}</div>{selectedSlot.source && <a className="official-link" href={selectedSlot.source} target="_blank" rel="noreferrer">View official TMU table or rules</a>}{selectedSlot.rules?.length ? <div className="restriction-note"><strong>Official table rules</strong>{selectedSlot.rules.map((text) => <p key={text}>{text}</p>)}</div> : null}{selectedSlot.restrictions?.length ? <div className="restriction-note"><strong>Official restrictions and conditions</strong>{selectedSlot.restrictions.map((rule) => <p key={`${rule.program_label}-${rule.text}`}>{rule.text}<small>{rule.clauses.every((clause) => clause.status === "enforced") ? "Applied to these results" : "Contains a condition, aggregate limit or unsupported clause shown for review"}</small></p>)}</div> : null}</>}
         {minorPanel && minor && <><button className="panel-close" type="button" onClick={() => setMinorPanel(false)}>Close</button><p className="panel-label">Minor planner</p><h3>{cleanMinorName(minor.name)}</h3><p className="panel-course-name">{minorSelections.size} of {minor.required_course_count ?? "the required"} courses selected</p><div className="minor-groups">{minor.groups.filter((group) => group.options.some((option) => option.course_codes.length)).map((group) => <section key={group.label}><strong>{group.label}</strong>{group.options.filter((option) => option.course_codes.length).map((option) => <div key={option.text}><span>{option.text}</span>{option.course_codes.map((code) => <button key={code} type="button" className={minorSelections.has(code) ? "picked" : ""} onClick={() => setMinorSelections((current) => { const next = new Set(current); if (next.has(code)) next.delete(code); else next.add(code); return next; })}>{minorSelections.has(code) ? "Selected" : "Select"} {code}</button>)}</div>)}</section>)}</div><a className="official-link" href={minor.source} target="_blank" rel="noreferrer">Official TMU minor source</a></>}
         <div className="minor-summary"><strong>{minor ? cleanMinorName(minor.name) : "No minor selected"}</strong>{minor ? <><p>{minor.required_course_count ? `${minor.required_course_count} courses are required.` : "See the official curriculum groups for the required total."} Highlighted courses occur in the official minor curriculum.</p><button type="button" onClick={() => { setMinorPanel(true); setSelected(null); }}>View Minor Courses</button></> : <p>Select a compatible minor to reveal possible curriculum overlap.</p>}</div>
       </aside></div>

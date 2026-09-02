@@ -1,5 +1,6 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
+import { auditRestrictionRecords } from "../../app/restriction-resolution.mjs";
 
 const root = new URL("../../", import.meta.url);
 const calendarRoot = new URL("../calendar-2026-2027/", import.meta.url);
@@ -9,6 +10,7 @@ const sharedRoot = new URL("collected/shared/", calendarRoot);
 const output = new URL("public/data/course-atlas.json", root);
 
 const readJson = async (url) => JSON.parse(await readFile(url, "utf8"));
+const catalogue = await readJson(new URL("public/data/electives.json", root));
 const semesterMarker = /^(\d+)(?:st|nd|rd|th) Semester$/i;
 const periodHeading = /^(?:\d+(?:st|nd|rd|th) & \d+(?:st|nd|rd|th) Semester|Level \d\b.*)$/i;
 const courseCode = /\b[A-Z]{2,4} \d{3}\b|\b[A-Z]{3} \d{2}A\/B\b/g;
@@ -283,6 +285,7 @@ const unresolvedSource = await readJson(new URL("unresolved-course-references.js
 const lowerLiberalSource = await readJson(new URL("lower-level-liberal-studies-table-a.json", sharedRoot));
 const upperLiberalSource = await readJson(new URL("upper-level-liberal-studies-table-b.json", sharedRoot));
 const openElectiveSource = await readJson(new URL("open-electives.json", sharedRoot));
+const programNames = programs.map((program) => program.name);
 
 for (const program of programs) {
   program.unresolved_references = unresolvedSource.records
@@ -319,19 +322,31 @@ const sharedRequirements = {
     label: "Lower Liberal",
     source: lowerLiberalSource.source_url,
     course_codes: liberalTableCodes(lowerLiberalSource),
-    restrictions: liberalRestrictions(lowerLiberalSource),
+    restrictions: auditRestrictionRecords(liberalRestrictions(lowerLiberalSource), programNames, catalogue.courses, lowerLiberalSource.source_url),
   },
   upper_liberal: {
     label: "Upper Liberal",
     source: upperLiberalSource.source_url,
     course_codes: liberalTableCodes(upperLiberalSource),
-    restrictions: liberalRestrictions(upperLiberalSource),
+    restrictions: auditRestrictionRecords(liberalRestrictions(upperLiberalSource), programNames, catalogue.courses, upperLiberalSource.source_url),
   },
   open_elective: {
     label: "Open Elective",
     source: openElectiveSource.source_url,
-    restrictions: openElectiveRestrictions(openElectiveSource, programs.map((program) => program.name)),
+    restrictions: auditRestrictionRecords(openElectiveRestrictions(openElectiveSource, programNames), programNames, catalogue.courses, openElectiveSource.source_url),
   },
+};
+
+const restrictionRecords = Object.values(sharedRequirements).flatMap((requirement) => requirement.restrictions);
+const restrictionClauses = restrictionRecords.flatMap((record) => record.clauses);
+const countBy = (values) => Object.fromEntries([...Map.groupBy(values, (value) => value).entries()].map(([value, items]) => [value, items.length]));
+const restrictionAudit = {
+  records: restrictionRecords.length,
+  associations: countBy(restrictionRecords.map((record) => record.association_status)),
+  clause_statuses: countBy(restrictionClauses.map((clause) => clause.status)),
+  categories: countBy(restrictionClauses.flatMap((clause) => clause.categories)),
+  unresolved_program_labels: restrictionRecords.filter((record) => record.association_status === "unresolved").map((record) => record.program_label),
+  unresolved_clauses: restrictionClauses.filter((clause) => clause.status === "unresolved").map((clause) => clause.text),
 };
 
 const dataset = {
@@ -340,6 +355,7 @@ const dataset = {
     authority: "Toronto Metropolitan University Undergraduate Calendar",
     generated_at: new Date().toISOString(),
     publication_status: "review_required",
+    restriction_audit: restrictionAudit,
   },
   counts: {
     programs: programs.length,
