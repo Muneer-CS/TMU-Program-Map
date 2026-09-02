@@ -1,5 +1,12 @@
 const courseCodePattern = /\b[A-Z]{2,4} \d{3}\b/g;
 
+// Official restriction headings retain these legacy labels. Keep this list explicit so
+// only evidence-confirmed labels can map to their exact active-program replacements.
+const exactProgramAliases = new Map([
+  ["performance acting dance production", "Performance: Acting/Dance/Design and Production"],
+  ["sports media", "Sport Media"],
+]);
+
 export function normalizeProgramLabel(value) {
   return value
     .replace(/\s*\(opens in new window\)\s*/gi, " ")
@@ -24,6 +31,9 @@ export function resolveProgramAssociation(label, programNames) {
   const exact = exactProgram(label, programNames);
   if (exact.length === 1) return { status: "exact", matched_programs: exact, unresolved_parts: [] };
   if (exact.length > 1) return { status: "unresolved", matched_programs: [], unresolved_parts: [label] };
+
+  const alias = exactProgramAliases.get(normalizeProgramLabel(label));
+  if (alias && programNames.includes(alias)) return { status: "alias", matched_programs: [alias], unresolved_parts: [] };
 
   if (normalizeProgramLabel(label) === "engineering all") {
     const engineering = programNames.filter((name) => / Engineering(?: Co-operative Program)?$/i.test(name) && !/^Undeclared /i.test(name));

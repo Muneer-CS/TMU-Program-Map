@@ -20,7 +20,7 @@ assert.equal(atlas.shared_requirements.upper_liberal.course_codes.length, 242);
 const restrictionRecords = Object.values(atlas.shared_requirements).flatMap((requirement) => requirement.restrictions);
 const restrictionClauses = restrictionRecords.flatMap((record) => record.clauses);
 for (const record of restrictionRecords) {
-  assert.ok(["exact", "grouped", "unresolved"].includes(record.association_status), `Unclassified program association: ${record.program_label}`);
+  assert.ok(["exact", "alias", "grouped", "unresolved"].includes(record.association_status), `Unclassified program association: ${record.program_label}`);
   assert.ok(record.source?.startsWith("https://www.torontomu.ca/"), `Restriction lacks official source: ${record.program_label}`);
   assert.ok(record.matched_programs.every((name) => programNames.has(name)), `Restriction matched an unknown program: ${record.program_label}`);
   assert.ok(record.clauses.length > 0, `Restriction has no classified clauses: ${record.program_label}`);

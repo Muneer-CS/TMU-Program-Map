@@ -236,6 +236,24 @@ test("grouped program headings resolve deterministically against known programs"
   assert.ok(!engineeringGroup.matched_programs.includes("Industrial Engineering"));
 });
 
+test("legacy restriction labels use only their documented exact program aliases", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const names = atlas.programs.map((program) => program.name);
+  const performance = resolveProgramAssociation("Performance: Acting/Dance/Production", names);
+  const sport = resolveProgramAssociation("Sports Media", names);
+  assert.deepEqual(performance, { status: "alias", matched_programs: ["Performance: Acting/Dance/Design and Production"], unresolved_parts: [] });
+  assert.deepEqual(sport, { status: "alias", matched_programs: ["Sport Media"], unresolved_parts: [] });
+
+  const lower = atlas.shared_requirements.lower_liberal.restrictions;
+  const upper = atlas.shared_requirements.upper_liberal.restrictions;
+  assert.equal(restrictionsForProgram("Performance: Acting/Dance/Design and Production", lower).filter((rule) => rule.association_status === "alias").length, 3);
+  assert.equal(restrictionsForProgram("Sport Media", upper).filter((rule) => rule.association_status === "alias").length, 1);
+  assert.equal(restrictionsForProgram("Performance: Acting", lower).length, 0);
+  assert.equal(restrictionsForProgram("Sports Media", upper).length, 0);
+  assert.deepEqual(resolveProgramAssociation("Contemporary Science", names), { status: "unresolved", matched_programs: [], unresolved_parts: ["Contemporary Science"] });
+  assert.ok(!restrictionsForProgram("Cyber Science", upper).some((rule) => rule.program_label.includes("Contemporary Science")));
+});
+
 test("similarly named programs and double majors do not share restrictions", async () => {
   const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
   const nursingRules = atlas.shared_requirements.upper_liberal.restrictions;
