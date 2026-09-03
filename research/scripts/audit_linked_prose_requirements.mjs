@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const root = new URL("../../", import.meta.url);
+const readJson = async (path) => JSON.parse(await readFile(new URL(path, root), "utf8"));
+const atlas = await readJson("public/data/course-atlas.json");
+const inventory = await readJson("research/phase-4b/ambiguous-linked-prose-inventory.json");
+const fixtures = await readJson("research/phase-4b/structured-requirement-fixtures.json");
+
+// This intentionally mirrors only the production forms already modeled as flat
+// slots. The audit finds linked prose outside that grammar without interpreting it.
+const modeledHeading = /(?:(?:Aircraft|Avionics|Spacecraft) Stream Core Elective|LIBERAL STUDIES\s*[*†¶]*|CORE ELECTIVES?(?:\s+(?:ENGLISH|PHILOSOPHY)\s+GROUP\s*\d+|\s+GROUP\s*\d+|\s+\([^:()]+\))?\s*[*†¶]*|OPEN ELECTIVES?\s*[*†¶]*|REQUIRED GROUP(?:\s*(?:\d+|[IVX]+|PRACTICUM))?(?:\s+\([^:()]+\))?\s*[*†¶]*(?:\s*-\s*[^:]+)?|REQUIRED SCIENCE GROUP|PROFESSIONALLY-RELATED|PROFESSIONAL|STREAM ELECTIVE|STUDIO COURSE)\s*:/i;
+const tableSources = new Set(atlas.program_tables.map((table) => table.source));
+const discovered = [];
+
+for (const program of atlas.programs) {
+  for (const sequence of program.sequences) {
+    const blockGroups = [
+      ...sequence.semesters.map((semester) => semester.blocks),
+      sequence.period_blocks ?? [],
+    ];
+    for (const blocks of blockGroups) {
+      for (const block of blocks) {
+        const links = (block.links ?? []).filter((link) => tableSources.has(link.url));
+        if (!links.length || modeledHeading.test(block.text)) continue;
+        discovered.push({ program: program.name, period: sequence.period, raw_text: block.text, links });
+      }
+    }
+  }
+}
+
+const key = (record) => JSON.stringify([record.program, record.period, record.raw_text, record.links]);
+const unique = [...new Map(discovered.map((record) => [key(record), record])).values()];
+const expected = inventory.records.map((record) => ({
+  program: record.program.name,
+  period: record.placement.period,
+  raw_text: record.raw_text,
+  links: record.links.map(({ label, url }) => ({ text: label, url })),
+}));
+
+assert.equal(discovered.length, 64, "Repeated linked-prose occurrence count changed");
+assert.equal(unique.length, 23, "Unique linked-prose inventory changed");
+assert.equal(new Set(unique.map((record) => record.program)).size, 13, "Affected program count changed");
+assert.deepEqual(new Set(unique.map(key)), new Set(expected.map(key)), "Committed inventory no longer matches published evidence");
+assert.equal(new Set(inventory.records.map((record) => record.id)).size, inventory.records.length, "Inventory IDs must be unique");
+
+const classifications = new Set(["all_of", "any_of", "choose_n", "conditional", "table_reference", "course_reference", "bundle", "informational", "obsolete_or_replaced", "unresolved"]);
+for (const record of inventory.records) {
+  assert.ok(record.id && record.program.url && record.placement.path && record.placement.period);
+  assert.ok(record.heading && record.raw_text && record.surrounding_text);
+  assert.ok(record.links.length > 0 && record.links.every((link) => link.url.startsWith("https://www.torontomu.ca/")));
+  assert.ok(classifications.has(record.classification.primary), `Unknown classification for ${record.id}`);
+  assert.ok(["proven", "partially_proven", "unresolved"].includes(record.confidence));
+  assert.ok(record.evidence && record.reasoning && record.planner_behavior && record.student_visible && record.refuse_to_infer);
+}
+
+assert.equal(inventory.live_sources.length, 29);
+assert.equal(new Set(inventory.live_sources.map((source) => source.url)).size, 29);
+assert.ok(inventory.live_sources.every((source) => source.retrieved_on === "2026-09-03" && source.http_status === 200));
+assert.ok(inventory.live_sources.every((source) => source.redirected === false && source.final_url === source.url));
+
+const fixtureNames = new Set(fixtures.fixtures.map((fixture) => fixture.name));
+for (const required of ["media-production-alternatives", "conditional-coop-course", "choose-two-humanities", "informational-linked-note", "stale-unresolved-table", "ordinary-fixed-and-table-requirements"]) {
+  assert.ok(fixtureNames.has(required), `Missing representative fixture: ${required}`);
+}
+
+const compositeTypes = new Set(["all_of", "any_of", "bundle", "choose_n", "conditional"]);
+const leafTypes = new Set(["course_reference", "table_reference", "informational", "obsolete_or_replaced", "unresolved"]);
+const validateNode = (node, ancestors = new Set()) => {
+  assert.ok(node.id && classifications.has(node.type), `Invalid fixture node: ${node.id ?? "missing-id"}`);
+  assert.ok(!ancestors.has(node), `Fixture cycle at ${node.id}`);
+  const nextAncestors = new Set(ancestors).add(node);
+  const children = node.children ?? [];
+  assert.equal(new Set(children.map((child) => child.id)).size, children.length, `Duplicate child ID under ${node.id}`);
+  if (compositeTypes.has(node.type)) assert.ok(children.length > 0, `Empty composite node: ${node.id}`);
+  if (leafTypes.has(node.type)) assert.equal(children.length, 0, `Leaf node has children: ${node.id}`);
+  if (node.type === "choose_n") {
+    assert.ok(Number.isInteger(node.selection?.minimum) && node.selection.minimum >= 1, `Invalid minimum for ${node.id}`);
+    assert.ok(node.selection.maximum === null || (Number.isInteger(node.selection.maximum) && node.selection.maximum >= node.selection.minimum), `Invalid maximum for ${node.id}`);
+  }
+  children.forEach((child) => validateNode(child, nextAncestors));
+};
+fixtures.fixtures.forEach((fixture) => {
+  assert.ok(fixture.name && fixture.purpose && fixture.root, "Every fixture needs a name, purpose, and root");
+  validateNode(fixture.root);
+});
+
+const countBy = (values) => Object.fromEntries([...Map.groupBy(values, (value) => value).entries()].map(([value, entries]) => [value, entries.length]));
+console.log(JSON.stringify({
+  repeated_occurrences: discovered.length,
+  unique_records: unique.length,
+  programs: new Set(unique.map((record) => record.program)).size,
+  classifications: countBy(inventory.records.map((record) => record.classification.primary)),
+  confidence: countBy(inventory.records.map((record) => record.confidence)),
+  live_sources: inventory.live_sources.length,
+  fixtures: fixtures.fixtures.length,
+}, null, 2));

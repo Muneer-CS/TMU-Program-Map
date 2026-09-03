@@ -1,0 +1,124 @@
+{
+  "schema_version": "phase-4b-draft-1",
+  "fixtures": [
+    {
+      "name": "media-production-alternatives",
+      "purpose": "One complete Media Production alternative group, including its unresolved stale-link option",
+      "root": {
+        "id": "media-fall-2026-after-sem7-required-group-1",
+        "type": "any_of",
+        "raw_text": "REQUIRED GROUP 1: Choose one of the following four options:",
+        "placement": { "program_id": "media-production", "path_key": "fall-2026-after", "period": "7th & 8th Semester", "term": 7, "order": 1 },
+        "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/", "calendar_year": "2026-2027", "verified_on": "2026-09-03", "evidence_status": "live_and_preserved_match" },
+        "validation": { "status": "partially_proven", "diagnostic": "Option 4 contains a non-equivalent 2021 table URL and must remain unavailable." },
+        "children": [
+          {
+            "id": "media-sem7-rg1-option-1-thesis-production",
+            "type": "bundle",
+            "label": "Option 1: Thesis Production Project",
+            "raw_text": "RTA 701 Thesis: Production Project",
+            "children": [{ "id": "media-sem7-rg1-option-1-rta701", "type": "course_reference", "course_code": "RTA 701", "completion_units": 2 }]
+          },
+          {
+            "id": "media-sem7-rg1-option-2-major-research-paper",
+            "type": "bundle",
+            "label": "Option 2: Major Research Paper",
+            "raw_text": "RTA 702 Thesis: Major Research Paper plus one course from Core Elective Table I.",
+            "children": [
+              { "id": "media-sem7-rg1-option-2-rta702", "type": "course_reference", "course_code": "RTA 702" },
+              { "id": "media-sem7-rg1-option-2-table-choice", "type": "choose_n", "selection": { "minimum": 1, "maximum": 1, "distinct": true }, "children": [{ "id": "media-sem7-rg1-option-2-table-i", "type": "table_reference", "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/table_i/" }] }
+            ]
+          },
+          {
+            "id": "media-sem7-rg1-option-3-media-writing",
+            "type": "bundle",
+            "label": "Option 3: Media Writing Project",
+            "raw_text": "RTA 703 Thesis: Media Writing Project I plus one course from Core Elective Table I.",
+            "children": [
+              { "id": "media-sem7-rg1-option-3-rta703", "type": "course_reference", "course_code": "RTA 703" },
+              { "id": "media-sem7-rg1-option-3-table-choice", "type": "choose_n", "selection": { "minimum": 1, "maximum": 1, "distinct": true }, "children": [{ "id": "media-sem7-rg1-option-3-table-i", "type": "table_reference", "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/table_i/" }] }
+            ]
+          },
+          {
+            "id": "media-sem7-rg1-option-4-unresolved",
+            "type": "bundle",
+            "label": "Option 4",
+            "raw_text": "Two courses from Core Elective Table I.",
+            "children": [{ "id": "media-sem7-rg1-option-4-stale-table", "type": "unresolved", "diagnostic": "Official 2026-2027 program page links to the non-equivalent 2021-2022 table; no authoritative replacement relationship is stated.", "source_url": "https://www.torontomu.ca/calendar/2021-2022/programs/fcad/media/table_i/" }]
+          }
+        ]
+      }
+    },
+    {
+      "name": "conditional-coop-course",
+      "purpose": "A path-specific instruction that must not affect other paths",
+      "root": {
+        "id": "acs-fall-2026-after-sem3-coop-ssh104",
+        "type": "conditional",
+        "raw_text": "Students in the Co-op Program should take SSH 104 to fulfil this requirement.",
+        "predicate": { "context_key": "program_path", "operator": "equals", "value": "full-time-five-year-coop-fall-2026-after" },
+        "children": [{ "id": "acs-fall-2026-after-sem3-coop-ssh104-course", "type": "course_reference", "course_code": "SSH 104" }],
+        "placement": { "program_id": "arts-and-contemporary-studies", "path_key": "full-time-five-year-coop-fall-2026-after", "period": "3rd & 4th Semester", "term": 3, "order": 8 },
+        "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/arts_contemporary/", "calendar_year": "2026-2027", "verified_on": "2026-09-03", "evidence_status": "live_and_preserved_match" },
+        "validation": { "status": "proven", "diagnostic": "Exact tracked path and course are stated; advisory word 'should' must remain visible." }
+      }
+    },
+    {
+      "name": "choose-two-humanities",
+      "purpose": "Two distinct selections from one exact table group",
+      "root": {
+        "id": "pog-soc-sem1-2-required-group-1-humanities",
+        "type": "choose_n",
+        "raw_text": "Two courses from Table I (Humanities).",
+        "selection": { "minimum": 2, "maximum": 2, "distinct": true },
+        "children": [{ "id": "pog-soc-sem1-2-required-group-1-table-i-humanities", "type": "table_reference", "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/politics_gov_sociology/table_i/", "group_key": "humanities" }],
+        "placement": { "program_id": "politics-and-governance-and-sociology-double-major", "path_key": "full-time-four-year", "period": "1st & 2nd Semester", "term": null, "order": 5 },
+        "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/politics_gov_sociology/", "calendar_year": "2026-2027", "verified_on": "2026-09-03", "evidence_status": "live_and_preserved_match" },
+        "validation": { "status": "proven", "diagnostic": null }
+      }
+    },
+    {
+      "name": "informational-linked-note",
+      "purpose": "A linked concentration note that creates no selectable requirement",
+      "root": {
+        "id": "computer-science-part-time-sem5-concentration-note",
+        "type": "informational",
+        "raw_text": "An optional Concentration may be selected from Table I (Computer Science Group) starting in 5th Semester.",
+        "links": [{ "label": "Table I", "url": "https://www.torontomu.ca/calendar/2026-2027/programs/science/computer_sci/table_i/" }],
+        "placement": { "program_id": "computer-science", "path_key": "part-time", "period": "5th & 6th Semester", "term": 5, "order": 1 },
+        "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/science/computer_sci/", "calendar_year": "2026-2027", "verified_on": "2026-09-03", "evidence_status": "live_and_preserved_match" },
+        "validation": { "status": "proven", "diagnostic": "Optional informational text; selectable=false is implied by node type." }
+      }
+    },
+    {
+      "name": "stale-unresolved-table",
+      "purpose": "Fail-closed representation of a live but non-equivalent old table URL",
+      "root": {
+        "id": "media-sem7-rg1-option-4-stale-table-only",
+        "type": "unresolved",
+        "raw_text": "Two courses from Core Elective Table I.",
+        "diagnostic": "The official 2026-2027 program page links to the 2021-2022 table. It returns 200 without redirect but differs from the current table by 105 course-code memberships across the two sets.",
+        "links": [{ "label": "Core Elective Table I", "url": "https://www.torontomu.ca/calendar/2021-2022/programs/fcad/media/table_i/" }],
+        "placement": { "program_id": "media-production", "path_key": "fall-2026-after", "period": "7th & 8th Semester", "term": 7, "order": 4 },
+        "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/", "calendar_year": "2026-2027", "verified_on": "2026-09-03", "evidence_status": "live_official_but_unresolved" },
+        "validation": { "status": "unresolved", "diagnostic": "No official redirect or replacement assertion." }
+      }
+    },
+    {
+      "name": "ordinary-fixed-and-table-requirements",
+      "purpose": "Backward-compatible mapping of unaffected ordinary requirements",
+      "root": {
+        "id": "computer-science-sem5-requirements",
+        "type": "all_of",
+        "raw_text": "Published fifth-semester requirements",
+        "placement": { "program_id": "computer-science", "path_key": "full-time", "period": "5th Semester", "term": 5, "order": 1 },
+        "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/science/computer_sci/", "calendar_year": "2026-2027", "verified_on": "2026-09-03", "evidence_status": "live_and_preserved_match" },
+        "validation": { "status": "proven", "diagnostic": null },
+        "children": [
+          { "id": "computer-science-sem5-cps510", "type": "course_reference", "course_code": "CPS 510" },
+          { "id": "computer-science-sem5-core-elective", "type": "choose_n", "selection": { "minimum": 1, "maximum": 1, "distinct": true }, "children": [{ "id": "computer-science-sem5-table-i", "type": "table_reference", "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/science/computer_sci/table_i/" }] }
+        ]
+      }
+    }
+  ]
+}
