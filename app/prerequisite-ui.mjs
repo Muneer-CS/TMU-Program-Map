@@ -58,6 +58,11 @@ export function courseCodeForMapItem(item, slotSelections = {}) {
   return slotSelections[item.id] || null;
 }
 
+export function courseCanFillSlot(slot, courseCode, slotSelections = {}) {
+  if (!slot || slot.type !== "slot" || !slot.allowedCodes?.includes(courseCode)) return false;
+  return !Object.entries(slotSelections).some(([id, selectedCode]) => id !== slot.id && selectedCode === courseCode);
+}
+
 export function prerequisiteStateForMapItem(item, slotSelections, completedCourses, statusesByCode) {
   const code = courseCodeForMapItem(item, slotSelections);
   if (!code) return null;

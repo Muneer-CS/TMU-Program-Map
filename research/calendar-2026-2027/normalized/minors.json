@@ -6220,6 +6220,7 @@
             {
               "text": "FNP 400 Interprofessional Placement or DST 99A/B ** Applied Community Project/Thesis",
               "course_codes": [
+                "DST 99A/B",
                 "FNP 400"
               ]
             },
@@ -6399,6 +6400,7 @@
         "CYC 705",
         "CYC 800",
         "DST 501",
+        "DST 99A/B",
         "FNF 400",
         "FNP 400",
         "FNY 403",

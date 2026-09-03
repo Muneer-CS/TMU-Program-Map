@@ -2811,6 +2811,7 @@
         "BLG 402",
         "BLG 408",
         "BLG 409",
+        "BLG 40A/B",
         "BLG 411",
         "BLG 481",
         "BLG 508",
@@ -2930,6 +2931,7 @@
             "BLG 402",
             "BLG 408",
             "BLG 409",
+            "BLG 40A/B",
             "BLG 411",
             "BLG 481",
             "BLG 508",
@@ -2994,6 +2996,7 @@
         "BLG 402",
         "BLG 408",
         "BLG 409",
+        "BLG 40A/B",
         "BLG 481",
         "BLG 567",
         "BLG 578",
@@ -3068,6 +3071,7 @@
             "BLG 402",
             "BLG 408",
             "BLG 409",
+            "BLG 40A/B",
             "BLG 481",
             "BLG 567",
             "BLG 578",
@@ -3227,6 +3231,7 @@
         "BLG 251",
         "BLG 307",
         "BLG 402",
+        "BLG 40A/B",
         "BLG 481",
         "BLG 508",
         "BLG 630",
@@ -3275,6 +3280,7 @@
             "BLG 251",
             "BLG 307",
             "BLG 402",
+            "BLG 40A/B",
             "BLG 481",
             "BLG 508",
             "BLG 630",
@@ -3317,6 +3323,7 @@
         "BLG 351",
         "BLG 408",
         "BLG 409",
+        "BLG 40A/B",
         "BLG 481",
         "BLG 578",
         "BLG 605",
@@ -3345,6 +3352,7 @@
         "CHY 242",
         "CHY 339",
         "CHY 399",
+        "CHY 40A/B",
         "CHY 436",
         "CHY 437",
         "CHY 600",
@@ -3423,6 +3431,7 @@
             "BLG 351",
             "BLG 408",
             "BLG 409",
+            "BLG 40A/B",
             "BLG 481",
             "BLG 578",
             "BLG 605",
@@ -3451,6 +3460,7 @@
             "CHY 242",
             "CHY 339",
             "CHY 399",
+            "CHY 40A/B",
             "CHY 436",
             "CHY 437",
             "CHY 600",
@@ -7953,6 +7963,7 @@
         "ENT 725",
         "ENT 727",
         "ENT 777",
+        "ENT 78A/B",
         "ENT 801",
         "FIN 300",
         "FIN 401",
@@ -8345,7 +8356,9 @@
                 },
                 {
                   "text": "ENT 78A/B * Advanced Entrepreneurship",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENT 78A/B"
+                  ]
                 },
                 {
                   "text": "ENT 511 Funding New Ventures",
@@ -8447,6 +8460,7 @@
                 "ENT 725",
                 "ENT 727",
                 "ENT 777",
+                "ENT 78A/B",
                 "ENT 801"
               ]
             },
@@ -8473,7 +8487,9 @@
                   "course_codes": []
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "ENT 78A/B"
+              ]
             }
           ],
           "published_notes": [
@@ -8851,7 +8867,9 @@
                 },
                 {
                   "text": "ENT 78A/B * Advanced Entrepreneurship",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENT 78A/B"
+                  ]
                 },
                 {
                   "text": "ENT 511 Funding New Ventures",
@@ -8953,6 +8971,7 @@
                 "ENT 725",
                 "ENT 727",
                 "ENT 777",
+                "ENT 78A/B",
                 "ENT 801"
               ]
             },
@@ -8990,6 +9009,7 @@
               "course_codes": [
                 "ENT 524",
                 "ENT 601",
+                "ENT 78A/B",
                 "FIN 300",
                 "LAW 122"
               ]
@@ -9166,7 +9186,9 @@
                 },
                 {
                   "text": "ENT 78A/B * Advanced Entrepreneurship",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENT 78A/B"
+                  ]
                 },
                 {
                   "text": "ENT 511 Funding New Ventures",
@@ -9268,6 +9290,7 @@
                 "ENT 725",
                 "ENT 727",
                 "ENT 777",
+                "ENT 78A/B",
                 "ENT 801"
               ]
             },
@@ -9321,6 +9344,7 @@
               "course_codes": [
                 "ENT 524",
                 "ENT 601",
+                "ENT 78A/B",
                 "FIN 300",
                 "LAW 122"
               ]
@@ -9495,7 +9519,9 @@
                 },
                 {
                   "text": "ENT 78A/B * Advanced Entrepreneurship",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENT 78A/B"
+                  ]
                 },
                 {
                   "text": "ENT 511 Funding New Ventures",
@@ -9597,6 +9623,7 @@
                 "ENT 725",
                 "ENT 727",
                 "ENT 777",
+                "ENT 78A/B",
                 "ENT 801"
               ]
             },
@@ -9984,7 +10011,9 @@
                 },
                 {
                   "text": "ENT 78A/B * Advanced Entrepreneurship",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENT 78A/B"
+                  ]
                 },
                 {
                   "text": "ENT 511 Funding New Ventures",
@@ -10086,6 +10115,7 @@
                 "ENT 725",
                 "ENT 727",
                 "ENT 777",
+                "ENT 78A/B",
                 "ENT 801"
               ]
             },
@@ -10296,7 +10326,9 @@
                 },
                 {
                   "text": "ENT 78A/B * Advanced Entrepreneurship",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENT 78A/B"
+                  ]
                 },
                 {
                   "text": "ENT 511 Funding New Ventures",
@@ -10398,6 +10430,7 @@
                 "ENT 725",
                 "ENT 727",
                 "ENT 777",
+                "ENT 78A/B",
                 "ENT 801"
               ]
             },
@@ -10622,6 +10655,7 @@
             "ENT 725",
             "ENT 727",
             "ENT 777",
+            "ENT 78A/B",
             "ENT 801"
           ]
         },
@@ -10782,6 +10816,7 @@
             "ENT 725",
             "ENT 727",
             "ENT 777",
+            "ENT 78A/B",
             "ENT 801"
           ]
         },
@@ -10951,6 +10986,7 @@
             "ENT 725",
             "ENT 727",
             "ENT 777",
+            "ENT 78A/B",
             "ENT 801"
           ]
         },
@@ -11057,6 +11093,7 @@
             "ENT 725",
             "ENT 727",
             "ENT 777",
+            "ENT 78A/B",
             "ENT 801"
           ]
         },
@@ -11253,6 +11290,7 @@
             "ENT 725",
             "ENT 727",
             "ENT 777",
+            "ENT 78A/B",
             "ENT 801"
           ]
         },
@@ -11356,6 +11394,7 @@
             "ENT 725",
             "ENT 727",
             "ENT 777",
+            "ENT 78A/B",
             "ENT 801"
           ]
         },
@@ -24173,6 +24212,7 @@
         "LAW 605",
         "LAW 606",
         "LAW 607",
+        "LAW 68A/B",
         "LAW 703",
         "LAW 722",
         "LAW 723",
@@ -24512,7 +24552,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "PHL 612 Philosophy of Law",
@@ -24532,6 +24574,7 @@
                 "LAW 568",
                 "LAW 601",
                 "LAW 602",
+                "LAW 68A/B",
                 "PHL 612"
               ]
             },
@@ -24641,7 +24684,9 @@
                 },
                 {
                   "text": "LAW 68A/B * LAW 68AB Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -24677,6 +24722,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -24714,7 +24760,9 @@
                   "course_codes": []
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "LAW 68A/B"
+              ]
             }
           ],
           "published_notes": [
@@ -25153,7 +25201,9 @@
                 },
                 {
                   "text": "LAW 68A/B * LAW 68AB Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "PHL 612 Philosophy of Law",
@@ -25173,6 +25223,7 @@
                 "LAW 568",
                 "LAW 601",
                 "LAW 602",
+                "LAW 68A/B",
                 "PHL 612"
               ]
             },
@@ -25250,7 +25301,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -25286,6 +25339,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -25388,7 +25442,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -25424,6 +25480,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -25602,7 +25659,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "PHL 612 Philosophy of Law",
@@ -25622,6 +25681,7 @@
                 "LAW 568",
                 "LAW 601",
                 "LAW 602",
+                "LAW 68A/B",
                 "PHL 612"
               ]
             },
@@ -25731,7 +25791,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -25767,6 +25829,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -26074,7 +26137,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "PHL 612 Philosophy of Law",
@@ -26094,6 +26159,7 @@
                 "LAW 568",
                 "LAW 601",
                 "LAW 602",
+                "LAW 68A/B",
                 "PHL 612"
               ]
             },
@@ -26171,7 +26237,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -26207,6 +26275,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -26309,7 +26378,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -26345,6 +26416,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -26691,7 +26763,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "PHL 612 Philosophy of Law",
@@ -26711,6 +26785,7 @@
                 "LAW 568",
                 "LAW 601",
                 "LAW 602",
+                "LAW 68A/B",
                 "PHL 612"
               ]
             },
@@ -26820,7 +26895,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -26856,6 +26933,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -26912,7 +26990,8 @@
                 "BUS 223",
                 "FIN 300",
                 "LAW 122",
-                "LAW 204"
+                "LAW 204",
+                "LAW 68A/B"
               ]
             }
           ],
@@ -27033,7 +27112,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "PHL 612 Philosophy of Law",
@@ -27053,6 +27134,7 @@
                 "LAW 568",
                 "LAW 601",
                 "LAW 602",
+                "LAW 68A/B",
                 "PHL 612"
               ]
             },
@@ -27162,7 +27244,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -27198,6 +27282,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -27251,7 +27336,9 @@
                   "course_codes": []
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "LAW 68A/B"
+              ]
             }
           ],
           "published_notes": []
@@ -27395,6 +27482,7 @@
             "LAW 601",
             "LAW 602",
             "LAW 603",
+            "LAW 68A/B",
             "PHL 612"
           ]
         },
@@ -27432,6 +27520,7 @@
             "LAW 605",
             "LAW 606",
             "LAW 607",
+            "LAW 68A/B",
             "LAW 703",
             "LAW 722",
             "LAW 723",
@@ -27574,6 +27663,7 @@
             "LAW 601",
             "LAW 602",
             "LAW 603",
+            "LAW 68A/B",
             "PHL 612"
           ]
         },
@@ -27630,6 +27720,7 @@
             "LAW 605",
             "LAW 606",
             "LAW 607",
+            "LAW 68A/B",
             "LAW 703",
             "LAW 722",
             "LAW 723",
@@ -27741,6 +27832,7 @@
             "LAW 601",
             "LAW 602",
             "LAW 603",
+            "LAW 68A/B",
             "PHL 612"
           ]
         },
@@ -27779,6 +27871,7 @@
             "LAW 605",
             "LAW 606",
             "LAW 607",
+            "LAW 68A/B",
             "LAW 703",
             "LAW 722",
             "LAW 723",
@@ -27867,6 +27960,7 @@
             "LAW 601",
             "LAW 602",
             "LAW 603",
+            "LAW 68A/B",
             "PHL 612"
           ]
         },
@@ -27924,6 +28018,7 @@
             "LAW 605",
             "LAW 606",
             "LAW 607",
+            "LAW 68A/B",
             "LAW 703",
             "LAW 722",
             "LAW 723",
@@ -28086,6 +28181,7 @@
             "LAW 601",
             "LAW 602",
             "LAW 603",
+            "LAW 68A/B",
             "PHL 612"
           ]
         },
@@ -28123,6 +28219,7 @@
             "LAW 605",
             "LAW 606",
             "LAW 607",
+            "LAW 68A/B",
             "LAW 703",
             "LAW 722",
             "LAW 723",
@@ -28191,6 +28288,7 @@
             "LAW 601",
             "LAW 602",
             "LAW 603",
+            "LAW 68A/B",
             "PHL 612"
           ]
         },
@@ -28228,6 +28326,7 @@
             "LAW 605",
             "LAW 606",
             "LAW 607",
+            "LAW 68A/B",
             "LAW 703",
             "LAW 722",
             "LAW 723",
@@ -35457,6 +35556,7 @@
         "CHY 307",
         "CHY 310",
         "CHY 399",
+        "CHY 40A/B",
         "CHY 422",
         "CHY 434",
         "CHY 435",
@@ -35524,6 +35624,7 @@
             "CHY 307",
             "CHY 310",
             "CHY 399",
+            "CHY 40A/B",
             "CHY 422",
             "CHY 434",
             "CHY 435",
@@ -35578,6 +35679,7 @@
         "CHY 223",
         "CHY 330",
         "CHY 331",
+        "CHY 40A/B",
         "CHY 434",
         "CHY 435",
         "CHY 445",
@@ -35627,6 +35729,7 @@
             "CHY 223",
             "CHY 330",
             "CHY 331",
+            "CHY 40A/B",
             "CHY 434",
             "CHY 435",
             "CHY 445",
@@ -36330,6 +36433,7 @@
         "CMN 316",
         "CMN 317",
         "CMN 450",
+        "CPS 40A/B",
         "CPS 501",
         "CPS 511",
         "CPS 521",
@@ -36479,6 +36583,7 @@
             "*Successful completion of all 5th and 6th semester courses is required before enrolment in CPS 40A/B . Co-operative students must achieve a cumulative grade point average of 2.50 to enrol for this course."
           ],
           "course_codes": [
+            "CPS 40A/B",
             "CPS 501",
             "CPS 511",
             "CPS 521",
@@ -49668,6 +49773,7 @@
       "title": "Mathematics Core Elective Table I",
       "course_codes_referenced": [
         "MTH 322",
+        "MTH 40A/B",
         "MTH 500",
         "MTH 503",
         "MTH 540",
@@ -49744,6 +49850,7 @@
           ],
           "course_codes": [
             "MTH 322",
+            "MTH 40A/B",
             "MTH 500",
             "MTH 503",
             "MTH 540",
@@ -53564,6 +53671,7 @@
         "HIS 462",
         "HIS 475",
         "HIS 490",
+        "IS 275",
         "LIR 100",
         "LIR 200",
         "PHL 101",
@@ -53667,6 +53775,7 @@
             "HIS 462",
             "HIS 475",
             "HIS 490",
+            "IS 275",
             "LIR 100",
             "LIR 200",
             "PHL 101",
@@ -54596,15 +54705,20 @@
       "name": "Professional Table I - Performance: Acting/Dance",
       "title": "Performance: Acting/Dance Core Elective Table I",
       "course_codes_referenced": [
+        "THF 30A/B",
         "THF 310",
         "THF 311",
         "THF 313",
         "THF 314",
         "THF 315",
+        "THF 32A/B",
         "THF 340",
         "THF 341",
+        "THF 40A/B",
         "THF 411",
         "THF 415",
+        "THG 32A/B",
+        "THG 42A/B",
         "THP 312"
       ],
       "curriculum_periods": [],
@@ -54634,15 +54748,20 @@
             "* These two-term A/B courses course have a GPA Weight of 2.00 † Students who select THF 340 should also complete THF 341 as a Core Elective Table I course."
           ],
           "course_codes": [
+            "THF 30A/B",
             "THF 310",
             "THF 311",
             "THF 313",
             "THF 314",
             "THF 315",
+            "THF 32A/B",
             "THF 340",
             "THF 341",
+            "THF 40A/B",
             "THF 411",
             "THF 415",
+            "THG 32A/B",
+            "THG 42A/B",
             "THP 312"
           ]
         }
@@ -54661,6 +54780,7 @@
       "title": "Professional Table I - Performance Production",
       "course_codes_referenced": [
         "FSN 302",
+        "THG 32A/B",
         "THM 114",
         "THM 301",
         "THM 303",
@@ -54734,6 +54854,7 @@
           ],
           "course_codes": [
             "FSN 302",
+            "THG 32A/B",
             "THM 114",
             "THM 301",
             "THM 303",
@@ -55697,6 +55818,7 @@
         "NMA 824",
         "NMA 825",
         "NMA 828",
+        "NMA 82A/B",
         "NMA 830",
         "NMA 832",
         "NMA 835",
@@ -55746,6 +55868,7 @@
         "RTA 824",
         "RTA 825",
         "RTA 828",
+        "RTA 82A/B",
         "RTA 830",
         "RTA 832",
         "RTA 835",
@@ -55907,6 +56030,7 @@
             "NMA 824",
             "NMA 825",
             "NMA 828",
+            "NMA 82A/B",
             "NMA 830",
             "NMA 832",
             "NMA 835",
@@ -55956,6 +56080,7 @@
             "RTA 824",
             "RTA 825",
             "RTA 828",
+            "RTA 82A/B",
             "RTA 830",
             "RTA 832",
             "RTA 835",
@@ -58522,7 +58647,8 @@
         "PLE 885",
         "PLE 895",
         "PLE 935",
-        "PLE 995"
+        "PLE 995",
+        "UP 003"
       ],
       "curriculum_periods": [],
       "sections": [
@@ -58606,7 +58732,8 @@
             "PLE 885",
             "PLE 895",
             "PLE 935",
-            "PLE 995"
+            "PLE 995",
+            "UP 003"
           ]
         }
       ],

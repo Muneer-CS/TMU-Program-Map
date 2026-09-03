@@ -1,7 +1,60 @@
 {
   "calendar_year": "2026-2027",
-  "record_count": 182,
+  "record_count": 194,
   "records": [
+    {
+      "code": "BLG 10A/B",
+      "classification": "published_reference_missing_from_course_catalog",
+      "occurrences": [
+        {
+          "page": "Midwifery",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/community/midwifery/",
+          "text": "A CGPA of 2.33 or higher, And ‘C-’ or above in Midwifery Required Courses: ● MWF 11A/B ● MWF 108 ● MWF 109 or MWF 115 ● MWF 113 ● MWF 114 ● MWF 201 ● MWF 315 ● BLG 10A/B or BLG 101 and BLG 111"
+        },
+        {
+          "page": "Midwifery",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/community/midwifery/",
+          "text": "‘C-’ or above in Midwifery Required Courses: ● MWF 11A/B ● MWF 108 ● MWF 109 or MWF 115 ● MWF 113 ● MWF 114 ● MWF 201 ● MWF 315 ● BLG 10A/B or BLG 101 and BLG 111 And ‘B-’ or above in Midwifery Clinical Skills Preparation Courses: ● MWF 150 ● MWF 250 or MWF 251 and MWF 252 ● MWF 344 ● MWF 345"
+        },
+        {
+          "page": "Nursing - Collaborative Program",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/community/nursing_collaborative/",
+          "text": "'C-' or below in any Theory* or Practice† course or an F in BLG 10A/B or BLG 101 / BLG 111 in first year, or an F in BLG 131 in second year."
+        }
+      ]
+    },
+    {
+      "code": "CACC 100",
+      "classification": "historical_or_equivalent_reference",
+      "occurrences": [
+        {
+          "page": "Business Management",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/trsm/business_mgt/",
+          "text": "Part-time courses are administered by either the program department or The G. Raymond Chang School of Continuing Education. The mode of delivery is not reflected in this calendar. Continuing education courses are listed in your enrolment information package and are identified by with a 'C' prefix (e.g., CACC100). These identifiers are for internal use only and do not affect the equivalency."
+        },
+        {
+          "page": "Business Technology Management",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/trsm/business_tech/",
+          "text": "Part-time degree courses are administered by the program department and most are delivered by The G. Raymond Chang School of Continuing Education. The mode of delivery is not reflected in this calendar. Continuing education courses are listed in your enrolment information package and are identified with a \"C\" prefix (e.g., CACC100). These identifiers are for internal use only and do not affect the equivalency."
+        },
+        {
+          "page": "Computer Science",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/science/computer_sci/",
+          "text": "Part-time courses are administered by either the program department or The G. Raymond Chang School of Continuing Education. The mode of delivery is not reflected in this calendar. Continuing education courses are listed in your enrollment information package and are identified by with a 'C' prefix (e.g., CACC100). These identifiers are for internal use only and do not affect the equivalency."
+        }
+      ]
+    },
+    {
+      "code": "CEDZ 100",
+      "classification": "published_reference_missing_from_course_catalog",
+      "occurrences": [
+        {
+          "page": "Optional Specialization in Zone Learning",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/optional-specializations/zone_learning/",
+          "text": "Within the structure of the course there is scope for preparation, development and application activities for student teams working on innovative ideas with an entrepreneurial approach. The umbrella course (CEDZ 100) also allows participation of all Faculties and cross-fertilization and partnerships amongst them."
+        }
+      ]
+    },
     {
       "code": "CLD 415",
       "classification": "published_reference_missing_from_course_catalog",
@@ -170,6 +223,54 @@
       ]
     },
     {
+      "code": "CVSW 15A/B",
+      "classification": "range_boundary_or_level_example",
+      "occurrences": [
+        {
+          "page": "Social Work",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/community/socialwork/",
+          "text": "(C) Completion of a prerequisite course, CVSW15A/B Foundations of Social Work II with at least a 'B' level grade."
+        },
+        {
+          "page": "Social Work",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/community/socialwork/",
+          "text": "Employment prerequisites must be completed before taking CVSW15A/B. Admission to CVSW15A/B is limited by space availability. Applicants will be pre-selected to take this course by Undergraduate Admissions in conjunction with the School of Social Work. Applicants will be selected based on post-secondary academic performance and employment in the social services field."
+        },
+        {
+          "page": "Social Work",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/community/socialwork/",
+          "text": "CVSW15A/B course is only offered one time per year, running May - June."
+        }
+      ]
+    },
+    {
+      "code": "CVUP 100",
+      "classification": "published_reference_missing_from_course_catalog",
+      "occurrences": [
+        {
+          "page": "Urban and Regional Planning",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/community/planning/",
+          "text": "Qualified applicants must successfully complete a 75 hour, three week Spring/Summer intensive block course (CVUP 100: Foundations for Planning) which is offered virtually through The G. Raymond Chang School of Continuing Education, in the month of August. Students must successfully complete CVUP 100 before their entry into the program in fall. Applicants are required to submit the TMU Supplementary Form with their application for admission."
+        },
+        {
+          "page": "Urban and Regional Planning",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/community/planning/",
+          "text": "Students are required to successfully complete CVUP 100 through G. Raymond Chang School of Continuing Education (opens in new window) before 1st Semester."
+        }
+      ]
+    },
+    {
+      "code": "CYC 30A/B",
+      "classification": "inactive_or_removed_reference",
+      "occurrences": [
+        {
+          "page": "Addenda and Errata",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/addenda-and-errata/",
+          "text": "The Child and Youth Care Graduation Requirement Variation has been revised. CYC 30A/B has been removed, as this course is no longer required for graduation."
+        }
+      ]
+    },
+    {
       "code": "CYC 601",
       "classification": "published_reference_missing_from_course_catalog",
       "occurrences": [
@@ -251,11 +352,6 @@
           "page": "Optional Specialization in Zone Learning",
           "source_url": "https://www.torontomu.ca/calendar/2026-2027/optional-specializations/zone_learning/",
           "text": "EDZ 100 Entrepreneurial ZONE Participant"
-        },
-        {
-          "page": "Optional Specialization in Zone Learning",
-          "source_url": "https://www.torontomu.ca/calendar/2026-2027/optional-specializations/zone_learning/",
-          "text": "Within the structure of the course there is scope for preparation, development and application activities for student teams working on innovative ideas with an entrepreneurial approach. The umbrella course (CEDZ 100) also allows participation of all Faculties and cross-fertilization and partnerships amongst them."
         }
       ]
     },
@@ -1123,6 +1219,17 @@
       ]
     },
     {
+      "code": "IS 275",
+      "classification": "published_reference_missing_from_course_catalog",
+      "occurrences": [
+        {
+          "page": "Politics and Governance Required Group 1 - Table I",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/politics/table_i/",
+          "text": "IS 275 Ancient Greece and Rome"
+        }
+      ]
+    },
+    {
       "code": "MUS 303",
       "classification": "published_reference_missing_from_course_catalog",
       "occurrences": [
@@ -1605,6 +1712,28 @@
       ]
     },
     {
+      "code": "PPA 30A/B",
+      "classification": "published_reference_missing_from_course_catalog",
+      "occurrences": [
+        {
+          "page": "Public Administration and Governance",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/public_admin/",
+          "text": "PPA 30A/B"
+        }
+      ]
+    },
+    {
+      "code": "PPA 31A/B",
+      "classification": "published_reference_missing_from_course_catalog",
+      "occurrences": [
+        {
+          "page": "Public Administration and Governance",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/public_admin/",
+          "text": "PPA 31A/B"
+        }
+      ]
+    },
+    {
       "code": "PPA 322",
       "classification": "published_reference_missing_from_course_catalog",
       "occurrences": [
@@ -1623,6 +1752,17 @@
           "page": "Public Administration and Governance",
           "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/public_admin/",
           "text": "PPA 422"
+        }
+      ]
+    },
+    {
+      "code": "PPA 51A/B",
+      "classification": "published_reference_missing_from_course_catalog",
+      "occurrences": [
+        {
+          "page": "Public Administration and Governance",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/public_admin/",
+          "text": "PPA 51A/B"
         }
       ]
     },
@@ -2118,6 +2258,17 @@
           "page": "RTA-NMA Course Code Conversion Chart",
           "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/new_media/rta_nma_courseconversion_chart/",
           "text": "RTA 828"
+        }
+      ]
+    },
+    {
+      "code": "RTA 82A/B",
+      "classification": "historical_or_equivalent_reference",
+      "occurrences": [
+        {
+          "page": "RTA-NMA Course Code Conversion Chart",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/new_media/rta_nma_courseconversion_chart/",
+          "text": "RTA 82A/B"
         }
       ]
     },
@@ -2750,6 +2901,17 @@
           "page": "Performance Elective Table III",
           "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/professional_music/table_iii/",
           "text": "THP 202 Production Technique IV"
+        }
+      ]
+    },
+    {
+      "code": "UP 003",
+      "classification": "published_reference_missing_from_course_catalog",
+      "occurrences": [
+        {
+          "page": "Urban and Regional Planning Core Elective Table III",
+          "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/community/planning/table_iii/",
+          "text": "* PLE 806 is not available to students in the Bachelor of Urban and Regional Planning - Degree Completion Program (UP003)."
         }
       ]
     },

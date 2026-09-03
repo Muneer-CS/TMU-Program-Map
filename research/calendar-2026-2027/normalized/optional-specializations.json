@@ -255,6 +255,7 @@
       "name": "Optional Specialization in Zone Learning",
       "title": "Optional Specialization in Zone Learning",
       "course_codes_referenced": [
+        "CEDZ 100",
         "EDZ 100"
       ],
       "sections": [
@@ -286,6 +287,7 @@
             "To learn more, visit the Zone Learning website (opens in new window) ."
           ],
           "course_codes": [
+            "CEDZ 100",
             "EDZ 100"
           ]
         }

@@ -3780,7 +3780,9 @@
                 },
                 {
                   "text": "ENT 78A/B * Advanced Entrepreneurship",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENT 78A/B"
+                  ]
                 },
                 {
                   "text": "ENT 511 Funding New Ventures",
@@ -3882,6 +3884,7 @@
                 "ENT 725",
                 "ENT 727",
                 "ENT 777",
+                "ENT 78A/B",
                 "ENT 801"
               ]
             },
@@ -3908,7 +3911,9 @@
                   "course_codes": []
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "ENT 78A/B"
+              ]
             }
           ],
           "published_notes": [
@@ -4286,7 +4291,9 @@
                 },
                 {
                   "text": "ENT 78A/B * Advanced Entrepreneurship",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENT 78A/B"
+                  ]
                 },
                 {
                   "text": "ENT 511 Funding New Ventures",
@@ -4388,6 +4395,7 @@
                 "ENT 725",
                 "ENT 727",
                 "ENT 777",
+                "ENT 78A/B",
                 "ENT 801"
               ]
             },
@@ -4425,6 +4433,7 @@
               "course_codes": [
                 "ENT 524",
                 "ENT 601",
+                "ENT 78A/B",
                 "FIN 300",
                 "LAW 122"
               ]
@@ -4601,7 +4610,9 @@
                 },
                 {
                   "text": "ENT 78A/B * Advanced Entrepreneurship",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENT 78A/B"
+                  ]
                 },
                 {
                   "text": "ENT 511 Funding New Ventures",
@@ -4703,6 +4714,7 @@
                 "ENT 725",
                 "ENT 727",
                 "ENT 777",
+                "ENT 78A/B",
                 "ENT 801"
               ]
             },
@@ -4756,6 +4768,7 @@
               "course_codes": [
                 "ENT 524",
                 "ENT 601",
+                "ENT 78A/B",
                 "FIN 300",
                 "LAW 122"
               ]
@@ -4930,7 +4943,9 @@
                 },
                 {
                   "text": "ENT 78A/B * Advanced Entrepreneurship",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENT 78A/B"
+                  ]
                 },
                 {
                   "text": "ENT 511 Funding New Ventures",
@@ -5032,6 +5047,7 @@
                 "ENT 725",
                 "ENT 727",
                 "ENT 777",
+                "ENT 78A/B",
                 "ENT 801"
               ]
             },
@@ -5419,7 +5435,9 @@
                 },
                 {
                   "text": "ENT 78A/B * Advanced Entrepreneurship",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENT 78A/B"
+                  ]
                 },
                 {
                   "text": "ENT 511 Funding New Ventures",
@@ -5521,6 +5539,7 @@
                 "ENT 725",
                 "ENT 727",
                 "ENT 777",
+                "ENT 78A/B",
                 "ENT 801"
               ]
             },
@@ -5731,7 +5750,9 @@
                 },
                 {
                   "text": "ENT 78A/B * Advanced Entrepreneurship",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENT 78A/B"
+                  ]
                 },
                 {
                   "text": "ENT 511 Funding New Ventures",
@@ -5833,6 +5854,7 @@
                 "ENT 725",
                 "ENT 727",
                 "ENT 777",
+                "ENT 78A/B",
                 "ENT 801"
               ]
             },
@@ -5907,6 +5929,7 @@
         "ENT 725",
         "ENT 727",
         "ENT 777",
+        "ENT 78A/B",
         "ENT 801",
         "FIN 300",
         "FIN 401",
@@ -15859,7 +15882,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "PHL 612 Philosophy of Law",
@@ -15879,6 +15904,7 @@
                 "LAW 568",
                 "LAW 601",
                 "LAW 602",
+                "LAW 68A/B",
                 "PHL 612"
               ]
             },
@@ -15988,7 +16014,9 @@
                 },
                 {
                   "text": "LAW 68A/B * LAW 68AB Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -16024,6 +16052,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -16061,7 +16090,9 @@
                   "course_codes": []
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "LAW 68A/B"
+              ]
             }
           ],
           "published_notes": [
@@ -16500,7 +16531,9 @@
                 },
                 {
                   "text": "LAW 68A/B * LAW 68AB Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "PHL 612 Philosophy of Law",
@@ -16520,6 +16553,7 @@
                 "LAW 568",
                 "LAW 601",
                 "LAW 602",
+                "LAW 68A/B",
                 "PHL 612"
               ]
             },
@@ -16597,7 +16631,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -16633,6 +16669,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -16735,7 +16772,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -16771,6 +16810,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -16949,7 +16989,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "PHL 612 Philosophy of Law",
@@ -16969,6 +17011,7 @@
                 "LAW 568",
                 "LAW 601",
                 "LAW 602",
+                "LAW 68A/B",
                 "PHL 612"
               ]
             },
@@ -17078,7 +17121,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -17114,6 +17159,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -17421,7 +17467,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "PHL 612 Philosophy of Law",
@@ -17441,6 +17489,7 @@
                 "LAW 568",
                 "LAW 601",
                 "LAW 602",
+                "LAW 68A/B",
                 "PHL 612"
               ]
             },
@@ -17518,7 +17567,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -17554,6 +17605,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -17656,7 +17708,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -17692,6 +17746,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -18038,7 +18093,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "PHL 612 Philosophy of Law",
@@ -18058,6 +18115,7 @@
                 "LAW 568",
                 "LAW 601",
                 "LAW 602",
+                "LAW 68A/B",
                 "PHL 612"
               ]
             },
@@ -18167,7 +18225,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -18203,6 +18263,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -18259,7 +18320,8 @@
                 "BUS 223",
                 "FIN 300",
                 "LAW 122",
-                "LAW 204"
+                "LAW 204",
+                "LAW 68A/B"
               ]
             }
           ],
@@ -18380,7 +18442,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "PHL 612 Philosophy of Law",
@@ -18400,6 +18464,7 @@
                 "LAW 568",
                 "LAW 601",
                 "LAW 602",
+                "LAW 68A/B",
                 "PHL 612"
               ]
             },
@@ -18509,7 +18574,9 @@
                 },
                 {
                   "text": "LAW 68A/B * Law and Business Clinic",
-                  "course_codes": []
+                  "course_codes": [
+                    "LAW 68A/B"
+                  ]
                 },
                 {
                   "text": "LAW 703 Real Estate Law",
@@ -18545,6 +18612,7 @@
                 "LAW 605",
                 "LAW 606",
                 "LAW 607",
+                "LAW 68A/B",
                 "LAW 703",
                 "LAW 723",
                 "LAW 724",
@@ -18598,7 +18666,9 @@
                   "course_codes": []
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "LAW 68A/B"
+              ]
             }
           ],
           "published_notes": []
@@ -18641,6 +18711,7 @@
         "LAW 605",
         "LAW 606",
         "LAW 607",
+        "LAW 68A/B",
         "LAW 703",
         "LAW 722",
         "LAW 723",

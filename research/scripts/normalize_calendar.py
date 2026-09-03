@@ -11,7 +11,10 @@ RESEARCH = Path(__file__).resolve().parents[1]
 COLLECTED = RESEARCH / "calendar-2026-2027" / "collected"
 NORMALIZED = RESEARCH / "calendar-2026-2027" / "normalized"
 SITE_DATA = RESEARCH.parent / "public" / "data" / "electives.json"
-COURSE_CODE = re.compile(r"\b[A-Z]{3}\s+(?:\d{3}|[0-9][A-Z][A-Z](?:/[A-Z])?)\b")
+# Match the collector's complete official code shapes. Normalization re-extracts
+# references from preserved evidence blocks so older collected files remain
+# auditable without requiring a network recollection.
+COURSE_CODE = re.compile(r"\b[A-Z]{2,4}\s*(?:\d{3}|\d{2}[A-Z](?:/[A-Z])?)\b")
 
 
 def load(path: Path):
@@ -24,7 +27,15 @@ def write(path: Path, value) -> None:
 
 
 def codes(text: str) -> list[str]:
-    return sorted(set(COURSE_CODE.findall(text)))
+    return sorted({re.sub(r"(?<=[A-Z])(?=\d)", " ", match.group(0)) for match in COURSE_CODE.finditer(text)})
+
+
+def refresh_course_references(page: dict) -> dict:
+    """Derive references from immutable collected evidence, not stale extractor output."""
+    return {
+        **page,
+        "course_codes_referenced": codes("\n".join(block.get("text", "") for block in page.get("blocks", []))),
+    }
 
 
 def evidence(page: dict) -> dict:
@@ -200,18 +211,20 @@ def normalize_minor(page: dict) -> dict:
 
 
 def all_pages(folder: str) -> list[dict]:
-    return [load(path) for path in sorted((COLLECTED / folder).glob("*.json"))]
+    return [refresh_course_references(load(path)) for path in sorted((COLLECTED / folder).glob("*.json"))]
 
 
 def classify_unresolved(code: str, pages: list[dict]) -> dict:
     occurrences = []
     category = "manual_review"
+    escaped_code = re.escape(code).replace(r"\ ", r"\s*")
+    code_pattern = re.compile(rf"\b{escaped_code}\b")
     for page in pages:
         active_heading = ""
         for block in page["blocks"]:
             if block["kind"] == "heading":
                 active_heading = block["text"]
-            if code in block["text"]:
+            if code_pattern.search(block["text"]):
                 text = block["text"]
                 lower = text.lower()
                 if re.search(r"conversion|equivalen|former", page["inventory_name"], re.I) or re.search(r"conversion|equivalen|former", active_heading, re.I):

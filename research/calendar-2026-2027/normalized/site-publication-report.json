@@ -1,6 +1,6 @@
 {
   "calendar_year": "2026-2027",
-  "generated_at": "2026-08-24T14:33:02.433Z",
+  "generated_at": "2026-09-03T03:47:22.079Z",
   "counts": {
     "semester_ready": 35,
     "published_period_only": 37,
@@ -184,6 +184,10 @@
       "review_flags": [],
       "unresolved_references": [
         {
+          "code": "CACC 100",
+          "classification": "historical_or_equivalent_reference"
+        },
+        {
           "code": "ECN 505",
           "classification": "restriction_reference_missing_from_catalog"
         },
@@ -202,7 +206,12 @@
         "official_source_does_not_split_every_period_by_semester",
         "curriculum_variants_separated"
       ],
-      "unresolved_references": []
+      "unresolved_references": [
+        {
+          "code": "CACC 100",
+          "classification": "historical_or_equivalent_reference"
+        }
+      ]
     },
     {
       "id": "chemical-engineering-co-operative-program",
@@ -280,6 +289,10 @@
         "curriculum_variants_separated"
       ],
       "unresolved_references": [
+        {
+          "code": "CACC 100",
+          "classification": "historical_or_equivalent_reference"
+        },
         {
           "code": "CPS 100",
           "classification": "restriction_reference_missing_from_catalog"
@@ -871,6 +884,10 @@
       ],
       "unresolved_references": [
         {
+          "code": "BLG 10A/B",
+          "classification": "published_reference_missing_from_course_catalog"
+        },
+        {
           "code": "MWF 109",
           "classification": "published_reference_missing_from_course_catalog"
         },
@@ -1010,6 +1027,10 @@
           "classification": "historical_or_equivalent_reference"
         },
         {
+          "code": "RTA 82A/B",
+          "classification": "historical_or_equivalent_reference"
+        },
+        {
           "code": "RTA 830",
           "classification": "historical_or_equivalent_reference"
         },
@@ -1127,7 +1148,12 @@
       "review_flags": [
         "official_source_does_not_split_every_period_by_semester"
       ],
-      "unresolved_references": []
+      "unresolved_references": [
+        {
+          "code": "BLG 10A/B",
+          "classification": "published_reference_missing_from_course_catalog"
+        }
+      ]
     },
     {
       "id": "nursing-post-diploma-degree-completion",
@@ -1269,6 +1295,10 @@
       ],
       "unresolved_references": [
         {
+          "code": "IS 275",
+          "classification": "published_reference_missing_from_course_catalog"
+        },
+        {
           "code": "POG 400",
           "classification": "range_boundary_or_level_example"
         }
@@ -1405,11 +1435,23 @@
           "classification": "published_reference_missing_from_course_catalog"
         },
         {
+          "code": "PPA 30A/B",
+          "classification": "published_reference_missing_from_course_catalog"
+        },
+        {
+          "code": "PPA 31A/B",
+          "classification": "published_reference_missing_from_course_catalog"
+        },
+        {
           "code": "PPA 322",
           "classification": "published_reference_missing_from_course_catalog"
         },
         {
           "code": "PPA 422",
+          "classification": "published_reference_missing_from_course_catalog"
+        },
+        {
+          "code": "PPA 51A/B",
           "classification": "published_reference_missing_from_course_catalog"
         },
         {
@@ -1528,7 +1570,12 @@
       "review_flags": [
         "official_source_does_not_split_every_period_by_semester"
       ],
-      "unresolved_references": []
+      "unresolved_references": [
+        {
+          "code": "CVSW 15A/B",
+          "classification": "range_boundary_or_level_example"
+        }
+      ]
     },
     {
       "id": "sociology",
@@ -1589,7 +1636,16 @@
       "review_flags": [
         "curriculum_variants_separated"
       ],
-      "unresolved_references": []
+      "unresolved_references": [
+        {
+          "code": "CVUP 100",
+          "classification": "published_reference_missing_from_course_catalog"
+        },
+        {
+          "code": "UP 003",
+          "classification": "published_reference_missing_from_course_catalog"
+        }
+      ]
     }
   ]
 }

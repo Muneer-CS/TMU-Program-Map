@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { academicTableReferences, resolveAcademicTables } from "../app/academic-table-resolution.mjs";
 import { courseSubject, matchesCourseSearch } from "../app/course-search.mjs";
@@ -13,6 +17,7 @@ import {
 } from "../app/prerequisite-resolution.mjs";
 import {
   buildPrerequisiteContext,
+  courseCanFillSlot,
   evaluateCoursePrerequisites,
   prerequisiteCourseReferences,
   prerequisiteExplanation,
@@ -28,6 +33,38 @@ const prerequisiteUnresolved = JSON.parse(await readFile(new URL("research/calen
 const prerequisiteAtlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
 const prerequisiteOptions = { programNames: prerequisiteAtlas.programs.map((program) => program.name), unresolvedReferences: prerequisiteUnresolved };
 const prerequisiteFor = (code) => prerequisiteDataset.courses.find((course) => course.code === code).prerequisites[0];
+
+test("official evidence extraction retains complete TMU course-code shapes", async () => {
+  const unresolvedCodes = new Set(prerequisiteAtlas.unresolved_references.map((record) => record.code));
+  assert.ok(unresolvedCodes.has("CVUP 100"), "four-letter official references must remain traceable");
+  assert.ok(unresolvedCodes.has("IS 275"), "two-letter official references must remain traceable");
+  assert.ok(unresolvedCodes.has("BLG 10A/B"), "full-year official references must remain traceable");
+  const normalizer = await readFile(new URL("../research/scripts/normalize_calendar.py", import.meta.url), "utf8");
+  assert.match(normalizer, /\[A-Z\]\{2,4\}/);
+  assert.match(normalizer, /refresh_course_references/);
+});
+
+test("site validator exits nonzero for duplicate identities and untracked references", async (context) => {
+  const directory = await mkdtemp(join(tmpdir(), "course-atlas-invalid-"));
+  context.after(() => rm(directory, { recursive: true, force: true }));
+  const validator = fileURLToPath(new URL("../research/scripts/validate_site_rules.mjs", import.meta.url));
+
+  const duplicate = structuredClone(prerequisiteAtlas);
+  duplicate.programs[1].id = duplicate.programs[0].id;
+  const duplicatePath = join(directory, "duplicate.json");
+  await writeFile(duplicatePath, JSON.stringify(duplicate));
+  const duplicateResult = spawnSync(process.execPath, [validator, "--atlas", duplicatePath], { encoding: "utf8" });
+  assert.notEqual(duplicateResult.status, 0);
+  assert.match(duplicateResult.stderr, /Duplicate program id/);
+
+  const untracked = structuredClone(prerequisiteAtlas);
+  untracked.program_tables[0].course_codes.push("ZZZZ 999");
+  const untrackedPath = join(directory, "untracked.json");
+  await writeFile(untrackedPath, JSON.stringify(untracked));
+  const untrackedResult = spawnSync(process.execPath, [validator, "--atlas", untrackedPath], { encoding: "utf8" });
+  assert.notEqual(untrackedResult.status, 0);
+  assert.match(untrackedResult.stderr, /references untracked ZZZZ 999/);
+});
 
 test("GitHub Pages build contains the complete deployable site", async () => {
   await Promise.all([
@@ -393,6 +430,7 @@ test("prerequisite audit covers every expression and the verified evaluator is i
   assert.match(page, /parsePrerequisiteExpression/);
   assert.match(page, /evaluateCoursePrerequisites/);
   assert.match(page, /const parsedPrerequisites = useMemo/);
+  assert.match(page, /unresolvedReferences, dependentCourseCode/);
 });
 
 test("prerequisite UI adapter maps conservative evaluator states without overclaiming", () => {
@@ -458,6 +496,15 @@ test("map status resolves selected elective courses and leaves unselected slots 
   assert.equal(prerequisiteStateForMapItem(slot, {}, new Set(), statuses), null);
   assert.equal(prerequisiteStateForMapItem(slot, { [slot.id]: "ACC 550" }, new Set(), statuses), "met");
   assert.equal(prerequisiteStateForMapItem(slot, { [slot.id]: "ACC 550" }, new Set(["ACC 550"]), statuses), "completed");
+});
+
+test("slot selection rejects out-of-table and duplicate course codes", () => {
+  const slot = { id: "core-1", type: "slot", allowedCodes: ["CPS 510", "CPS 511"] };
+  assert.equal(courseCanFillSlot(slot, "CPS 510", {}), true);
+  assert.equal(courseCanFillSlot(slot, "CPS 590", {}), false);
+  assert.equal(courseCanFillSlot(slot, "CPS 510", { "core-2": "CPS 510" }), false);
+  assert.equal(courseCanFillSlot(slot, "CPS 510", { "core-1": "CPS 510" }), true);
+  assert.equal(courseCanFillSlot({ id: "fixed", type: "course" }, "CPS 510", {}), false);
 });
 
 test("normalized known prerequisite references drive UI connections", async () => {
@@ -683,7 +730,7 @@ test("repeated official requirements generate separate selectable slots", async 
 
 test("symbol-marked official requirements still render as choice slots", async () => {
   const source = await readFile(new URL("app/page.tsx", root), "utf8");
-  assert.match(source, /OPEN ELECTIVES\?\\s\*\[†¶\*\]\?/);
+  assert.match(source, /OPEN ELECTIVES\?\\s\*\[\*†¶\]\*/);
   const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
   const computerScience = atlas.programs.find((program) => program.name === "Computer Science");
   const semesterThree = computerScience.sequences.flatMap((sequence) => sequence.semesters).find((semester) => semester.number === 3);
@@ -714,7 +761,7 @@ test("site-ready atlas data covers every collected program and minor", async () 
   assert.equal(atlas.programs.length, 72);
   assert.equal(atlas.minors.length, 69);
   assert.equal(atlas.compatibility.length, 4968);
-  assert.equal(atlas.unresolved_references.length, 182);
+  assert.equal(atlas.unresolved_references.length, 194);
   assert.ok(atlas.programs.every((program) => program.source?.startsWith("https://www.torontomu.ca/") && program.sequences.length > 0));
   assert.ok(atlas.minors.every((minor) => minor.source?.startsWith("https://www.torontomu.ca/")));
 });

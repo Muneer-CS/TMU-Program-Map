@@ -28,7 +28,10 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "calendar-2026-2027" / "collected"
 PROGRAM_CSV = ROOT / "calendar-2026-2027" / "programs.csv"
 USER_AGENT = "CourseAtlasResearch/1.0 (+evidence-based student project)"
-COURSE_CODE = re.compile(r"\b[A-Z]{3}\s*(?:\d{3}|[0-9][A-Z][A-Z](?:/[A-Z])?)\b")
+# TMU evidence includes two-to-four-letter subjects and full-year codes such as
+# CVUP 100 and BLG 40A/B. Keep extraction lexical; catalogue membership is
+# assessed later by normalization rather than by narrowing this pattern.
+COURSE_CODE = re.compile(r"\b[A-Z]{2,4}\s*(?:\d{3}|\d{2}[A-Z](?:/[A-Z])?)\b")
 
 
 def clean(value: str) -> str:

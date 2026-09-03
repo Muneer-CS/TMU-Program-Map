@@ -8551,6 +8551,7 @@
         "BME 703",
         "BME 704",
         "BME 705",
+        "BME 70A/B",
         "BME 714",
         "BME 772",
         "BME 777",
@@ -8987,10 +8988,14 @@
               "options": [
                 {
                   "text": "BME 70A/B * Biomedical Engineering Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "BME 70A/B"
+                  ]
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "BME 70A/B"
+              ]
             },
             {
               "type": "liberal_studies",
@@ -9097,7 +9102,9 @@
               "options": [
                 {
                   "text": "BME 70A/B * Biomedical Engineering Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "BME 70A/B"
+                  ]
                 },
                 {
                   "text": "CEN 800 Law and Ethics in Engineering Practice",
@@ -9107,6 +9114,7 @@
                 }
               ],
               "course_codes": [
+                "BME 70A/B",
                 "CEN 800"
               ]
             },
@@ -9498,6 +9506,7 @@
             "BME 703",
             "BME 704",
             "BME 705",
+            "BME 70A/B",
             "BME 714",
             "BME 772",
             "BME 777",
@@ -9641,6 +9650,7 @@
         "CHY 242",
         "CHY 339",
         "CHY 399",
+        "CHY 40A/B",
         "CHY 436",
         "CHY 437",
         "CHY 583",
@@ -10455,7 +10465,9 @@
                 },
                 {
                   "text": "CHY 40A/B Research Project-Thesis",
-                  "course_codes": []
+                  "course_codes": [
+                    "CHY 40A/B"
+                  ]
                 },
                 {
                   "text": "CHY 399 Property-Directed Integrated Laboratory",
@@ -10554,6 +10566,7 @@
                 "CHY 242",
                 "CHY 339",
                 "CHY 399",
+                "CHY 40A/B",
                 "CHY 436",
                 "CHY 437",
                 "CHY 600"
@@ -10960,6 +10973,7 @@
             "CHY 242",
             "CHY 339",
             "CHY 399",
+            "CHY 40A/B",
             "CHY 436",
             "CHY 437",
             "CHY 600"
@@ -11011,6 +11025,7 @@
       "program_format": "",
       "course_codes_referenced": [
         "ACC 100",
+        "CACC 100",
         "ECN 104",
         "ECN 110",
         "ECN 204",
@@ -11400,6 +11415,7 @@
         "ACC 100",
         "ACC 406",
         "BUS 221",
+        "CACC 100",
         "CMN 279",
         "ECN 104",
         "ECN 110",
@@ -13923,7 +13939,9 @@
             "Students admitted to the regular degree program must complete their degree requirements in 14 years. Students approved to the public Ontario College undergraduate program must complete their degree requirements in eight years.",
             "For further details on the part-time Business Technology Management program, please contact the BTM Student Advisors at askbtm@torontomu.ca."
           ],
-          "course_codes": []
+          "course_codes": [
+            "CACC 100"
+          ]
         },
         {
           "heading": "Liberal Studies",
@@ -14803,6 +14821,7 @@
         "CHE 413",
         "CHE 415",
         "CHE 430",
+        "CHE 44A/B",
         "CHE 617",
         "CHY 102",
         "CHY 182",
@@ -15264,7 +15283,9 @@
               "options": [
                 {
                   "text": "CHE 44A/B * Plant Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "CHE 44A/B"
+                  ]
                 },
                 {
                   "text": "CHE 413 Chemical Engineering Equipment Design",
@@ -15288,7 +15309,8 @@
               "course_codes": [
                 "CHE 413",
                 "CHE 415",
-                "CHE 430"
+                "CHE 430",
+                "CHE 44A/B"
               ]
             },
             {
@@ -15313,11 +15335,14 @@
                 },
                 {
                   "text": "CHE 44A/B * Plant Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "CHE 44A/B"
+                  ]
                 }
               ],
               "course_codes": [
-                "CEN 800"
+                "CEN 800",
+                "CHE 44A/B"
               ]
             },
             {
@@ -15659,7 +15684,8 @@
             "CEN 800",
             "CHE 413",
             "CHE 415",
-            "CHE 430"
+            "CHE 430",
+            "CHE 44A/B"
           ]
         },
         {
@@ -16889,6 +16915,7 @@
         "CYC 604",
         "CYC 607",
         "CYC 608",
+        "CYC 60A/B",
         "CYC 610",
         "CYC 800",
         "CYC 803",
@@ -17167,7 +17194,9 @@
               "options": [
                 {
                   "text": "CYC 60A/B Internship II",
-                  "course_codes": []
+                  "course_codes": [
+                    "CYC 60A/B"
+                  ]
                 },
                 {
                   "text": "CYC 809 Trauma-Informed Practice",
@@ -17183,6 +17212,7 @@
                 }
               ],
               "course_codes": [
+                "CYC 60A/B",
                 "CYC 809",
                 "CYC 825"
               ]
@@ -17211,7 +17241,9 @@
               "options": [
                 {
                   "text": "CYC 60A/B Internship II",
-                  "course_codes": []
+                  "course_codes": [
+                    "CYC 60A/B"
+                  ]
                 },
                 {
                   "text": "CYC 819 Practice with Families",
@@ -17227,6 +17259,7 @@
                 }
               ],
               "course_codes": [
+                "CYC 60A/B",
                 "CYC 819",
                 "CYC 822"
               ]
@@ -17458,11 +17491,14 @@
                 },
                 {
                   "text": "In 7th and 8th Semester, Direct Entry students take one Open Elective and one Table II elective in place of CYC 60A/B .",
-                  "course_codes": []
+                  "course_codes": [
+                    "CYC 60A/B"
+                  ]
                 }
               ],
               "course_codes": [
-                "CYC 409"
+                "CYC 409",
+                "CYC 60A/B"
               ]
             }
           ],
@@ -17784,7 +17820,9 @@
               "options": [
                 {
                   "text": "CYC 60A/B Internship II",
-                  "course_codes": []
+                  "course_codes": [
+                    "CYC 60A/B"
+                  ]
                 },
                 {
                   "text": "CYC 830 Independent Studies I",
@@ -17794,6 +17832,7 @@
                 }
               ],
               "course_codes": [
+                "CYC 60A/B",
                 "CYC 830"
               ]
             },
@@ -17829,7 +17868,9 @@
               "options": [
                 {
                   "text": "CYC 60A/B Internship II",
-                  "course_codes": []
+                  "course_codes": [
+                    "CYC 60A/B"
+                  ]
                 },
                 {
                   "text": "CYC 840 Independent Studies II",
@@ -17839,6 +17880,7 @@
                 }
               ],
               "course_codes": [
+                "CYC 60A/B",
                 "CYC 840"
               ]
             },
@@ -18069,11 +18111,14 @@
                 },
                 {
                   "text": "In 7th and 8th Semester, Direct Entry students take one Open Elective and one Table II elective in place of CYC 60A/B .",
-                  "course_codes": []
+                  "course_codes": [
+                    "CYC 60A/B"
+                  ]
                 }
               ],
               "course_codes": [
-                "CYC 409"
+                "CYC 409",
+                "CYC 60A/B"
               ]
             }
           ],
@@ -18213,7 +18258,9 @@
               "options": [
                 {
                   "text": "CYC 60A/B Internship II",
-                  "course_codes": []
+                  "course_codes": [
+                    "CYC 60A/B"
+                  ]
                 },
                 {
                   "text": "CYC 830 Independent Studies I",
@@ -18223,6 +18270,7 @@
                 }
               ],
               "course_codes": [
+                "CYC 60A/B",
                 "CYC 830"
               ]
             },
@@ -18250,7 +18298,9 @@
               "options": [
                 {
                   "text": "CYC 60A/B Internship II",
-                  "course_codes": []
+                  "course_codes": [
+                    "CYC 60A/B"
+                  ]
                 },
                 {
                   "text": "CYC 840 Independent Studies II",
@@ -18260,6 +18310,7 @@
                 }
               ],
               "course_codes": [
+                "CYC 60A/B",
                 "CYC 840"
               ]
             },
@@ -18416,7 +18467,9 @@
               "options": [
                 {
                   "text": "CYC 60A/B Internship II",
-                  "course_codes": []
+                  "course_codes": [
+                    "CYC 60A/B"
+                  ]
                 },
                 {
                   "text": "CYC 830 Independent Studies I",
@@ -18426,6 +18479,7 @@
                 }
               ],
               "course_codes": [
+                "CYC 60A/B",
                 "CYC 830"
               ]
             },
@@ -18453,7 +18507,9 @@
               "options": [
                 {
                   "text": "CYC 60A/B Internship II",
-                  "course_codes": []
+                  "course_codes": [
+                    "CYC 60A/B"
+                  ]
                 },
                 {
                   "text": "CYC 840 Independent Studies II",
@@ -18463,6 +18519,7 @@
                 }
               ],
               "course_codes": [
+                "CYC 60A/B",
                 "CYC 840"
               ]
             },
@@ -18622,7 +18679,9 @@
                 },
                 {
                   "text": "CYC 60A/B",
-                  "course_codes": []
+                  "course_codes": [
+                    "CYC 60A/B"
+                  ]
                 },
                 {
                   "text": "CYC 602",
@@ -18716,7 +18775,9 @@
                 },
                 {
                   "text": "CYC 60A/B",
-                  "course_codes": []
+                  "course_codes": [
+                    "CYC 60A/B"
+                  ]
                 },
                 {
                   "text": "CYC 602",
@@ -18757,7 +18818,8 @@
                 {
                   "text": "students in the full-time undergraduate Child and Youth Care program are required to obtain a minimum grade of 'C' in the Required CYC-prefix courses in second, third and fourth year. Students must receive a Pass grade ('PSD') in each of the internship courses ( CYC 60A/B and CYC 303 ) to graduate.",
                   "course_codes": [
-                    "CYC 303"
+                    "CYC 303",
+                    "CYC 60A/B"
                   ]
                 },
                 {
@@ -18816,6 +18878,7 @@
                 "CYC 604",
                 "CYC 607",
                 "CYC 608",
+                "CYC 60A/B",
                 "CYC 610",
                 "CYC 800",
                 "CYC 807",
@@ -19034,6 +19097,7 @@
             "CYC 60A/B is a two-term course, has a GPA weight of 2.00, and a course count of 2.00."
           ],
           "course_codes": [
+            "CYC 60A/B",
             "CYC 809",
             "CYC 819",
             "CYC 822",
@@ -19102,6 +19166,7 @@
           ],
           "course_codes": [
             "CYC 409",
+            "CYC 60A/B",
             "CYC 809",
             "CYC 819",
             "CYC 822",
@@ -19227,6 +19292,7 @@
             "CYC 60A/B is a two-term course, has a GPA weight of 2.00, and a course count of 2.00."
           ],
           "course_codes": [
+            "CYC 60A/B",
             "CYC 830",
             "CYC 840"
           ]
@@ -19293,6 +19359,7 @@
           ],
           "course_codes": [
             "CYC 409",
+            "CYC 60A/B",
             "CYC 809",
             "CYC 819",
             "CYC 822",
@@ -19355,6 +19422,7 @@
             "CORE ELECTIVE : Three courses from Table II ."
           ],
           "course_codes": [
+            "CYC 60A/B",
             "CYC 610",
             "CYC 830",
             "CYC 840"
@@ -19392,6 +19460,7 @@
             "CYC 602",
             "CYC 604",
             "CYC 608",
+            "CYC 60A/B",
             "CYC 900"
           ]
         },
@@ -19415,6 +19484,7 @@
             "CORE ELECTIVE : Three courses from Table II ."
           ],
           "course_codes": [
+            "CYC 60A/B",
             "CYC 610",
             "CYC 830",
             "CYC 840"
@@ -19454,6 +19524,7 @@
             "CYC 517",
             "CYC 607",
             "CYC 608",
+            "CYC 60A/B",
             "CYC 800",
             "CYC 807",
             "CYC 808",
@@ -19510,6 +19581,7 @@
             "CYC 510",
             "CYC 602",
             "CYC 604",
+            "CYC 60A/B",
             "CYC 610",
             "CYC 809",
             "CYC 822",
@@ -19545,6 +19617,7 @@
             "CYC 410",
             "CYC 602",
             "CYC 604",
+            "CYC 60A/B",
             "CYC 610",
             "CYC 830",
             "CYC 840",
@@ -19643,6 +19716,9 @@
         "CVL 602",
         "CVL 609",
         "CVL 650",
+        "CVL 70A/B",
+        "CVL 71A/B",
+        "CVL 72A/B",
         "CVL 735",
         "CVL 736",
         "CVL 742",
@@ -20072,15 +20148,21 @@
                 },
                 {
                   "text": "CVL 71A/B Environment Capstone DesignProject",
-                  "course_codes": []
+                  "course_codes": [
+                    "CVL 71A/B"
+                  ]
                 },
                 {
                   "text": "CVL 72A/B Transportation Capstone DesignProject",
-                  "course_codes": []
+                  "course_codes": [
+                    "CVL 72A/B"
+                  ]
                 }
               ],
               "course_codes": [
-                "CVL 650"
+                "CVL 650",
+                "CVL 71A/B",
+                "CVL 72A/B"
               ]
             },
             {
@@ -20192,16 +20274,22 @@
                 },
                 {
                   "text": "CVL 71A/B Environment Capstone DesignProject",
-                  "course_codes": []
+                  "course_codes": [
+                    "CVL 71A/B"
+                  ]
                 },
                 {
                   "text": "CVL 72A/B Transportation Capstone DesignProject",
-                  "course_codes": []
+                  "course_codes": [
+                    "CVL 72A/B"
+                  ]
                 }
               ],
               "course_codes": [
                 "CEN 800",
                 "CVL 300",
+                "CVL 71A/B",
+                "CVL 72A/B",
                 "CVL 736"
               ]
             },
@@ -20365,7 +20453,9 @@
               "options": [
                 {
                   "text": "CVL 70A/B * Structural Capstone Design Project",
-                  "course_codes": []
+                  "course_codes": [
+                    "CVL 70A/B"
+                  ]
                 },
                 {
                   "text": "CVL 904 Structural Concrete Design II",
@@ -20387,6 +20477,7 @@
                 }
               ],
               "course_codes": [
+                "CVL 70A/B",
                 "CVL 904",
                 "CVL 905",
                 "CVL 908"
@@ -20451,7 +20542,9 @@
                 },
                 {
                   "text": "CVL 70A/B * Structural Capstone Design Project",
-                  "course_codes": []
+                  "course_codes": [
+                    "CVL 70A/B"
+                  ]
                 },
                 {
                   "text": "CVL 300 Environmental Science and Impact Assessment",
@@ -20507,6 +20600,7 @@
               "course_codes": [
                 "CEN 800",
                 "CVL 300",
+                "CVL 70A/B",
                 "CVL 906",
                 "CVL 914"
               ]
@@ -20808,6 +20902,8 @@
             "CEN 800",
             "CVL 300",
             "CVL 650",
+            "CVL 71A/B",
+            "CVL 72A/B",
             "CVL 736",
             "CVL 901",
             "CVL 902",
@@ -20896,6 +20992,7 @@
           "course_codes": [
             "CEN 800",
             "CVL 300",
+            "CVL 70A/B",
             "CVL 904",
             "CVL 905",
             "CVL 906",
@@ -21025,6 +21122,7 @@
         "COE 628",
         "COE 691",
         "COE 692",
+        "COE 70A/B",
         "COE 758",
         "COE 768",
         "COE 891",
@@ -21463,7 +21561,9 @@
               "options": [
                 {
                   "text": "COE 70A/B * Computer Engineering Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "COE 70A/B"
+                  ]
                 },
                 {
                   "text": "COE 758 Digital Systems Engineering",
@@ -21479,6 +21579,7 @@
                 }
               ],
               "course_codes": [
+                "COE 70A/B",
                 "COE 758",
                 "COE 768"
               ]
@@ -21550,11 +21651,14 @@
                 },
                 {
                   "text": "COE 70A/B * Computer Engineering Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "COE 70A/B"
+                  ]
                 }
               ],
               "course_codes": [
-                "CEN 800"
+                "CEN 800",
+                "COE 70A/B"
               ]
             },
             {
@@ -21585,10 +21689,14 @@
               "options": [
                 {
                   "text": "COE 70A/B * Computer Engineering Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "COE 70A/B"
+                  ]
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "COE 70A/B"
+              ]
             },
             {
               "type": "core_elective",
@@ -21657,11 +21765,14 @@
                 },
                 {
                   "text": "COE 70A/B * Computer Engineering Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "COE 70A/B"
+                  ]
                 }
               ],
               "course_codes": [
-                "CEN 800"
+                "CEN 800",
+                "COE 70A/B"
               ]
             },
             {
@@ -21810,7 +21921,9 @@
               "options": [
                 {
                   "text": "COE 70A/B * Computer Engineering Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "COE 70A/B"
+                  ]
                 },
                 {
                   "text": "COE 768 Computer Networks",
@@ -21826,6 +21939,7 @@
                 }
               ],
               "course_codes": [
+                "COE 70A/B",
                 "COE 768",
                 "CPS 714"
               ]
@@ -21897,7 +22011,9 @@
                 },
                 {
                   "text": "COE 70A/B * Computer Engineering Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "COE 70A/B"
+                  ]
                 },
                 {
                   "text": "COE 891 Software Testing and Quality Assurance",
@@ -21914,6 +22030,7 @@
               ],
               "course_codes": [
                 "CEN 800",
+                "COE 70A/B",
                 "COE 891",
                 "COE 892"
               ]
@@ -21946,7 +22063,9 @@
               "options": [
                 {
                   "text": "COE 70A/B * Computer Engineering Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "COE 70A/B"
+                  ]
                 },
                 {
                   "text": "COE 768 Computer Networks",
@@ -21962,6 +22081,7 @@
                 }
               ],
               "course_codes": [
+                "COE 70A/B",
                 "COE 768",
                 "CPS 714"
               ]
@@ -22033,11 +22153,14 @@
                 },
                 {
                   "text": "COE 70A/B * Computer Engineering Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "COE 70A/B"
+                  ]
                 }
               ],
               "course_codes": [
-                "CEN 800"
+                "CEN 800",
+                "COE 70A/B"
               ]
             },
             {
@@ -22369,6 +22492,7 @@
           ],
           "course_codes": [
             "CEN 800",
+            "COE 70A/B",
             "COE 758",
             "COE 768",
             "ENG 503",
@@ -22402,6 +22526,7 @@
           ],
           "course_codes": [
             "CEN 800",
+            "COE 70A/B",
             "ENG 503",
             "GEO 702",
             "HST 701",
@@ -22484,6 +22609,7 @@
           ],
           "course_codes": [
             "CEN 800",
+            "COE 70A/B",
             "COE 768",
             "COE 891",
             "COE 892",
@@ -22521,6 +22647,7 @@
           ],
           "course_codes": [
             "CEN 800",
+            "COE 70A/B",
             "COE 768",
             "CPS 714",
             "ENG 503",
@@ -22620,6 +22747,7 @@
       "program_format": "",
       "course_codes_referenced": [
         "BLG 143",
+        "CACC 100",
         "CHY 103",
         "CMN 300",
         "CPS 100",
@@ -32072,7 +32200,8 @@
         "WKT 150",
         "WKT 250",
         "WKT 350",
-        "WKT 450"
+        "WKT 450",
+        "WKT 77A/B"
       ],
       "published_conditions": [
         "Subject to competition, candidates may be required to present averages/grades above the minimum.",
@@ -32174,11 +32303,14 @@
                 },
                 {
                   "text": "WKT 77A/B † Economics Co-op Program",
-                  "course_codes": []
+                  "course_codes": [
+                    "WKT 77A/B"
+                  ]
                 }
               ],
               "course_codes": [
-                "ECN 900"
+                "ECN 900",
+                "WKT 77A/B"
               ]
             },
             {
@@ -32248,11 +32380,14 @@
                 },
                 {
                   "text": "WKT 77A/B † Economics Co-op Program",
-                  "course_codes": []
+                  "course_codes": [
+                    "WKT 77A/B"
+                  ]
                 }
               ],
               "course_codes": [
-                "ECN 900"
+                "ECN 900",
+                "WKT 77A/B"
               ]
             }
           ],
@@ -33268,7 +33403,8 @@
             "ECN 707",
             "ECN 900",
             "FIN 401",
-            "FIN 501"
+            "FIN 501",
+            "WKT 77A/B"
           ]
         },
         {
@@ -33656,6 +33792,7 @@
         "ELE 635",
         "ELE 637",
         "ELE 639",
+        "ELE 70A/B",
         "ELE 754",
         "ELE 900",
         "ENG 377",
@@ -34062,10 +34199,14 @@
               "options": [
                 {
                   "text": "ELE 70A/B * Electrical Engineering Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "ELE 70A/B"
+                  ]
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "ELE 70A/B"
+              ]
             },
             {
               "type": "liberal_studies",
@@ -34134,11 +34275,14 @@
                 },
                 {
                   "text": "ELE 70A/B * Electrical Engineering Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "ELE 70A/B"
+                  ]
                 }
               ],
               "course_codes": [
-                "CEN 800"
+                "CEN 800",
+                "ELE 70A/B"
               ]
             },
             {
@@ -34463,6 +34607,7 @@
           ],
           "course_codes": [
             "CEN 800",
+            "ELE 70A/B",
             "ENG 503",
             "GEO 702",
             "HST 701",
@@ -40079,6 +40224,7 @@
         "FSN 712",
         "FSN 715",
         "FSN 720",
+        "FSN 90A/B",
         "IRL 500",
         "MKT 100",
         "MKT 300",
@@ -40388,7 +40534,9 @@
               "options": [
                 {
                   "text": "FSN 90A/B ** Capstone",
-                  "course_codes": []
+                  "course_codes": [
+                    "FSN 90A/B"
+                  ]
                 },
                 {
                   "text": "FSN 709 Professional Aspects of Fashion",
@@ -40398,7 +40546,8 @@
                 }
               ],
               "course_codes": [
-                "FSN 709"
+                "FSN 709",
+                "FSN 90A/B"
               ]
             },
             {
@@ -40425,10 +40574,14 @@
               "options": [
                 {
                   "text": "FSN 90A/B ** Capstone",
-                  "course_codes": []
+                  "course_codes": [
+                    "FSN 90A/B"
+                  ]
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "FSN 90A/B"
+              ]
             },
             {
               "type": "core_elective",
@@ -41385,7 +41538,8 @@
             "** FSN 90A/B is a two-term course (Fall and Winter)"
           ],
           "course_codes": [
-            "FSN 709"
+            "FSN 709",
+            "FSN 90A/B"
           ]
         },
         {
@@ -50267,6 +50421,7 @@
             "HIS 490",
             "HST 100",
             "HST 499",
+            "SSH 104",
             "SSH 301"
           ]
         },
@@ -53979,6 +54134,7 @@
         "IND 604",
         "IND 605",
         "IND 708",
+        "IND 70A/B",
         "IND 710",
         "IND 712",
         "IND 713",
@@ -54400,7 +54556,9 @@
               "options": [
                 {
                   "text": "IND 70A/B Industrial Systems Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "IND 70A/B"
+                  ]
                 },
                 {
                   "text": "IND 708 Information Systems",
@@ -54417,6 +54575,7 @@
               ],
               "course_codes": [
                 "IND 708",
+                "IND 70A/B",
                 "IND 710"
               ]
             },
@@ -54510,11 +54669,14 @@
                 },
                 {
                   "text": "IND 70A/B Industrial Systems Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "IND 70A/B"
+                  ]
                 }
               ],
               "course_codes": [
-                "CEN 800"
+                "CEN 800",
+                "IND 70A/B"
               ]
             },
             {
@@ -54904,6 +55066,7 @@
             "GEO 702",
             "HST 701",
             "IND 708",
+            "IND 70A/B",
             "IND 710",
             "IND 713",
             "IND 719",
@@ -62630,6 +62793,7 @@
         "MTE 603",
         "MTE 604",
         "MTE 701",
+        "MTE 70A/B",
         "MTE 711",
         "MTE 712",
         "MTE 751",
@@ -63030,7 +63194,9 @@
               "options": [
                 {
                   "text": "MTE 70A/B Mechatronics Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "MTE 70A/B"
+                  ]
                 },
                 {
                   "text": "MTE 701 Real-Time Digital Control Systems Design",
@@ -63040,7 +63206,8 @@
                 }
               ],
               "course_codes": [
-                "MTE 701"
+                "MTE 701",
+                "MTE 70A/B"
               ]
             },
             {
@@ -63147,7 +63314,9 @@
                 },
                 {
                   "text": "MTE 70A/B Mechatronics Capstone Design",
-                  "course_codes": []
+                  "course_codes": [
+                    "MTE 70A/B"
+                  ]
                 },
                 {
                   "text": "MTE 801 Hardware in the Loop and RCP",
@@ -63158,6 +63327,7 @@
               ],
               "course_codes": [
                 "CEN 800",
+                "MTE 70A/B",
                 "MTE 801"
               ]
             },
@@ -63550,6 +63720,7 @@
             "HST 701",
             "MEC 617",
             "MTE 701",
+            "MTE 70A/B",
             "MTE 711",
             "MTE 712",
             "MTE 792",
@@ -66190,6 +66361,7 @@
         "PCS 401",
         "PCS 405",
         "PCS 407",
+        "PCS 40A/B",
         "PCS 521",
         "PCS 622",
         "PCS 623",
@@ -66437,7 +66609,9 @@
               "options": [
                 {
                   "text": "PCS 40A/B Medical Physics - Thesis",
-                  "course_codes": []
+                  "course_codes": [
+                    "PCS 40A/B"
+                  ]
                 },
                 {
                   "text": "PCS 354 Radiation Biology",
@@ -66447,7 +66621,8 @@
                 }
               ],
               "course_codes": [
-                "PCS 354"
+                "PCS 354",
+                "PCS 40A/B"
               ]
             },
             {
@@ -66474,7 +66649,9 @@
               "options": [
                 {
                   "text": "PCS 40A/B Medical Physics - Thesis",
-                  "course_codes": []
+                  "course_codes": [
+                    "PCS 40A/B"
+                  ]
                 },
                 {
                   "text": "PCS 407 Radiation Therapy",
@@ -66484,7 +66661,8 @@
                 }
               ],
               "course_codes": [
-                "PCS 407"
+                "PCS 407",
+                "PCS 40A/B"
               ]
             },
             {
@@ -66845,7 +67023,9 @@
               "options": [
                 {
                   "text": "PCS 40A/B Medical Physics - Thesis",
-                  "course_codes": []
+                  "course_codes": [
+                    "PCS 40A/B"
+                  ]
                 },
                 {
                   "text": "PCS 354 Radiation Biology",
@@ -66855,7 +67035,8 @@
                 }
               ],
               "course_codes": [
-                "PCS 354"
+                "PCS 354",
+                "PCS 40A/B"
               ]
             },
             {
@@ -66882,7 +67063,9 @@
               "options": [
                 {
                   "text": "PCS 40A/B Medical Physics - Thesis",
-                  "course_codes": []
+                  "course_codes": [
+                    "PCS 40A/B"
+                  ]
                 },
                 {
                   "text": "PCS 407 Radiation Therapy",
@@ -66892,7 +67075,8 @@
                 }
               ],
               "course_codes": [
-                "PCS 407"
+                "PCS 407",
+                "PCS 40A/B"
               ]
             },
             {
@@ -67128,7 +67312,8 @@
           ],
           "course_codes": [
             "PCS 354",
-            "PCS 407"
+            "PCS 407",
+            "PCS 40A/B"
           ]
         },
         {
@@ -67265,7 +67450,8 @@
           ],
           "course_codes": [
             "PCS 354",
-            "PCS 407"
+            "PCS 407",
+            "PCS 40A/B"
           ]
         },
         {
@@ -67404,6 +67590,7 @@
       "program_format": "",
       "course_codes_referenced": [
         "BLG 101",
+        "BLG 10A/B",
         "BLG 111",
         "CMN 230",
         "ENG 602",
@@ -67423,6 +67610,7 @@
         "MWF 113",
         "MWF 114",
         "MWF 115",
+        "MWF 11A/B",
         "MWF 120",
         "MWF 121",
         "MWF 122",
@@ -67444,7 +67632,9 @@
         "MWF 345",
         "MWF 350",
         "MWF 410",
+        "MWF 41A/B",
         "MWF 420",
+        "MWF 42A/B",
         "MWF 508",
         "MWF 510",
         "PHL 302",
@@ -67512,7 +67702,9 @@
                 },
                 {
                   "text": "MWF 11A/B Social Justice in Midwifery",
-                  "course_codes": []
+                  "course_codes": [
+                    "MWF 11A/B"
+                  ]
                 },
                 {
                   "text": "MWF 115 Research Methods for Midwives",
@@ -67619,6 +67811,7 @@
                 "FNF 400",
                 "FRS 502",
                 "MWF 115",
+                "MWF 11A/B",
                 "MWF 150",
                 "MWF 325",
                 "MWF 508",
@@ -67653,7 +67846,9 @@
                 },
                 {
                   "text": "MWF 11A/B Social Justice in Midwifery",
-                  "course_codes": []
+                  "course_codes": [
+                    "MWF 11A/B"
+                  ]
                 },
                 {
                   "text": "MWF 113 Life Sciences for Midwifery",
@@ -67761,6 +67956,7 @@
                 "FRS 502",
                 "MWF 108",
                 "MWF 113",
+                "MWF 11A/B",
                 "MWF 325",
                 "MWF 508",
                 "MWF 510",
@@ -68221,7 +68417,9 @@
                 },
                 {
                   "text": "MWF 11A/B Social Justice in Midwifery",
-                  "course_codes": []
+                  "course_codes": [
+                    "MWF 11A/B"
+                  ]
                 },
                 {
                   "text": "MWF 115 Research Methods for Midwives",
@@ -68328,6 +68526,7 @@
                 "FNF 400",
                 "FRS 502",
                 "MWF 115",
+                "MWF 11A/B",
                 "MWF 150",
                 "MWF 325",
                 "MWF 508",
@@ -68362,7 +68561,9 @@
                 },
                 {
                   "text": "MWF 11A/B Social Justice in Midwifery",
-                  "course_codes": []
+                  "course_codes": [
+                    "MWF 11A/B"
+                  ]
                 },
                 {
                   "text": "MWF 113 Life Sciences for Midwifery",
@@ -68470,6 +68671,7 @@
                 "FRS 502",
                 "MWF 108",
                 "MWF 113",
+                "MWF 11A/B",
                 "MWF 325",
                 "MWF 508",
                 "MWF 510",
@@ -68988,7 +69190,9 @@
               "options": [
                 {
                   "text": "MWF 42A/B * Midwifery: Complex Care II",
-                  "course_codes": []
+                  "course_codes": [
+                    "MWF 42A/B"
+                  ]
                 },
                 {
                   "text": "MWF 122 * Fundamentals in Midwifery Care II",
@@ -69005,7 +69209,8 @@
               ],
               "course_codes": [
                 "MWF 122",
-                "MWF 344"
+                "MWF 344",
+                "MWF 42A/B"
               ]
             },
             {
@@ -69016,11 +69221,15 @@
               "options": [
                 {
                   "text": "MWF 41A/B * Midwifery Care Clerkship",
-                  "course_codes": []
+                  "course_codes": [
+                    "MWF 41A/B"
+                  ]
                 },
                 {
                   "text": "MWF 42A/B * Midwifery: Complex Care II",
-                  "course_codes": []
+                  "course_codes": [
+                    "MWF 42A/B"
+                  ]
                 },
                 {
                   "text": "MWF 315 Midwifery Issues",
@@ -69030,7 +69239,9 @@
                 }
               ],
               "course_codes": [
-                "MWF 315"
+                "MWF 315",
+                "MWF 41A/B",
+                "MWF 42A/B"
               ]
             }
           ],
@@ -69051,7 +69262,9 @@
               "options": [
                 {
                   "text": "MWF 41A/B * Midwifery Care Clerkship",
-                  "course_codes": []
+                  "course_codes": [
+                    "MWF 41A/B"
+                  ]
                 },
                 {
                   "text": "Complete all studies within the allocated program timespan. Please refer to the Program Overview/Curriculum Information.",
@@ -69098,7 +69311,9 @@
                   "course_codes": []
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "MWF 41A/B"
+              ]
             }
           ],
           "published_notes": [
@@ -69226,6 +69441,7 @@
             "MWF 108",
             "MWF 113",
             "MWF 115",
+            "MWF 11A/B",
             "MWF 150",
             "MWF 325",
             "MWF 508",
@@ -69450,6 +69666,7 @@
             "MWF 108",
             "MWF 113",
             "MWF 115",
+            "MWF 11A/B",
             "MWF 150",
             "MWF 325",
             "MWF 508",
@@ -69652,7 +69869,9 @@
           "course_codes": [
             "MWF 122",
             "MWF 315",
-            "MWF 344"
+            "MWF 344",
+            "MWF 41A/B",
+            "MWF 42A/B"
           ]
         },
         {
@@ -69663,7 +69882,9 @@
             "MWF 41A/B * Midwifery Care Clerkship",
             "* This course is graded on a pass/fail basis."
           ],
-          "course_codes": []
+          "course_codes": [
+            "MWF 41A/B"
+          ]
         },
         {
           "heading": "Academic Standing Variation - Full-Time, Four-Year Program and Part-Time, First-Year Entry Program",
@@ -69692,12 +69913,14 @@
           ],
           "course_codes": [
             "BLG 101",
+            "BLG 10A/B",
             "BLG 111",
             "MWF 108",
             "MWF 109",
             "MWF 113",
             "MWF 114",
             "MWF 115",
+            "MWF 11A/B",
             "MWF 120",
             "MWF 121",
             "MWF 122",
@@ -69714,7 +69937,9 @@
             "MWF 345",
             "MWF 350",
             "MWF 410",
-            "MWF 420"
+            "MWF 41A/B",
+            "MWF 420",
+            "MWF 42A/B"
           ]
         },
         {
@@ -69761,7 +69986,9 @@
             "MWF 345",
             "MWF 350",
             "MWF 410",
-            "MWF 420"
+            "MWF 41A/B",
+            "MWF 420",
+            "MWF 42A/B"
           ]
         },
         {
@@ -69839,6 +70066,7 @@
         "NMA 814",
         "NMA 820",
         "NMA 821",
+        "NMA 82A/B",
         "NMA 856",
         "NMA 867",
         "NMA 886",
@@ -70263,10 +70491,14 @@
               "options": [
                 {
                   "text": "NMA 82A/B New Media Thesis Project",
-                  "course_codes": []
+                  "course_codes": [
+                    "NMA 82A/B"
+                  ]
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "NMA 82A/B"
+              ]
             },
             {
               "type": "core_elective",
@@ -70300,7 +70532,9 @@
               "options": [
                 {
                   "text": "NMA 82A/B New Media Thesis Project",
-                  "course_codes": []
+                  "course_codes": [
+                    "NMA 82A/B"
+                  ]
                 },
                 {
                   "text": "NMA 821 New Media Master Class",
@@ -70310,7 +70544,8 @@
                 }
               ],
               "course_codes": [
-                "NMA 821"
+                "NMA 821",
+                "NMA 82A/B"
               ]
             },
             {
@@ -70717,10 +70952,14 @@
               "options": [
                 {
                   "text": "NMA 82A/B New Media Thesis Project",
-                  "course_codes": []
+                  "course_codes": [
+                    "NMA 82A/B"
+                  ]
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "NMA 82A/B"
+              ]
             },
             {
               "type": "open_elective",
@@ -70746,10 +70985,14 @@
               "options": [
                 {
                   "text": "NMA 82A/B New Media Thesis Project",
-                  "course_codes": []
+                  "course_codes": [
+                    "NMA 82A/B"
+                  ]
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "NMA 82A/B"
+              ]
             },
             {
               "type": "required_group_1",
@@ -71023,7 +71266,8 @@
             "* NMA 82A/B has a GPA Weight of 3.00 and a Course Count of 2.00."
           ],
           "course_codes": [
-            "NMA 821"
+            "NMA 821",
+            "NMA 82A/B"
           ]
         },
         {
@@ -71167,7 +71411,8 @@
             "CSE 400",
             "CSE 410",
             "FCD 815",
-            "NMA 821"
+            "NMA 821",
+            "NMA 82A/B"
           ]
         },
         {
@@ -71717,6 +71962,7 @@
       "program_format": "",
       "course_codes_referenced": [
         "BLG 101",
+        "BLG 10A/B",
         "BLG 111",
         "BLG 131",
         "GEO 716",
@@ -74013,6 +74259,7 @@
         "ENH 220",
         "ENH 440",
         "ENH 522",
+        "ENH 66A/B",
         "ENH 825",
         "GEO 716",
         "OHS 301",
@@ -75054,7 +75301,9 @@
               "options": [
                 {
                   "text": "ENH 66A/B Field Project OR",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENH 66A/B"
+                  ]
                 },
                 {
                   "text": "ENH 522 and OHS 800 .",
@@ -75066,6 +75315,7 @@
               ],
               "course_codes": [
                 "ENH 522",
+                "ENH 66A/B",
                 "OHS 800"
               ]
             },
@@ -75129,7 +75379,9 @@
               "options": [
                 {
                   "text": "ENH 66A/B Field Project OR",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENH 66A/B"
+                  ]
                 },
                 {
                   "text": "ENH 522 and OHS 800 .",
@@ -75141,6 +75393,7 @@
               ],
               "course_codes": [
                 "ENH 522",
+                "ENH 66A/B",
                 "OHS 800"
               ]
             }
@@ -75598,6 +75851,7 @@
           ],
           "course_codes": [
             "ENH 522",
+            "ENH 66A/B",
             "OHS 509",
             "OHS 516",
             "OHS 523",
@@ -75626,6 +75880,7 @@
             "LIBERAL STUDIES: One course from Table B - Upper Level Liberal Studies (opens in new window) ."
           ],
           "course_codes": [
+            "ENH 66A/B",
             "ENH 825",
             "OHS 477",
             "OHS 623",
@@ -75828,6 +76083,7 @@
           ],
           "course_codes": [
             "ENH 522",
+            "ENH 66A/B",
             "ENH 825",
             "OHS 422",
             "OHS 477",
@@ -76053,6 +76309,8 @@
         "THF 332",
         "THF 400",
         "THF 401",
+        "THG 32A/B",
+        "THG 42A/B",
         "THL 100",
         "THP 101",
         "THP 102",
@@ -76434,11 +76692,15 @@
               "options": [
                 {
                   "text": "THG 32A/B Staging the Theatrical Production",
-                  "course_codes": []
+                  "course_codes": [
+                    "THG 32A/B"
+                  ]
                 },
                 {
                   "text": "THG 42A/B Advanced Directing Practicum",
-                  "course_codes": []
+                  "course_codes": [
+                    "THG 42A/B"
+                  ]
                 },
                 {
                   "text": "THA 628 Acting Practicum II",
@@ -76462,7 +76724,9 @@
               "course_codes": [
                 "THA 628",
                 "THD 151",
-                "THD 251"
+                "THD 251",
+                "THG 32A/B",
+                "THG 42A/B"
               ]
             }
           ],
@@ -85906,6 +86170,7 @@
         "PAI 406",
         "PAI 411",
         "PAI 425",
+        "PAI 50A/B",
         "POG 210",
         "POG 230",
         "POG 300",
@@ -85930,7 +86195,9 @@
         "PPA 235",
         "PPA 301",
         "PPA 303",
+        "PPA 30A/B",
         "PPA 319",
+        "PPA 31A/B",
         "PPA 322",
         "PPA 333",
         "PPA 335",
@@ -85944,6 +86211,8 @@
         "PPA 425",
         "PPA 490",
         "PPA 501",
+        "PPA 50A/B",
+        "PPA 51A/B",
         "PPA 521",
         "PPA 522",
         "PPA 524",
@@ -86412,11 +86681,14 @@
                 },
                 {
                   "text": "PPA 50A/B Practicum",
-                  "course_codes": []
+                  "course_codes": [
+                    "PPA 50A/B"
+                  ]
                 }
               ],
               "course_codes": [
-                "PPA 333"
+                "PPA 333",
+                "PPA 50A/B"
               ]
             },
             {
@@ -86806,11 +87078,14 @@
                 },
                 {
                   "text": "PAI 50A/B Practicum",
-                  "course_codes": []
+                  "course_codes": [
+                    "PAI 50A/B"
+                  ]
                 }
               ],
               "course_codes": [
-                "PAI 333"
+                "PAI 333",
+                "PAI 50A/B"
               ]
             },
             {
@@ -86990,7 +87265,9 @@
             "Students who pursue the Course Option must complete fourteen core courses, six open electives, and four Liberal Studies courses. Students who have a minimum of three years of paid, full-time work experience that is appropriate and relevant to the application of knowledge and skills in public administration may apply to pursue the Practicum Option , which requires the successful completion of eleven core courses, two open electives, and four Liberal Studies courses. In addition to the employment requirement, at the time students apply to enrol in PPA 50A/B , they must have a CGPA of at least 2.67 in order to enrol in PPA 50A/B : Practicum. Upon successful completion of Level 3, students may apply to graduate with a Bachelor of Arts (Honours) in Public Administration and Governance.",
             "Students may apply for transfer credit or advanced standing based on previous post-secondary studies. Consult the Department of Politics and Public Administration for details."
           ],
-          "course_codes": []
+          "course_codes": [
+            "PPA 50A/B"
+          ]
         },
         {
           "heading": "Curriculum Information",
@@ -87108,6 +87385,7 @@
             "PAI 406",
             "PAI 411",
             "PAI 425",
+            "PAI 50A/B",
             "POG 210",
             "POG 230",
             "POG 310",
@@ -87130,7 +87408,9 @@
             "PPA 235",
             "PPA 301",
             "PPA 303",
+            "PPA 30A/B",
             "PPA 319",
+            "PPA 31A/B",
             "PPA 322",
             "PPA 333",
             "PPA 335",
@@ -87142,6 +87422,8 @@
             "PPA 414",
             "PPA 422",
             "PPA 425",
+            "PPA 50A/B",
+            "PPA 51A/B",
             "PPA 521",
             "PPA 522",
             "PPA 524",
@@ -87351,7 +87633,8 @@
             "PPA 414",
             "PPA 425",
             "PPA 490",
-            "PPA 501"
+            "PPA 501",
+            "PPA 50A/B"
           ]
         },
         {
@@ -87465,7 +87748,8 @@
             "PAI 404",
             "PAI 406",
             "PAI 411",
-            "PAI 425"
+            "PAI 425",
+            "PAI 50A/B"
           ]
         },
         {
@@ -87530,6 +87814,7 @@
         "ENH 522",
         "ENH 524",
         "ENH 610",
+        "ENH 66A/B",
         "ENH 721",
         "ENH 825",
         "GEO 716",
@@ -88545,7 +88830,9 @@
                 "REQUIRED GROUP 1: Complete one of the following: ENH 66A/B ** Field Project OR OPEN ELECTIVE: One Open Elective (opens in new window) ."
               ],
               "options": [],
-              "course_codes": []
+              "course_codes": [
+                "ENH 66A/B"
+              ]
             },
             {
               "type": "core_elective",
@@ -88578,7 +88865,9 @@
                 "REQUIRED GROUP 1 : Complete one of the following: ENH 66A/B ** Field Project OR OPEN ELECTIVE : One Open Elective ."
               ],
               "options": [],
-              "course_codes": []
+              "course_codes": [
+                "ENH 66A/B"
+              ]
             },
             {
               "type": "liberal_studies",
@@ -88949,7 +89238,9 @@
                 "REQUIRED GROUP 1: Complete one of the following: ENH 66A/B ** Field Project OR OPEN ELECTIVE: One Open Elective (opens in new window) ."
               ],
               "options": [],
-              "course_codes": []
+              "course_codes": [
+                "ENH 66A/B"
+              ]
             },
             {
               "type": "core_elective",
@@ -88982,7 +89273,9 @@
                 "REQUIRED GROUP 1 : Complete one of the following: ENH 66A/B ** Field Project OR OPEN ELECTIVE : One Open Elective ."
               ],
               "options": [],
-              "course_codes": []
+              "course_codes": [
+                "ENH 66A/B"
+              ]
             },
             {
               "type": "liberal_studies",
@@ -89074,7 +89367,9 @@
               "options": [
                 {
                   "text": "ENH 66A/B Field Project OR",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENH 66A/B"
+                  ]
                 },
                 {
                   "text": "ENH 522 and PUB 800 .",
@@ -89086,6 +89381,7 @@
               ],
               "course_codes": [
                 "ENH 522",
+                "ENH 66A/B",
                 "PUB 800"
               ]
             },
@@ -89149,7 +89445,9 @@
               "options": [
                 {
                   "text": "ENH 66A/B Field Project OR",
-                  "course_codes": []
+                  "course_codes": [
+                    "ENH 66A/B"
+                  ]
                 },
                 {
                   "text": "ENH 522 and PUB 800 .",
@@ -89161,6 +89459,7 @@
               ],
               "course_codes": [
                 "ENH 522",
+                "ENH 66A/B",
                 "PUB 800"
               ]
             }
@@ -89635,6 +89934,7 @@
           "course_codes": [
             "ENH 505",
             "ENH 524",
+            "ENH 66A/B",
             "ENH 721",
             "ENH 825",
             "POH 705",
@@ -89848,6 +90148,7 @@
           ],
           "course_codes": [
             "ENH 524",
+            "ENH 66A/B",
             "ENH 721",
             "ENH 825",
             "POH 705"
@@ -89968,6 +90269,7 @@
           ],
           "course_codes": [
             "ENH 524",
+            "ENH 66A/B",
             "ENH 721",
             "ENH 825",
             "POH 705"
@@ -90007,6 +90309,7 @@
             "ENH 324",
             "ENH 505",
             "ENH 522",
+            "ENH 66A/B",
             "ENH 721",
             "ENH 825",
             "POH 407",
@@ -90081,6 +90384,7 @@
           ],
           "course_codes": [
             "ENH 522",
+            "ENH 66A/B",
             "ENH 721",
             "ENH 825",
             "POH 705",
@@ -90160,6 +90464,7 @@
         "RMG 500",
         "RMG 510",
         "RMG 700",
+        "RMG 79A/B",
         "RMG 908",
         "WKT 100",
         "WKT 104",
@@ -90458,12 +90763,15 @@
                 },
                 {
                   "text": "RMG 79A/B * Internship Placement and Prep",
-                  "course_codes": []
+                  "course_codes": [
+                    "RMG 79A/B"
+                  ]
                 }
               ],
               "course_codes": [
                 "RMG 302",
-                "RMG 452"
+                "RMG 452",
+                "RMG 79A/B"
               ]
             },
             {
@@ -91154,12 +91462,15 @@
                 },
                 {
                   "text": "RMG 79A/B * Internship Placement and Prep",
-                  "course_codes": []
+                  "course_codes": [
+                    "RMG 79A/B"
+                  ]
                 }
               ],
               "course_codes": [
                 "RMG 302",
-                "RMG 452"
+                "RMG 452",
+                "RMG 79A/B"
               ]
             },
             {
@@ -91354,7 +91665,9 @@
             "Before starting an internship, students are required to enrol in the RMG 79A/B Internship Placement and Prep Course during their sixth semester of the curriculum.",
             "The internship work term is completed in the spring/summer following RMG 79A/B as the final graded component in that course."
           ],
-          "course_codes": []
+          "course_codes": [
+            "RMG 79A/B"
+          ]
         },
         {
           "heading": "Liberal Studies",
@@ -91481,7 +91794,8 @@
             "FIN 300",
             "RMG 302",
             "RMG 434",
-            "RMG 452"
+            "RMG 452",
+            "RMG 79A/B"
           ]
         },
         {
@@ -91729,7 +92043,8 @@
             "FIN 300",
             "RMG 302",
             "RMG 434",
-            "RMG 452"
+            "RMG 452",
+            "RMG 79A/B"
           ]
         },
         {
@@ -91810,6 +92125,7 @@
       "program_format": "",
       "course_codes_referenced": [
         "CMN 100",
+        "CVSW 15A/B",
         "ECN 104",
         "ECN 110",
         "ECN 204",
@@ -91826,11 +92142,15 @@
         "SWP 201",
         "SWP 301",
         "SWP 302",
+        "SWP 31A/B",
         "SWP 331",
         "SWP 335",
         "SWP 341",
+        "SWP 36A/B",
         "SWP 402",
         "SWP 435",
+        "SWP 50A/B",
+        "SWP 51A/B",
         "SWP 538",
         "SWP 638"
       ],
@@ -92034,7 +92354,9 @@
               "options": [
                 {
                   "text": "SWP 36A/B * Field Practicum",
-                  "course_codes": []
+                  "course_codes": [
+                    "SWP 36A/B"
+                  ]
                 },
                 {
                   "text": "SWP 301 Decolonizing and Anti-Oppression Practice",
@@ -92063,6 +92385,7 @@
               ],
               "course_codes": [
                 "SWP 301",
+                "SWP 36A/B",
                 "SWP 402",
                 "SWP 538",
                 "SWP 638"
@@ -92102,14 +92425,21 @@
               "options": [
                 {
                   "text": "SWP 50A/B Advanced Social Work Practice Seminar",
-                  "course_codes": []
+                  "course_codes": [
+                    "SWP 50A/B"
+                  ]
                 },
                 {
                   "text": "SWP 51A/B * Field Practicum",
-                  "course_codes": []
+                  "course_codes": [
+                    "SWP 51A/B"
+                  ]
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "SWP 50A/B",
+                "SWP 51A/B"
+              ]
             },
             {
               "type": "core_elective",
@@ -92223,7 +92553,9 @@
               "options": [
                 {
                   "text": "SWP 36A/B * Field Practicum",
-                  "course_codes": []
+                  "course_codes": [
+                    "SWP 36A/B"
+                  ]
                 },
                 {
                   "text": "SWP 301 Decolonizing and Anti-Oppression Practice",
@@ -92252,6 +92584,7 @@
               ],
               "course_codes": [
                 "SWP 301",
+                "SWP 36A/B",
                 "SWP 402",
                 "SWP 538",
                 "SWP 638"
@@ -92291,14 +92624,21 @@
               "options": [
                 {
                   "text": "SWP 50A/B Advanced Social Work Practice Seminar",
-                  "course_codes": []
+                  "course_codes": [
+                    "SWP 50A/B"
+                  ]
                 },
                 {
                   "text": "SWP 51A/B * Field Practicum",
-                  "course_codes": []
+                  "course_codes": [
+                    "SWP 51A/B"
+                  ]
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "SWP 50A/B",
+                "SWP 51A/B"
+              ]
             },
             {
               "type": "core_elective",
@@ -92334,7 +92674,9 @@
               "options": [
                 {
                   "text": "SWP 36A/B * Field Practicum",
-                  "course_codes": []
+                  "course_codes": [
+                    "SWP 36A/B"
+                  ]
                 },
                 {
                   "text": "SWP 301 Decolonizing and Anti-Oppression Practice",
@@ -92363,6 +92705,7 @@
               ],
               "course_codes": [
                 "SWP 301",
+                "SWP 36A/B",
                 "SWP 402",
                 "SWP 538",
                 "SWP 638"
@@ -92402,14 +92745,21 @@
               "options": [
                 {
                   "text": "SWP 50A/B Advanced Social Work Practice Seminar",
-                  "course_codes": []
+                  "course_codes": [
+                    "SWP 50A/B"
+                  ]
                 },
                 {
                   "text": "SWP 51A/B * Field Practicum",
-                  "course_codes": []
+                  "course_codes": [
+                    "SWP 51A/B"
+                  ]
                 }
               ],
-              "course_codes": []
+              "course_codes": [
+                "SWP 50A/B",
+                "SWP 51A/B"
+              ]
             },
             {
               "type": "core_elective",
@@ -92427,7 +92777,10 @@
               "options": [
                 {
                   "text": "A failure in SWP 36A/B or SWP 51A/B leads to PROBATIONARY Standing.",
-                  "course_codes": []
+                  "course_codes": [
+                    "SWP 36A/B",
+                    "SWP 51A/B"
+                  ]
                 },
                 {
                   "text": "A second consecutive failure in any of these courses leads to a REQUIRED TO WITHDRAW Standing from the program.",
@@ -92457,11 +92810,15 @@
                 },
                 {
                   "text": "SWP 31A/B Social Work Practice Seminar",
-                  "course_codes": []
+                  "course_codes": [
+                    "SWP 31A/B"
+                  ]
                 },
                 {
                   "text": "SWP 50A/B Advanced Social Work Practice Seminar",
-                  "course_codes": []
+                  "course_codes": [
+                    "SWP 50A/B"
+                  ]
                 },
                 {
                   "text": "SWP 132 Critical Social Work Foundations",
@@ -92568,11 +92925,15 @@
                 "SWP 201",
                 "SWP 301",
                 "SWP 302",
+                "SWP 31A/B",
                 "SWP 331",
                 "SWP 335",
                 "SWP 341",
+                "SWP 36A/B",
                 "SWP 402",
                 "SWP 435",
+                "SWP 50A/B",
+                "SWP 51A/B",
                 "SWP 538",
                 "SWP 638"
               ]
@@ -92619,7 +92980,8 @@
             "Toronto Met's School of Social Work strives to ensure equity, diversity and inclusion in the student body and aims to respond to community needs. The admission committee provides opportunity for special consideration for those applicants who wish to have their application reviewed in this light. Applicants may provide details regarding experiences that should be viewed within the lens of equity, diversity and inclusion. Applicants can include this information on the Supplementary Form and/or on a Special Consideration Form available on the Undergraduate Admissions website."
           ],
           "course_codes": [
-            "SWP 331"
+            "SWP 331",
+            "SWP 36A/B"
           ]
         },
         {
@@ -92663,7 +93025,9 @@
             "The part-time program takes a minimum of three (3) years to complete."
           ],
           "course_codes": [
-            "SWP 331"
+            "CVSW 15A/B",
+            "SWP 331",
+            "SWP 36A/B"
           ]
         },
         {
@@ -92787,6 +93151,7 @@
           ],
           "course_codes": [
             "SWP 301",
+            "SWP 36A/B",
             "SWP 402",
             "SWP 538",
             "SWP 638"
@@ -92803,7 +93168,10 @@
             "OPEN ELECTIVE: Two Open Electives .",
             "*This course is graded on a pass/fail basis."
           ],
-          "course_codes": []
+          "course_codes": [
+            "SWP 50A/B",
+            "SWP 51A/B"
+          ]
         },
         {
           "heading": "Full-Time, Second-Year Entry Advanced Standing Program",
@@ -92852,6 +93220,7 @@
           ],
           "course_codes": [
             "SWP 301",
+            "SWP 36A/B",
             "SWP 402",
             "SWP 538",
             "SWP 638"
@@ -92868,7 +93237,10 @@
             "OPEN ELECTIVE: Two Open Electives .",
             "*This course is graded on a pass/fail basis."
           ],
-          "course_codes": []
+          "course_codes": [
+            "SWP 50A/B",
+            "SWP 51A/B"
+          ]
         },
         {
           "heading": "Part-Time, Third-Year Entry Advanced Standing Program",
@@ -92894,6 +93266,7 @@
           ],
           "course_codes": [
             "SWP 301",
+            "SWP 36A/B",
             "SWP 402",
             "SWP 538",
             "SWP 638"
@@ -92910,7 +93283,10 @@
             "OPEN ELECTIVE: Two Open Electives",
             "*This course is graded on a pass/fail basis."
           ],
-          "course_codes": []
+          "course_codes": [
+            "SWP 50A/B",
+            "SWP 51A/B"
+          ]
         },
         {
           "heading": "Program Advisory Council",
@@ -96009,6 +96385,7 @@
       "administered_by": "",
       "program_format": "",
       "course_codes_referenced": [
+        "CVUP 100",
         "ECN 104",
         "ECN 110",
         "FCS 100",
@@ -97855,7 +98232,9 @@
           "content": [
             "Qualified applicants must successfully complete a 75 hour, three week Spring/Summer intensive block course (CVUP 100: Foundations for Planning) which is offered virtually through The G. Raymond Chang School of Continuing Education, in the month of August. Students must successfully complete CVUP 100 before their entry into the program in fall. Applicants are required to submit the TMU Supplementary Form with their application for admission."
           ],
-          "course_codes": []
+          "course_codes": [
+            "CVUP 100"
+          ]
         },
         {
           "heading": "Program Overview/Curriculum Information",
@@ -98278,6 +98657,7 @@
             "CORE ELECTIVE: One course from Table III ."
           ],
           "course_codes": [
+            "CVUP 100",
             "ECN 104",
             "PLE 885",
             "PLG 240",

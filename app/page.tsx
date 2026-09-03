@@ -5,6 +5,7 @@ import { academicTableReferences, resolveAcademicTables } from "./academic-table
 import { parsePrerequisiteExpression } from "./prerequisite-resolution.mjs";
 import {
   buildPrerequisiteContext,
+  courseCanFillSlot,
   courseCodeForMapItem,
   evaluateCoursePrerequisites,
   prerequisiteCourseReferences,
@@ -28,7 +29,8 @@ type RestrictionClause = { text: string; status: "enforced" | "conditional" | "i
 type RestrictionRule = { program_label: string; text: string; source: string; association_status: "exact" | "alias" | "grouped" | "unresolved"; matched_programs: string[]; unresolved_parts: string[]; clauses: RestrictionClause[] };
 type SharedRequirement = { label: string; source: string; course_codes?: string[]; restrictions: RestrictionRule[] };
 type Compatibility = { program: string; minor: string; status: string };
-type AtlasDataset = { programs: AtlasProgram[]; minors: AtlasMinor[]; program_tables: AtlasTable[]; compatibility: Compatibility[]; shared_requirements: Record<string, SharedRequirement> };
+type UnresolvedReference = { code: string; classification: string; occurrences: { page: string; source_url: string; text: string }[] };
+type AtlasDataset = { programs: AtlasProgram[]; minors: AtlasMinor[]; program_tables: AtlasTable[]; compatibility: Compatibility[]; shared_requirements: Record<string, SharedRequirement>; unresolved_references: UnresolvedReference[] };
 type MapItem = { id: string; code: string; name: string; type: "course" | "slot"; allowedCodes?: string[]; allowedGroups?: Record<string, string>; source?: string; additionalSources?: { label: string; url: string }[]; evidence?: string; restrictions?: RestrictionRule[]; rules?: string[] };
 type MapRow = { key: string; title: string; subtitle: string; items: MapItem[] };
 type ConnectionLine = { x1: number; y1: number; x2: number; y2: number; direction: "incoming" | "outgoing" };
@@ -36,13 +38,13 @@ type ConnectionLine = { x1: number; y1: number; x2: number; y2: number; directio
 const courseUrls = ["data/electives.json", "electives.json"];
 const atlasUrls = ["data/course-atlas.json", "course-atlas.json"];
 const numberWords: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
-const requirementStart = /(?:(?:Aircraft|Avionics|Spacecraft) Stream Core Elective|LIBERAL STUDIES|CORE ELECTIVE(?:\s+GROUP\s*\d+|\s*\(PRACTICUM\))?\s*[†¶*]?|OPEN ELECTIVES?\s*[†¶*]?|REQUIRED GROUP\s*\d*\s*[†¶*]?(?:\s*-\s*[^:]+)?|REQUIRED SCIENCE GROUP|PROFESSIONALLY-RELATED|PROFESSIONAL|STREAM ELECTIVE|STUDIO COURSE)\s*:/gi;
+const requirementStart = /(?:(?:Aircraft|Avionics|Spacecraft) Stream Core Elective|LIBERAL STUDIES\s*[*†¶]*|CORE ELECTIVES?(?:\s+(?:ENGLISH|PHILOSOPHY)\s+GROUP\s*\d+|\s+GROUP\s*\d+|\s+\([^:()]+\))?\s*[*†¶]*|OPEN ELECTIVES?\s*[*†¶]*|REQUIRED GROUP(?:\s*(?:\d+|[IVX]+|PRACTICUM))?(?:\s+\([^:()]+\))?\s*[*†¶]*(?:\s*-\s*[^:]+)?|REQUIRED SCIENCE GROUP|PROFESSIONALLY-RELATED|PROFESSIONAL|STREAM ELECTIVE|STUDIO COURSE)\s*:/gi;
 
 function cleanMinorName(name: string) { return name.replace(/\s*\(opens in new window\)\s*/gi, "").trim(); }
 function requirementCount(text: string) {
-  const numeric = text.match(/\b(\d+)\s+(?:courses?|open electives?)/i)?.[1];
+  const numeric = text.match(/\b(\d+)\s+(?:courses?|open electives?|of the following)/i)?.[1];
   if (numeric) return Number(numeric);
-  const word = text.match(/\b(one|two|three|four|five|six|seven|eight)\s+(?:courses?|open electives?)/i)?.[1]?.toLowerCase();
+  const word = text.match(/\b(one|two|three|four|five|six|seven|eight)\s+(?:courses?|open electives?|of the following)/i)?.[1]?.toLowerCase();
   return word ? numberWords[word] : 1;
 }
 function splitRequirements(text: string) {
@@ -172,7 +174,8 @@ export default function Home() {
   const courseMap = useMemo(() => new Map(courses.map((course) => [course.code, course])), [courses]);
   const catalogueCodes = useMemo(() => new Set(courses.map((course) => course.code)), [courses]);
   const programNames = useMemo(() => atlas?.programs.map((item) => item.name) ?? [], [atlas]);
-  const parsedPrerequisites = useMemo(() => new Map(courses.map((course) => [course.code, course.prerequisites.map((source) => parsePrerequisiteExpression(source, catalogueCodes, { programNames, dependentCourseCode: course.code }))])), [catalogueCodes, courses, programNames]);
+  const unresolvedReferences = useMemo(() => atlas?.unresolved_references ?? [], [atlas]);
+  const parsedPrerequisites = useMemo(() => new Map(courses.map((course) => [course.code, course.prerequisites.map((source) => parsePrerequisiteExpression(source, catalogueCodes, { programNames, unresolvedReferences, dependentCourseCode: course.code }))])), [catalogueCodes, courses, programNames, unresolvedReferences]);
   const program = atlas?.programs.find((item) => item.id === programId) ?? atlas?.programs.find((item) => item.name === "Computer Science") ?? atlas?.programs[0];
   const pathOptions = useMemo(() => { if (!program) return []; const options = new Map<string, string>(); for (const sequence of program.sequences) if (!/common/i.test(sequence.path_label)) options.set(sequence.path_key, sequence.path_label); if (!options.size) options.set("all", program.name); return [...options].map(([key, label]) => ({ key, label })); }, [program]);
   const activePathKey = pathOptions.some((option) => option.key === pathKey) ? pathKey : pathOptions[0]?.key ?? "all";
@@ -217,7 +220,7 @@ export default function Home() {
   const chooseItem = (item: MapItem) => { setSelected(item); setQuery(""); };
   const openCourse = (code: string) => { const course = courseMap.get(code); if (course) { setSelected({ id: `catalogue-${course.code}`, code: course.code, name: course.name, type: "course", source: course.source }); setQuery(""); } };
   const toggleCompleted = (code: string) => setCompleted((previous) => { const next = new Set(previous); if (next.has(code)) next.delete(code); else next.add(code); return next; });
-  const selectForSlot = (slot: MapItem, course: CourseRecord) => { if (Object.entries(slotSelections).some(([id, code]) => id !== slot.id && code === course.code)) return; setSlotSelections((current) => ({ ...current, [slot.id]: course.code })); setSelected({ id: `${slot.id}-${course.code}`, code: course.code, name: course.name, type: "course", source: course.source }); };
+  const selectForSlot = (slot: MapItem, course: CourseRecord) => { if (!courseCanFillSlot(slot, course.code, slotSelections)) return; setSlotSelections((current) => ({ ...current, [slot.id]: course.code })); setSelected({ id: `${slot.id}-${course.code}`, code: course.code, name: course.name, type: "course", source: course.source }); };
   const prerequisiteState = (item: MapItem) => prerequisiteStateForMapItem(item, slotSelections, completed, prerequisiteStatuses);
   const prerequisiteClass = (item: MapItem) => { if (!eligibility) return ""; const status = prerequisiteState(item); return status ? ` prerequisite-${status}` : ""; };
   const selectedSlot = selected?.type === "slot" ? selected : null;
