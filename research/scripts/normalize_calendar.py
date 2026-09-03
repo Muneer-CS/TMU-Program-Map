@@ -39,14 +39,18 @@ def refresh_course_references(page: dict) -> dict:
 
 
 def evidence(page: dict) -> dict:
-    return {
+    retrieved_at = page.get("retrieved_at")
+    record = {
         "source_url": page["source_url"],
         "calendar_year": page["calendar_year"],
         "source_sha256": page["source_sha256"],
-        "verified_on": "2026-08-20",
+        "verified_on": retrieved_at[:10] if retrieved_at else "2026-08-20",
         "evidence_type": "official",
         "status": "collected"
     }
+    if retrieved_at:
+        record["retrieved_at"] = retrieved_at
+    return record
 
 
 def metadata_value(blocks: list[dict], label: str) -> str | None:

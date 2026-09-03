@@ -1,8 +1,8 @@
 {
   "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/table_i/",
   "calendar_year": "2026-2027",
-  "source_sha256": "9277db3b26d40ae1c06ac645145543bf07d69667462f28ef8e06748dcfa9331e",
-  "source_bytes": 111073,
+  "source_sha256": "ce26ca65f239409f147a6564a463677731020a7be86728ed345cce23fdbf32a8",
+  "source_bytes": 111282,
   "title": "Media Production Core Elective Table I",
   "headings": [
     "Media Production Core Elective Table I",
@@ -59,6 +59,7 @@
     "NMA 962",
     "NMA 965",
     "NMA 997",
+    "RTA 210",
     "RTA 311",
     "RTA 312",
     "RTA 313",
@@ -303,6 +304,10 @@
       "url": "https://www.torontomu.ca/calendar/2026-2027/courses/new-media/NMA/997/"
     },
     {
+      "text": "RTA 210",
+      "url": "https://www.torontomu.ca/calendar/2026-2027/courses/media/RTA/210/"
+    },
+    {
       "text": "RTA 312",
       "url": "https://www.torontomu.ca/calendar/2026-2027/courses/media/RTA/312/"
     },
@@ -379,7 +384,7 @@
       "url": "https://www.torontomu.ca/calendar/2026-2027/courses/media/RTA/885/"
     },
     {
-      "text": "",
+      "text": "RTA 890",
       "url": "https://www.torontomu.ca/calendar/2026-2027/courses/media/RTA/890/"
     },
     {
@@ -1025,6 +1030,16 @@
     },
     {
       "kind": "list_item",
+      "text": "RTA 210 ** Media History",
+      "links": [
+        {
+          "text": "RTA 210",
+          "url": "https://www.torontomu.ca/calendar/2026-2027/courses/media/RTA/210/"
+        }
+      ]
+    },
+    {
+      "kind": "list_item",
       "text": "RTA 312 Motion Graphics",
       "links": [
         {
@@ -1635,7 +1650,7 @@
     },
     {
       "kind": "text",
-      "text": "* RTA 330 , RTA 802 and RTA 803 have a GPA weight of 2.00 and a course count of 2.00. †Available as a Table I course only to students admitted Fall 2024 and before.",
+      "text": "* RTA 330 , RTA 802 and RTA 803 have a GPA weight of 2.00 and a course count of 2.00.",
       "links": [
         {
           "text": "RTA 330",
@@ -1650,6 +1665,14 @@
           "url": "https://www.torontomu.ca/calendar/2026-2027/courses/media/RTA/803/"
         }
       ]
+    },
+    {
+      "kind": "text",
+      "text": "** Available as a Table I course only to students admitted Fall 2026 and after."
+    },
+    {
+      "kind": "text",
+      "text": "†Available as a Table I course only to students admitted Fall 2024 and before."
     },
     {
       "kind": "heading",
@@ -2922,5 +2945,6 @@
       ]
     }
   ],
+  "retrieved_at": "2026-09-03T04:36:15Z",
   "inventory_name": "Media Production Core Elective Table I"
 }

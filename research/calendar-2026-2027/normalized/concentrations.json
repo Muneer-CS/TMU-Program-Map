@@ -2732,10 +2732,11 @@
       "evidence": {
         "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/table_i/",
         "calendar_year": "2026-2027",
-        "source_sha256": "9277db3b26d40ae1c06ac645145543bf07d69667462f28ef8e06748dcfa9331e",
-        "verified_on": "2026-08-20",
+        "source_sha256": "ce26ca65f239409f147a6564a463677731020a7be86728ed345cce23fdbf32a8",
+        "verified_on": "2026-09-03",
         "evidence_type": "official",
-        "status": "collected"
+        "status": "collected",
+        "retrieved_at": "2026-09-03T04:36:15Z"
       }
     },
     {

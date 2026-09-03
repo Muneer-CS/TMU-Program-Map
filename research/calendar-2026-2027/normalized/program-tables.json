@@ -50462,6 +50462,7 @@
         "NMA 962",
         "NMA 965",
         "NMA 997",
+        "RTA 210",
         "RTA 311",
         "RTA 312",
         "RTA 313",
@@ -50581,6 +50582,7 @@
             "NMA 962 Interaction Design",
             "NMA 965 Advanced New Media Topics",
             "NMA 997 Mechanics of Play",
+            "RTA 210 ** Media History",
             "RTA 312 Motion Graphics",
             "RTA 317 Escape Rooms and Immersive Experiences",
             "RTA 330 *† Advanced Live Sport Production",
@@ -50642,7 +50644,9 @@
             "RTA 995 Embodied Digital Media: Research/Design",
             "RTA 996 The Art of Podcasting",
             "RTA 999 RTA in LA",
-            "* RTA 330 , RTA 802 and RTA 803 have a GPA weight of 2.00 and a course count of 2.00. †Available as a Table I course only to students admitted Fall 2024 and before."
+            "* RTA 330 , RTA 802 and RTA 803 have a GPA weight of 2.00 and a course count of 2.00.",
+            "** Available as a Table I course only to students admitted Fall 2026 and after.",
+            "†Available as a Table I course only to students admitted Fall 2024 and before."
           ],
           "course_codes": [
             "BPM 183",
@@ -50686,6 +50690,7 @@
             "NMA 962",
             "NMA 965",
             "NMA 997",
+            "RTA 210",
             "RTA 312",
             "RTA 317",
             "RTA 330",
@@ -51056,10 +51061,11 @@
       "evidence": {
         "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/table_i/",
         "calendar_year": "2026-2027",
-        "source_sha256": "9277db3b26d40ae1c06ac645145543bf07d69667462f28ef8e06748dcfa9331e",
-        "verified_on": "2026-08-20",
+        "source_sha256": "ce26ca65f239409f147a6564a463677731020a7be86728ed345cce23fdbf32a8",
+        "verified_on": "2026-09-03",
         "evidence_type": "official",
-        "status": "collected"
+        "status": "collected",
+        "retrieved_at": "2026-09-03T04:36:15Z"
       }
     },
     {

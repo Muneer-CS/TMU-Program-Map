@@ -1,0 +1,55 @@
+{
+  "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/table_i/",
+  "retrieved_at": "2026-09-03T04:36:15Z",
+  "http_outcome": "200_no_redirect",
+  "title": "Media Production Core Elective Table I",
+  "before": {
+    "semantic_blocks": 238,
+    "course_references": 110,
+    "source_sha256": "9277db3b26d40ae1c06ac645145543bf07d69667462f28ef8e06748dcfa9331e"
+  },
+  "after": {
+    "semantic_blocks": 241,
+    "course_references": 111,
+    "source_sha256": "ce26ca65f239409f147a6564a463677731020a7be86728ed345cce23fdbf32a8"
+  },
+  "added_course_references": [
+    "RTA 210"
+  ],
+  "removed_course_references": [],
+  "added_blocks": [
+    {
+      "kind": "list_item",
+      "text": "RTA 210 ** Media History",
+      "occurrences": 1
+    },
+    {
+      "kind": "text",
+      "text": "* RTA 330 , RTA 802 and RTA 803 have a GPA weight of 2.00 and a course count of 2.00.",
+      "occurrences": 1
+    },
+    {
+      "kind": "text",
+      "text": "** Available as a Table I course only to students admitted Fall 2026 and after.",
+      "occurrences": 1
+    },
+    {
+      "kind": "text",
+      "text": "†Available as a Table I course only to students admitted Fall 2024 and before.",
+      "occurrences": 1
+    }
+  ],
+  "removed_blocks": [
+    {
+      "kind": "text",
+      "text": "* RTA 330 , RTA 802 and RTA 803 have a GPA weight of 2.00 and a course count of 2.00. †Available as a Table I course only to students admitted Fall 2024 and before.",
+      "occurrences": 1
+    }
+  ],
+  "scope": "Only the exact current Media Production Table I evidence; the stale 2021-2022 source is not rewritten or treated as equivalent.",
+  "updated_files": [
+    "research/calendar-2026-2027/collected/program-tables/media-production-core-elective-table-i-opens-in-new-window.json",
+    "research/calendar-2026-2027/collected/program-tables-all/media-production-core-elective-table-i-opens-in-new-window-534b0ee309.json",
+    "research/calendar-2026-2027/collected/program-subpages-all/media-production-core-elective-table-i-534b0ee309.json"
+  ]
+}
