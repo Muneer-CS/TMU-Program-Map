@@ -2,6 +2,8 @@
 
 Verified: 2026-09-03. Scope: evidence investigation and schema design only. No production data or UI behavior was changed.
 
+Cardinality correction: the subsequent all-minor evidence pass is recorded in `minor-cardinality-report.md` and `minor-cardinality-audit.json`. It adds a parent `selection_scope` with simultaneous subgroup constraints to the design; it does not change any classification or evidence conclusion in this report.
+
 ## Method and reproduced inventory
 
 The audit traverses every preserved program sequence and period block in `public/data/course-atlas.json`, selects links whose exact URL is a published academic-table source, and excludes blocks already represented by the current flat-slot heading grammar. Records are deduplicated by exact program name, curriculum period, raw text, and ordered link objects. This independently produced 64 repeated occurrences and 23 unique records across 13 programs. The two duplicated Media Production links to a 2021 table are intentionally recorded as an additional stale-evidence anomaly: that URL is not in the current published table registry, so including it in the primary current-table query would redefine the Phase 4 inventory.

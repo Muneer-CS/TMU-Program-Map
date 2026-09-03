@@ -1,171 +1,136 @@
 # Phase 4B structured academic-requirement model
 
-Status: design only. This document does not authorize production publication or UI integration.
+Status: corrected design only. Production publication and UI integration remain out of scope.
 
-## Goals and evidence boundary
+## Evidence boundary
 
-The model represents official curriculum semantics without deriving meaning from similar names, URL shape, adjacency alone, or planner convenience. Every node preserves raw wording and provenance. A parser may propose nodes, but only evidence-validated nodes become selectable. Unresolved evidence remains visible and unavailable.
+The model preserves official wording, order, exact links, stable provenance, and uncertainty. It never derives academic meaning from a similar name, URL shape, adjacency alone, or convenient arithmetic. Only evidence-validated nodes are selectable. Unknown references and ambiguous conditions remain visible and fail closed.
 
-The design separates three questions:
+The model separates requirement completion, exact candidate membership, and course eligibility. Prerequisites do not decide structural completion, and structural completion never claims enrolment eligibility.
 
-1. **Requirement completion:** Is the selected requirement structure complete?
-2. **Candidate validity:** Is a selected course in the exact referenced table and permitted after applicable restrictions?
-3. **Course eligibility:** Do completed courses appear to satisfy the selected course's parsed prerequisites?
+## Common envelope and stable identity
 
-Prerequisites never determine whether a bundle is structurally complete, and bundle completion never claims enrolment eligibility.
+Every requirement, group, candidate source, and constraint has a deterministic kebab-case `id`. IDs derive from canonical owner, path/cohort, placement, owning scope, semantic position, and occurrence position—not display text or iteration order alone. IDs are unique within one requirement graph. Every object preserves `raw_text` and `provenance` (`source_url`, calendar year, stable evidence ID, verification date and evidence status).
 
-## Common node envelope
+`validation.status` is `proven`, `partially_proven`, or `unresolved`. Informational and unresolved objects never count toward completion. A mandatory subtree cannot report completion while any required evidence remains partial or unresolved.
 
-```json
-{
-  "schema_version": "1.0",
-  "id": "stable-program-path-period-occurrence-id",
-  "type": "all_of",
-  "label": "Published requirement label",
-  "raw_text": "Complete official wording",
-  "placement": {
-    "program_id": "media-production",
-    "path_key": "fall-2026-after",
-    "concentration_key": null,
-    "cohort": { "admitted_fall": 2026, "direction": "after" },
-    "period": "7th & 8th Semester",
-    "term": 7,
-    "order": 4
-  },
-  "provenance": {
-    "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/",
-    "calendar_year": "2026-2027",
-    "evidence_id": "collected-page-sha:block-index",
-    "verified_on": "2026-09-03",
-    "evidence_status": "live_and_preserved_match"
-  },
-  "validation": {
-    "status": "proven",
-    "diagnostic": null
-  },
-  "children": []
-}
-```
+## Structural node types
 
-`id` is stable across wording-only changes. It is derived from canonical program, path/cohort, placement, owning requirement, alternative position, and occurrence position—not from display text alone. Every sibling ID is unique. `order` preserves official display order. `raw_text` is never used as an identity or silently rewritten.
+| Type | Meaning | Completion |
+|---|---|---|
+| `all_of` | Every child is required. | All required children complete. |
+| `any_of` | Exactly one complete alternative is active. | The active alternative is complete. |
+| `bundle` | A named collection kept intact as one alternative. | Every required child completes. |
+| `choose_n` | A simple, local choice with no interacting subgroup rules. | Its positive local bounds are met. |
+| `selection_scope` | One finite candidate universe governed by simultaneous parent/subgroup constraints. | One assignment satisfies every constraint. |
+| `course_reference` | One exact catalogue course. | The required occurrence is selected/placed. |
+| `table_reference` | Candidate provider resolved by exact canonical table URL and optional exact group label. | Never completes itself. |
+| `conditional` | One subtree controlled by a proven predicate from the closed context registry. | An active predicate delegates to its child. |
+| `informational` | Official non-obligation. | Not applicable. |
+| `obsolete_or_replaced` | Officially superseded evidence with an evidence-backed replacement. | Old content is never selectable. |
+| `unresolved` | Meaning or reference cannot be proved. | Never selectable or complete. |
 
-Validation status is one of `proven`, `partially_proven`, or `unresolved`. Only proven selectable nodes may accept selections. A partially proven ancestor may expose proven children for inspection but cannot report the ancestor complete while an unresolved mandatory child remains.
+`choose_n` remains appropriate for ordinary independent slots and the six reviewed Phase 4B fixtures. Its minimum is positive; an optional zero-minimum subgroup is represented inside `selection_scope`, never as an empty or silently optional `choose_n`.
 
-## Node types and semantics
-
-| Type | Meaning | Allowed children | Completion |
-|---|---|---|---|
-| `all_of` | Every child is required. | Any requirement node except an unwrapped candidate-only table leaf. | All selectable children complete and no mandatory unresolved child. |
-| `any_of` | Exactly one complete alternative becomes active. | Normally `bundle`; a simple leaf is migrated into a one-child bundle. | The active alternative is complete. |
-| `bundle` | Named collection that remains intact when used as an alternative. | `all_of`, `choose_n`, `course_reference`, `conditional`, `informational`, `unresolved`. | Every required child is complete. |
-| `choose_n` | Select a stated number of distinct expanded candidates. | One or more `course_reference` or `table_reference` candidate sources. | Selected count is within `[minimum, maximum]`; exact-N has equal bounds. |
-| `course_reference` | One exact catalogue course. | None. | The required course is selected/placed; completion marking remains a separate student fact. |
-| `table_reference` | Candidate provider identified by one exact canonical academic-table URL, optionally one exact table group. | None. | Never completes by itself; it supplies candidates to its owning `choose_n`. |
-| `conditional` | Child requirement applies only when a defined tracked predicate is true. | One requirement subtree; informational siblings may be attached separately. | Inactive predicates are not applicable, not completed. Active predicates delegate to the child. |
-| `informational` | Official explanation that creates no selectable obligation. | None; links are annotations. | Not applicable to completion. |
-| `obsolete_or_replaced` | Official evidence proves supersession and records the replacement evidence. | At most one replacement subtree. | Old node is never selectable; only an evidence-proven replacement may activate. |
-| `unresolved` | Meaning, reference, or association cannot be proven safely. | None. | Never selectable and never complete. |
-
-### `choose_n`
+## Selection scopes
 
 ```json
 {
-  "type": "choose_n",
-  "selection": {
-    "minimum": 2,
-    "maximum": 2,
-    "distinct": true,
-    "reuse_scope": "requirement-root"
+  "id": "biology-minor-selection-scope",
+  "type": "selection_scope",
+  "counting": {
+    "unit": "unique_course",
+    "identity": "course_code",
+    "overlap_rule": "exclusive_group_assignment"
   },
-  "children": [
+  "groups": [
     {
-      "type": "table_reference",
-      "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/.../table_i/",
-      "group_key": "humanities"
+      "id": "biology-fixed",
+      "role": "fixed",
+      "raw_text": "Published required courses",
+      "candidates": [{ "id": "biology-fixed-blg143", "type": "course_reference", "course_code": "BLG 143" }]
+    },
+    {
+      "id": "biology-group-two",
+      "role": "selectable",
+      "raw_text": "Group 2: A minimum of zero (0) and a maximum of two (2) of the following:",
+      "candidates": [{ "id": "biology-two-bms150", "type": "course_reference", "course_code": "BMS 150" }]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "biology-group-two-zero-to-two",
+      "type": "cardinality",
+      "mode": "range",
+      "min": 0,
+      "max": 2,
+      "optional": true,
+      "target_group_ids": ["biology-group-two"],
+      "raw_text": "Group 2: A minimum of zero (0) and a maximum of two (2) of the following:"
     }
   ]
 }
 ```
 
-`minimum === maximum` means exactly N. A null `maximum` means at least N only when the official wording proves that meaning. Candidate sources expand before the count is evaluated. A table leaf counts selected courses, not the table node. Duplicate course selections are rejected within `reuse_scope` unless official evidence explicitly permits reuse.
+A selection scope is one finite constraint system:
 
-### Conditions
+- `groups` are nonempty candidate sets. `role: fixed` means every fixed candidate is mandatory and must have an exact constraint equal to the group capacity. `role: selectable` means candidates are choices; fixed candidates are never offered as interchangeable choices.
+- A candidate is an exact `course_reference` or `table_reference`. A table reference retains its canonical `table_url`; `group_key`, if present, is the exact published group label. Expansion never replaces the source URL and never uses prefix, substring, or fuzzy matching.
+- `constraints` refer to stable `target_group_ids`. A parent constraint targets multiple groups. A subgroup constraint targets one or a proper subset. Cross-group constraints target any explicit set of group IDs, so the representation is not limited to a tree.
+- Each cardinality has integer `min >= 0`; `max` is a nonnegative integer or `null` only for official minimum-only wording. `max >= min`. `mode: exact` requires equal non-null bounds; `range` records both official bounds; `minimum` uses `max: null`; `maximum` uses `min: 0` and `optional: true`.
+- A zero minimum is valid only for a nonempty selectable group with explicit official zero/optional/maximum wording and provenance. It never converts missing, unresolved, or empty evidence into a valid requirement.
+- A null official maximum is still finitely validated against the distinct expanded candidate capacity and any covering parent constraint. A scope with no finite candidate universe or undefined targets is invalid.
+- Conditions attach applicability to a scope, group, candidate, or constraint. Only typed predicates from `program_path`, `concentration`, `option`, `stream`, `admission_cohort`, and `program_format` execute. Free text remains an informational or unresolved evidence object and does not change a count.
 
-Predicates use a closed registry of tracked contexts:
+### Parent and subgroup interaction
 
-- `program_path`
-- `concentration`
-- `option`
-- `stream`
-- `admission_cohort`
-- `program_format`
+All constraints apply simultaneously. Biology is not “choose 0–2 and stop”: it requires two fixed courses, exactly four courses across Groups 1 and 2, 2–4 from Group 1, 0–2 from Group 2, and exactly six across the parent scope. Black Studies similarly requires one fixed plus five electives, with Group 1 at 3–5 and Group 2 at 0–2. Law requires two fixed plus four electives, with Group 1 at 3–4 and Group 2 at 0–1.
 
-Each has typed operators and values. Free-form conditions are not executable; they become an unresolved child or informational note. A label resembling a tracked context is insufficient evidence.
+Nested official headings may remain structural display groups, but mathematical constraints point to the leaf candidate groups they count. A parent wrapper has its own constraint over all descendant candidate group IDs. This separates display nesting from counting and supports constraints that cross branches.
 
-## Alternative activation and state transitions
+### Unique counting and overlap
 
-An `any_of` stores one `active_child_id`. Activating an alternative:
+One course code represents one selected entity within the parent scope. If that code occurs in multiple candidate groups, `exclusive_group_assignment` assigns it to exactly one group for subgroup credit. It contributes once to every applicable parent union and never satisfies two disjoint subgroup minimums simultaneously. If official evidence explicitly permits another policy, that policy needs a separately named, reviewed rule; absent such evidence, validation fails closed.
 
-1. validates that the child is a selectable, proven bundle;
-2. deactivates the previous bundle;
-3. retains previous selections only as inactive draft state, never as active completion credit;
-4. prompts before discarding drafts if Phase 4C chooses destructive clearing;
-5. recomputes candidate restrictions and completion for the new bundle.
+Selection state is keyed by stable candidate occurrence ID, while uniqueness is checked by course code at the declared parent scope. This preserves provenance for duplicate listings without double-counting the selected course.
 
-Selections are keyed by stable leaf occurrence ID, not course code or repeated wording. This prevents identical Media Production phrases in different semesters/options from sharing state.
+### Exact tables, restrictions, and eligibility
 
-## Tables, restrictions, and prerequisites
+Table resolution is exact URL equality against the canonical registry. An optional `group_key` must equal exactly one group label. Expansion produces the exact group/table course set while retaining the source URL and group key. Unknown URLs, unknown groups, and unknown expanded course codes are unresolved—not empty sets or substitute tables.
 
-Table resolution is exact URL equality against the canonical table registry. `group_key`, when present, must resolve to one exact group within that table. Candidate selection fails if the course is outside the resolved set.
+Program restrictions filter candidates only after exact expansion. Filtering cannot change official bounds, fixed membership, or bundle structure. If filtering makes the constraint system impossible, it is reported impossible and fails closed. The conservative prerequisite evaluator runs only after a course is selected; `manual_check` remains visible and independent of structural completion.
 
-Program restrictions filter the candidate set after exact table resolution. Filtering cannot alter the bundle tree, reduce the official required count, or silently turn an impossible requirement into a completed one. If filtering leaves fewer candidates than the minimum, validation reports an impossible requirement and the UI fails closed.
+## Feasibility and graph validation
 
-After a course is selected, the existing conservative prerequisite evaluator evaluates that course. `manual_check` remains visible. Eligibility state does not decide whether the structural slot is filled or whether its parent bundle is complete.
+Validation computes distinct expanded capacities and proves small systems by deterministic assignment enumeration (or an equivalent exact flow/SAT method). It checks the simultaneous parent, subgroup, fixed, cross-group, and overlap rules. A system is rejected if no assignment exists. If the implementation cannot cheaply prove a larger system, `validation.status` must be `unresolved` with a diagnostic; it cannot be assumed feasible.
 
-## Existing-data migration
+Validators reject:
 
-- Fixed course block → `course_reference`.
-- Ordinary single table slot → `choose_n` with `minimum: 1`, `maximum: 1`, and one exact `table_reference` child.
-- Repeated ordinary slot → one `choose_n` with the published count, preserving distinct selections.
-- Shared liberal/open requirement → `choose_n` whose candidate provider identifies the shared exact source and retains restriction records.
-- Existing required group with a plain list → `choose_n` over explicit `course_reference` children when the wording says choose N; otherwise `all_of`.
-- Minor groups use the same nodes in a separate `minor` ownership scope; no automatic double-counting is inferred.
-- Informational evidence blocks remain `informational` and are never migrated to slots.
-- Unknown or stale table links become `unresolved`; URL similarity never migrates them.
+1. negative bounds, `max < min`, ambiguous exact counts, or bounds beyond distinct capacity;
+2. empty zero-minimum groups, zero minimum without official optional evidence, undefined targets, or an unbounded candidate universe;
+3. missing group/candidate IDs, duplicate/nondeterministic IDs, unknown node types, cycles, repeated object identities, or multiple structural parents;
+4. ambiguous reuse/double-counting or a selected course outside its exact expanded candidate set;
+5. fixed courses without an exact fixed-group constraint, or fixed courses treated as selectable alternatives;
+6. unknown courses, noncanonical table URLs, non-exact table groups, or table expansion to unknown courses treated as resolved;
+7. informational/unresolved content counted or marked complete, unproved executable conditions, or mandatory partial evidence marked complete;
+8. impossible combinations of parent, subgroup, cross-group, fixed, and overlap constraints;
+9. restriction filtering that changes official counts, or a bundle/alternative reported complete with a mandatory child incomplete.
 
-Phase 4C should introduce the schema beside the current flat representation, compare derived ordinary-slot output against the existing output, and switch consumers only after parity fixtures pass. The Phase 4B fixtures include an unaffected Computer Science fixed-course/table example for this purpose.
+Graph validation uses depth-first color states and rejects back edges. Feasibility operates on unique course identities and explicit group assignments, not duplicated source occurrences.
 
-## Required validation invariants
+## Existing-data migration and compatibility
 
-Validators must reject:
+- Fixed block → fixed `course_reference` occurrence; interacting fixed sets become a `fixed` selection-scope group.
+- Ordinary one-course table slot → positive `choose_n` with one exact `table_reference`.
+- Repeated independent slot → positive `choose_n` preserving distinct occurrences.
+- A minor or other requirement with parent/subgroup interaction → one `selection_scope` with all relevant groups and simultaneous constraints.
+- Informational evidence remains `informational`; unknown/stale links remain `unresolved`.
+- No count is inferred solely because displayed group sizes add to an expected total.
 
-1. unknown node types;
-2. missing stable IDs or duplicate sibling IDs;
-3. empty `all_of`, `any_of`, `bundle`, or `choose_n` nodes;
-4. `choose_n` values below one, `maximum < minimum`, exact counts larger than the distinct expanded candidate set, or ambiguous missing bounds;
-5. table references outside an owning `choose_n` candidate-source position;
-6. unknown/non-canonical/non-exact table URLs or unknown group keys;
-7. unknown course codes without unresolved provenance;
-8. executable conditions outside the tracked context registry;
-9. informational or unresolved nodes marked selectable or completed;
-10. obsolete nodes without official supersession evidence;
-11. cycles, repeated object identities, or a child with multiple structural parents;
-12. selection reuse outside the declared reuse scope;
-13. selected courses outside the exact expanded table/group set;
-14. a bundle reported complete with an incomplete child;
-15. an `any_of` reported complete with zero or multiple active alternatives;
-16. a partial bundle represented as a completed alternative;
-17. restriction filtering that changes required counts or bundle membership;
-18. a partially proven or unresolved mandatory subtree reported complete.
+The correction does not change the six original Phase 4B fixtures or the 23-record evidence classification: complete Media bundles remain intact; exact-table URLs remain exact; the stale 2021–2022 Media link remains unresolved and fail-closed; “SOC 411 or equivalent” remains partially proven with its equivalency unresolved; and existing `all_of`, `any_of`, `bundle`, conditional, and informational semantics remain unchanged.
 
-Graph validation uses a depth-first color set (`unvisited`, `visiting`, `visited`) and rejects back edges. Selection validation operates on occurrence IDs so the same course code in separate official alternatives is not itself a graph cycle.
-
-## Phase 4C UI states (not implemented here)
-
-The UI will need distinct states for inactive alternative, active/incomplete bundle, active/complete bundle, candidate selection, condition not applicable, informational note, partially proven evidence, unresolved/disabled requirement, impossible-after-filtering, and stale-source warning.
-
-Students must be able to see the complete official alternative before choosing it, the fixed and selectable children together, exact counts, cohort/path applicability, inactive saved drafts, official raw wording, and source diagnostics. The UI must never label an unresolved node selectable or imply that structural completion proves enrolment eligibility.
+Phase 4C may introduce this schema beside the flat representation only after review. This task does not generate structured production output or change any UI/runtime behavior.
 
 ## Engineering decisions versus official facts
 
-Official facts are the published group wording, order, exact links, courses, counts, alternatives, and cohort/path labels recorded in the evidence inventory. Stable IDs, inactive draft retention, the node envelope, validation algorithms, and UI state names are engineering decisions. They may change during review without changing academic meaning.
+Official facts are published wording, order, links, courses, counts, alternatives, conditions, and cohort/path labels in preserved evidence. Selection-scope layout, stable-ID derivation, exclusive assignment machinery, feasibility algorithms, inactive-draft behavior, and UI state names are engineering decisions. The machine audit records normalized interpretations next to exact source wording so later review can distinguish the two.

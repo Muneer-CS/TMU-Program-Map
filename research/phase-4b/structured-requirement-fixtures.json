@@ -71,7 +71,7 @@
         "type": "choose_n",
         "raw_text": "Two courses from Table I (Humanities).",
         "selection": { "minimum": 2, "maximum": 2, "distinct": true },
-        "children": [{ "id": "pog-soc-sem1-2-required-group-1-table-i-humanities", "type": "table_reference", "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/politics_gov_sociology/table_i/", "group_key": "humanities" }],
+        "children": [{ "id": "pog-soc-sem1-2-required-group-1-table-i-humanities", "type": "table_reference", "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/politics_gov_sociology/table_i/", "group_key": "Humanities" }],
         "placement": { "program_id": "politics-and-governance-and-sociology-double-major", "path_key": "full-time-four-year", "period": "1st & 2nd Semester", "term": null, "order": 5 },
         "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/politics_gov_sociology/", "calendar_year": "2026-2027", "verified_on": "2026-09-03", "evidence_status": "live_and_preserved_match" },
         "validation": { "status": "proven", "diagnostic": null }

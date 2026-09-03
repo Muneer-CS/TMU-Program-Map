@@ -1,0 +1,4522 @@
+{
+  "calendar_year": "2026-2027",
+  "evidence_basis": "All normalized minor groups cross-checked against preserved official TMU evidence blocks.",
+  "counts": {
+    "minors": 69,
+    "exact_total_six": 69,
+    "normalized_groups": 201,
+    "optional_zero_minimum_groups": 4,
+    "minors_with_overlapping_candidate_codes": 9
+  },
+  "pattern_counts": {
+    "bounded_range": 16,
+    "candidate_normalization_gap": 3,
+    "condition_or_exception": 12,
+    "cross_group_total_with_subgroup_minimum": 1,
+    "exact_group": 94,
+    "exact_with_subset_minimum": 1,
+    "fixed_requirements": 35,
+    "global_subset_cap": 1,
+    "informational_overlay": 10,
+    "maximum_only_optional": 5,
+    "minimum_only": 9,
+    "optional_zero_minimum": 4,
+    "overall_candidate_pool": 1,
+    "parent_total_wrapper": 8,
+    "structural_heading": 1
+  },
+  "optional_zero_minimum_groups": [
+    {
+      "minor": "Biology",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/biology_minor/",
+      "id": "biology-group-4",
+      "official_wording": "Group 2: A minimum of zero (0) and a maximum of two (2) of the following:",
+      "normalized_representation": {
+        "option_records": 4,
+        "distinct_course_codes": 4
+      },
+      "pattern": "optional_zero_minimum",
+      "constraint": {
+        "min": 0,
+        "max": 2,
+        "mode": "range"
+      }
+    },
+    {
+      "minor": "Black Studies",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/blackstudies_minor/",
+      "id": "black-studies-group-4",
+      "official_wording": "Group 2: Minimum of zero (0) to a maximum of two (2) of the following courses:",
+      "normalized_representation": {
+        "option_records": 8,
+        "distinct_course_codes": 8
+      },
+      "pattern": "optional_zero_minimum",
+      "constraint": {
+        "min": 0,
+        "max": 2,
+        "mode": "range"
+      }
+    },
+    {
+      "minor": "Law",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/law_minor/",
+      "id": "law-group-4",
+      "official_wording": "Group 2: A minimum of zero (0) and a maximum of one (1) of the following courses:",
+      "normalized_representation": {
+        "option_records": 5,
+        "distinct_course_codes": 5
+      },
+      "pattern": "optional_zero_minimum",
+      "constraint": {
+        "min": 0,
+        "max": 1,
+        "mode": "range"
+      }
+    },
+    {
+      "minor": "Public Relations",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/public_relations_minor/",
+      "id": "public-relations-group-5",
+      "official_wording": "Group 2 Electives (no minimum):",
+      "normalized_representation": {
+        "option_records": 8,
+        "distinct_course_codes": 8
+      },
+      "pattern": "optional_zero_minimum",
+      "constraint": {
+        "min": 0,
+        "max": null,
+        "mode": "range",
+        "derived_effective_max": 2,
+        "derived_from": [
+          "Plus four (4) electives from the following:",
+          "Group 1 Electives: Select a minimum of two (2) of the following:"
+        ]
+      }
+    }
+  ],
+  "minors_with_overlapping_candidate_codes": [
+    "Curatorial Studies",
+    "Ethics",
+    "French",
+    "Geography",
+    "LGBTQ2S+ Studies",
+    "Music and Culture",
+    "Photography Media Arts",
+    "Real Estate Management",
+    "Spanish"
+  ],
+  "minors": [
+    {
+      "minor": "Accounting",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/accounting_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "accounting-group-1",
+          "official_wording": "Three (3) Required courses:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 7
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "accounting-group-2",
+          "official_wording": "Plus three (3) of the following:",
+          "normalized_representation": {
+            "option_records": 7,
+            "distinct_course_codes": 7
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "ee1ebd33cbc68cf42ec31aacb5fab08a320a98a58a44b632638b9ee9f70a19d5",
+        "source_bytes": 55008,
+        "blocks": 23
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Biology",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/biology_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "biology-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "biology-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "parent_total_wrapper",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact",
+            "counts": "following candidate subgroups"
+          }
+        },
+        {
+          "id": "biology-group-3",
+          "official_wording": "Group 1: A minimum of two (2) and a maximum of four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 39,
+            "distinct_course_codes": 39
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 2,
+            "max": 4,
+            "mode": "range"
+          }
+        },
+        {
+          "id": "biology-group-4",
+          "official_wording": "Group 2: A minimum of zero (0) and a maximum of two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 4,
+            "distinct_course_codes": 4
+          },
+          "pattern": "optional_zero_minimum",
+          "constraint": {
+            "min": 0,
+            "max": 2,
+            "mode": "range"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "Group 1: A minimum of two (2) and a maximum of four (4) of the following:",
+        "Group 2: A minimum of zero (0) and a maximum of two (2) of the following:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "8ae4351daa33b8e762f8408239ddf5a043f2b2ef592324194bd1fc2b8e8b2bb9",
+        "source_bytes": 63488,
+        "blocks": 71
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Biomedical Sciences",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/biomedical_sciences_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "biomedical-sciences-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "biomedical-sciences-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 29,
+            "distinct_course_codes": 21
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "27215c5664483f1d463cea2a97159132c4ecee5f4739e8308bfa2eca2d0df7da",
+        "source_bytes": 56444,
+        "blocks": 45
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Black Studies",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/blackstudies_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses in total from the following:"
+      },
+      "groups": [
+        {
+          "id": "black-studies-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "black-studies-group-2",
+          "official_wording": "Plus five (5) elective courses from the following:",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "parent_total_wrapper",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact",
+            "counts": "following candidate subgroups"
+          }
+        },
+        {
+          "id": "black-studies-group-3",
+          "official_wording": "Group 1 : A minimum of three (3), maximum of five (5) of the following courses:",
+          "normalized_representation": {
+            "option_records": 32,
+            "distinct_course_codes": 32
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 3,
+            "max": 5,
+            "mode": "range"
+          }
+        },
+        {
+          "id": "black-studies-group-4",
+          "official_wording": "Group 2: Minimum of zero (0) to a maximum of two (2) of the following courses:",
+          "normalized_representation": {
+            "option_records": 8,
+            "distinct_course_codes": 8
+          },
+          "pattern": "optional_zero_minimum",
+          "constraint": {
+            "min": 0,
+            "max": 2,
+            "mode": "range"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "Exclusions: Students may use a maximum of two (2) courses in any given discipline (indicated by the subject prefix of the course code) toward completion of the minor in Black Studies. Students may use a maximum of two (2) of HIS or HST courses towards completion of the minor. To enhance the cross-disciplinary range of the minor and to limit overlap with the Caribbean Studies minor, students are limited to only two (2) Caribbean Studies courses in the Black Studies minor; a maximum of two from the following: CRB 501 , ENG 620 , FRS 602 , GEO 705 , GMS 693 , HST 222 , SPS 502 . Please note, it is not possible for students to use the same course to count for more than ONE minor.",
+        "Group 1 : A minimum of three (3), maximum of five (5) of the following courses:",
+        "Group 2: Minimum of zero (0) to a maximum of two (2) of the following courses:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "e0043d08714d012a029e32c9bfe47a9c3f920ad7b8f3c14e413373d039e9784a",
+        "source_bytes": 63923,
+        "blocks": 51
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Business Essentials",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/business_essentials_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "business-essentials-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "business-essentials-group-2",
+          "official_wording": "Plus three (3) of the following courses:",
+          "normalized_representation": {
+            "option_records": 7,
+            "distinct_course_codes": 7
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "c1ff29109612ad1664ddbc1105026eee43e1fdf17567eeffeacfdf801b9efcb1",
+        "source_bytes": 54811,
+        "blocks": 35
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Caribbean Studies",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/caribbean-studies_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "caribbean-studies-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "caribbean-studies-group-2",
+          "official_wording": "Plus five (5) of the following:",
+          "normalized_representation": {
+            "option_records": 14,
+            "distinct_course_codes": 14
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "acd13a6b6cac6ff16883894fb09ab9208a09d96fe1d50cac971263f104516da5",
+        "source_bytes": 54841,
+        "blocks": 23
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Chemistry",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/chemistry_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "chemistry-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 22,
+            "distinct_course_codes": 22
+          },
+          "pattern": "overall_candidate_pool",
+          "constraint": {
+            "min": 6,
+            "max": 6,
+            "mode": "exact",
+            "counts": "unique courses from this pool"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "3bfddd8136dc92d7dd6f5c72969d2a0bd5c16c73bbcc59b380b993ed88086739",
+        "source_bytes": 56975,
+        "blocks": 43
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Child and Youth Services",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/child_youth_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "child-and-youth-services-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "child-and-youth-services-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 20,
+            "distinct_course_codes": 20
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "* A maximum of two of CYC 201 , CYC 302 , or CYC 402 are allowed."
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "614f219f7fbe289b48632cf1873301aa23db1c24e73130c28d3d6b8a32f546ed",
+        "source_bytes": 57545,
+        "blocks": 48
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Communication Design Minor (opens in new window)",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/communication_design_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "communication-design-minor-opens-in-new-window-group-1",
+          "official_wording": "REQUIRED COURSES:",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "structural_heading",
+          "constraint": null
+        },
+        {
+          "id": "communication-design-minor-opens-in-new-window-group-2",
+          "official_wording": "Two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 4
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "communication-design-minor-opens-in-new-window-group-3",
+          "official_wording": "Elective Group 1: Theory and History",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "informational_overlay",
+          "constraint": null
+        },
+        {
+          "id": "communication-design-minor-opens-in-new-window-group-4",
+          "official_wording": "One (1) of the following:",
+          "normalized_representation": {
+            "option_records": 8,
+            "distinct_course_codes": 8
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "communication-design-minor-opens-in-new-window-group-5",
+          "official_wording": "Elective Group 2: Communication",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "informational_overlay",
+          "constraint": null
+        },
+        {
+          "id": "communication-design-minor-opens-in-new-window-group-6",
+          "official_wording": "One (1) of the following:",
+          "normalized_representation": {
+            "option_records": 12,
+            "distinct_course_codes": 12
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "communication-design-minor-opens-in-new-window-group-7",
+          "official_wording": "Elective Group 3: Design",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "informational_overlay",
+          "constraint": null
+        },
+        {
+          "id": "communication-design-minor-opens-in-new-window-group-8",
+          "official_wording": "Two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 10,
+            "distinct_course_codes": 11
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "A maximum of two courses from a student’s major area of study can be applied to the Minor.",
+        "Professional Communication (opens in new window) students may apply a maximum of two CMN courses to the Minor. Graphic Communications Management (opens in new window) students may apply a maximum of two GCM courses to the Minor. Media Production and Sport Media students may apply a maximum of two RTA courses to the Minor. Image Arts students may apply a maximum of two MPC, MPI or FPN courses to the Minor."
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "a3c5209d669297dfbd7e9e8551cc077393342c44adecaac8258eca84122ea49a",
+        "source_bytes": 64682,
+        "blocks": 63
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Computer Science Minor (opens in new window)",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/comp_sci_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "computer-science-minor-opens-in-new-window-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 3
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "computer-science-minor-opens-in-new-window-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "parent_total_wrapper",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact",
+            "counts": "following candidate subgroups"
+          }
+        },
+        {
+          "id": "computer-science-minor-opens-in-new-window-group-3",
+          "official_wording": "Students must select any four courses from the following list:",
+          "normalized_representation": {
+            "option_records": 47,
+            "distinct_course_codes": 48
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "computer-science-minor-opens-in-new-window-group-4",
+          "official_wording": "Elective courses have been grouped into streams to help facilitate informed choice. Students may choose to select courses from more than one stream. Some courses have prerequisites. The completion of a specific stream is not a requirement for graduation with the minor. The completion of a specific elective stream will not appear on the official transcript.",
+          "normalized_representation": {
+            "option_records": 49,
+            "distinct_course_codes": 31
+          },
+          "pattern": "informational_overlay",
+          "constraint": null
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "7800252ff982fc97c6902509842fb6118be4df1d12d17f9335e9d9d44609c7f7",
+        "source_bytes": 89542,
+        "blocks": 135
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Corporate Strategy and Communications",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/corp_strategy_comms/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses in total from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "corporate-strategy-and-communications-group-1",
+          "official_wording": "Three (3) Required courses:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 6
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "corporate-strategy-and-communications-group-2",
+          "official_wording": "Plus one (1) of the following:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "corporate-strategy-and-communications-group-3",
+          "official_wording": "Plus two (2) of the following. At least one (1) must be a CMN course:",
+          "normalized_representation": {
+            "option_records": 8,
+            "distinct_course_codes": 8
+          },
+          "pattern": "exact_with_subset_minimum",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "nested": {
+              "min": 1,
+              "target": "CMN-coded candidates"
+            }
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "Plus two (2) of the following. At least one (1) must be a CMN course:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "4410989eccf47a600074ce1e63900ce992aa4c57d8ebaa850eaa18f58021917b",
+        "source_bytes": 54887,
+        "blocks": 38
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Criminology",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/criminology_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "criminology-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 3
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "criminology-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 16,
+            "distinct_course_codes": 17
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "806a012d30e349a2c96217f39e61c144f7a6a6c2cbba3d13375e82c1a431b65c",
+        "source_bytes": 56967,
+        "blocks": 45
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Curatorial Studies",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/curatorial_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "curatorial-studies-group-1",
+          "official_wording": "Two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 4,
+            "distinct_course_codes": 4
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "curatorial-studies-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 21,
+            "distinct_course_codes": 21
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "curatorial-studies-group-3",
+          "official_wording": "*If not already taken as a required course.",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "condition_or_exception",
+          "constraint": null
+        }
+      ],
+      "overlaps": [
+        {
+          "left_group": "curatorial-studies-group-1",
+          "right_group": "curatorial-studies-group-2",
+          "course_codes": [
+            "HIS 510",
+            "MPC 103",
+            "MPC 201",
+            "NPF 571"
+          ]
+        }
+      ],
+      "count_conditions": [
+        "*If not already taken as a required course."
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "b0d3f4e4a911c9f94343ca7ea10e99b89edbaee37d5687ef4d2814dd1fd32af7",
+        "source_bytes": 57847,
+        "blocks": 47
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Cyber Studies Minor (opens in new window)",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/cyber_studies/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "cyber-studies-minor-opens-in-new-window-group-1",
+          "official_wording": "REQUIRED: One (1) of the following courses:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "cyber-studies-minor-opens-in-new-window-group-2",
+          "official_wording": "Plus one (1) of the following courses:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "cyber-studies-minor-opens-in-new-window-group-3",
+          "official_wording": "Plus one (1) of the following courses:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "cyber-studies-minor-opens-in-new-window-group-4",
+          "official_wording": "Plus one (1) of the following courses:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "cyber-studies-minor-opens-in-new-window-group-5",
+          "official_wording": "Plus one (1) of the following courses:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "cyber-studies-minor-opens-in-new-window-group-6",
+          "official_wording": "ELECTIVE COURSES: Plus one (1) of the following courses:",
+          "normalized_representation": {
+            "option_records": 5,
+            "distinct_course_codes": 5
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "cyber-studies-minor-opens-in-new-window-group-7",
+          "official_wording": "* CPS 471 and CPS 633 are antirequisites. CPS 471 and CYS 229 are antirequisites. † If students choose CRM 350 or LAW 568 as electives, they will need to fulfil the prerequisites for these courses. In such cases the student will require more than 6 courses to complete the minor.",
+          "normalized_representation": {
+            "option_records": 8,
+            "distinct_course_codes": 0
+          },
+          "pattern": "condition_or_exception",
+          "constraint": null
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "* CPS 471 and CPS 633 are antirequisites. CPS 471 and CYS 229 are antirequisites. † If students choose CRM 350 or LAW 568 as electives, they will need to fulfil the prerequisites for these courses. In such cases the student will require more than 6 courses to complete the minor."
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "a03069bf0880420a74a086e583745c2ceb98356469b5ba7ccad770316cfd4dc2",
+        "source_bytes": 61566,
+        "blocks": 45
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Disability Studies",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/disability_studies_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "disability-studies-group-1",
+          "official_wording": "One* (1) of the following:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "disability-studies-group-2",
+          "official_wording": "A minimum of three (3) courses from the following:",
+          "normalized_representation": {
+            "option_records": 18,
+            "distinct_course_codes": 20
+          },
+          "pattern": "minimum_only",
+          "constraint": {
+            "min": 3,
+            "max": null,
+            "mode": "minimum"
+          }
+        },
+        {
+          "id": "disability-studies-group-3",
+          "official_wording": "A maximum of two (2) courses from the following: NOTE: Courses are grouped by topic to help guide course selection.",
+          "normalized_representation": {
+            "option_records": 38,
+            "distinct_course_codes": 39
+          },
+          "pattern": "maximum_only_optional",
+          "constraint": {
+            "min": 0,
+            "max": 2,
+            "mode": "maximum"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "A minimum of three (3) courses from the following:",
+        "A maximum of two (2) courses from the following: NOTE: Courses are grouped by topic to help guide course selection."
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "f10342e79e3740df816b6e879516b90b1bdbb2f0dbb1775843995afe5d2ebe63",
+        "source_bytes": 82659,
+        "blocks": 96
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "eBusiness",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/ebusiness_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "ebusiness-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 3
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "ebusiness-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 7,
+            "distinct_course_codes": 7
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "6b1909259c91fc29e3865f1b406f17e7f6ac1d6a2e2da8e2b20a48727da7e2e9",
+        "source_bytes": 53632,
+        "blocks": 18
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Economics",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/economics_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "economics-group-1",
+          "official_wording": "Two (2) required courses:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "economics-group-2",
+          "official_wording": "Plus one (1) or two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 1,
+            "max": 2,
+            "mode": "range"
+          }
+        },
+        {
+          "id": "economics-group-3",
+          "official_wording": "Plus two (2) or three (3) of the following:",
+          "normalized_representation": {
+            "option_records": 40,
+            "distinct_course_codes": 40
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 2,
+            "max": 3,
+            "mode": "range"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "edd1a944801557bd0a33f129d43efd8aa7fb5f04821766079c46ba7acfac6d65",
+        "source_bytes": 62266,
+        "blocks": 57
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "English",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/english_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "english-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "english-group-2",
+          "official_wording": "Plus five (5) courses from the following:",
+          "normalized_representation": {
+            "option_records": 63,
+            "distinct_course_codes": 63
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "d696aff5b6c7626f69f2adb554838a7e5d3da86c17b4464634c678afe3d322ee",
+        "source_bytes": 67285,
+        "blocks": 88
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Entrepreneurship and Innovation",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/entrepreneurship_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "entrepreneurship-and-innovation-group-1",
+          "official_wording": "Two (2) Required courses:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 3
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "entrepreneurship-and-innovation-group-2",
+          "official_wording": "Plus one (1) of the following:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "entrepreneurship-and-innovation-group-3",
+          "official_wording": "Plus three (3) courses from the following:",
+          "normalized_representation": {
+            "option_records": 31,
+            "distinct_course_codes": 30
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "582a2c14847bbffcb1ee5c04de4523f37e025c1788f00d7dcd7302724ed4b20b",
+        "source_bytes": 63665,
+        "blocks": 60
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Environmental and Urban Sustainability",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/eus_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "environmental-and-urban-sustainability-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "environmental-and-urban-sustainability-group-2",
+          "official_wording": "Minimum two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 9,
+            "distinct_course_codes": 9
+          },
+          "pattern": "minimum_only",
+          "constraint": {
+            "min": 2,
+            "max": null,
+            "mode": "minimum"
+          }
+        },
+        {
+          "id": "environmental-and-urban-sustainability-group-3",
+          "official_wording": "Maximum two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 32,
+            "distinct_course_codes": 32
+          },
+          "pattern": "maximum_only_optional",
+          "constraint": {
+            "min": 0,
+            "max": 2,
+            "mode": "maximum"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "Minimum two (2) of the following:",
+        "Maximum two (2) of the following:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "a863977628c0b1496ac44bff4a84dacd3a5c5565450f4bd7f008ac4c6c4e113f",
+        "source_bytes": 64721,
+        "blocks": 56
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Environmental Health",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/environmental_health_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "environmental-health-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "environmental-health-group-2",
+          "official_wording": "Plus at least one (1) of the following:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "minimum_only",
+          "constraint": {
+            "min": 1,
+            "max": null,
+            "mode": "minimum"
+          }
+        },
+        {
+          "id": "environmental-health-group-3",
+          "official_wording": "Plus a minimum of two (2) and maximum of three (3) of the following:",
+          "normalized_representation": {
+            "option_records": 33,
+            "distinct_course_codes": 25
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 2,
+            "max": 3,
+            "mode": "range"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "Plus a minimum of two (2) and maximum of three (3) of the following:",
+        "Plus at least one (1) of the following:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "85b4829c908f3ea424283a10a384b9dadb3dc1c8fc0245fb0937911f408568c2",
+        "source_bytes": 59705,
+        "blocks": 52
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Ethics",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/ethics_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "ethics-group-1",
+          "official_wording": "One (1) of the following:",
+          "normalized_representation": {
+            "option_records": 4,
+            "distinct_course_codes": 4
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "ethics-group-2",
+          "official_wording": "Five (5) of the following:",
+          "normalized_representation": {
+            "option_records": 19,
+            "distinct_course_codes": 19
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [
+        {
+          "left_group": "ethics-group-1",
+          "right_group": "ethics-group-2",
+          "course_codes": [
+            "PHL 400",
+            "PHL 503",
+            "PHL 603",
+            "PHL 614"
+          ]
+        }
+      ],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "acb103a85ccf912665b836f2f82a0cbcf66f5afbf6a769e3b6ff52f25bc524b6",
+        "source_bytes": 57840,
+        "blocks": 37
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Events and Live Entertainment Management",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/events_entertainment_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, you must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "events-and-live-entertainment-management-group-1",
+          "official_wording": "Required courses two (2):",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 3
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "events-and-live-entertainment-management-group-2",
+          "official_wording": "Plus four (4) from the following:",
+          "normalized_representation": {
+            "option_records": 24,
+            "distinct_course_codes": 16
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "a918f2c885d007119109829a0cf3a12ad4fe5f907be862520f6ce5448fc9c6d4",
+        "source_bytes": 56443,
+        "blocks": 41
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Family Supports and Community Practice",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/family_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "family-supports-and-community-practice-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "family-supports-and-community-practice-group-2",
+          "official_wording": "Plus five (5) of the following*:",
+          "normalized_representation": {
+            "option_records": 32,
+            "distinct_course_codes": 37
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "* Early Childhood Studies students may take a maximum of two CLD-prefix courses from the elective list. ** DST 99A/B is a multi-term course that will be credited only as a single-term course toward the Minor."
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "32d77a6dcc9a548688b6643a42b7560e1b8710e2f012462a1e97ecf0a73c3d23",
+        "source_bytes": 61985,
+        "blocks": 42
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Fashion Studies",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/fashion_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "fashion-studies-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "fashion-studies-group-2",
+          "official_wording": "Required Group 1: One (1) course from the following:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "fashion-studies-group-3",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 30,
+            "distinct_course_codes": 30
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "e7236308ebb6c82dfa73619adc77ca2a495de4ed42a86db01f4e56e2810a4ef9",
+        "source_bytes": 61306,
+        "blocks": 60
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Film (Cinema) Studies",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/film_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "film-cinema-studies-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "film-cinema-studies-group-2",
+          "official_wording": "Plus five (5) of the following:",
+          "normalized_representation": {
+            "option_records": 14,
+            "distinct_course_codes": 14
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "cc1e482f5640a4fff376cedc3ee42e2da6c7147e1fa0eeabdce1a766e2b68466",
+        "source_bytes": 55466,
+        "blocks": 26
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Finance",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/finance_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "finance-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 4,
+            "distinct_course_codes": 4
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "finance-group-2",
+          "official_wording": "Plus two (2) courses from the following:",
+          "normalized_representation": {
+            "option_records": 22,
+            "distinct_course_codes": 22
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "3149f513c57e0c2cf23b3b59df1800d0cd2ed33ef7dd7a01f5fbec1dcadd9d2b",
+        "source_bytes": 58954,
+        "blocks": 39
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Food, Culture and Society",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/food_culture_and_society_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "food-culture-and-society-group-1",
+          "official_wording": "A minimum of three (3) of the following:",
+          "normalized_representation": {
+            "option_records": 7,
+            "distinct_course_codes": 7
+          },
+          "pattern": "minimum_only",
+          "constraint": {
+            "min": 3,
+            "max": null,
+            "mode": "minimum"
+          }
+        },
+        {
+          "id": "food-culture-and-society-group-2",
+          "official_wording": "A maximum of three (3) of the following:",
+          "normalized_representation": {
+            "option_records": 10,
+            "distinct_course_codes": 10
+          },
+          "pattern": "maximum_only_optional",
+          "constraint": {
+            "min": 0,
+            "max": 3,
+            "mode": "maximum"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "A minimum of three (3) of the following:",
+        "A maximum of three (3) of the following:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "cfb3817c75f6f17437b94084e8103c8077ad9c29cb97db56aeedb28629320cda",
+        "source_bytes": 54661,
+        "blocks": 24
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "French",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/french_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "french-group-1",
+          "official_wording": "Two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 12,
+            "distinct_course_codes": 12
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "french-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 33,
+            "distinct_course_codes": 33
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [
+        {
+          "left_group": "french-group-1",
+          "right_group": "french-group-2",
+          "course_codes": [
+            "FRE 402",
+            "FRE 502",
+            "FRE 505",
+            "FRE 510",
+            "FRE 515",
+            "FRE 602",
+            "FRE 605",
+            "FRE 610",
+            "FRE 701",
+            "FRE 801",
+            "FRE 805",
+            "FRE 900"
+          ]
+        }
+      ],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "b245d05a7b1ed409625d5316625e1b4503dd11292dd2a754bc883309508e0962",
+        "source_bytes": 63524,
+        "blocks": 58
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Geographic Analysis",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/geographic_analysis_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "geographic-analysis-group-1",
+          "official_wording": "One (1) required course:",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "geographic-analysis-group-2",
+          "official_wording": "Plus one (1) of the following:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "geographic-analysis-group-3",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 12,
+            "distinct_course_codes": 14
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "1cab3b3aa3c5db910225b038ea14c384294b8e53d980144df832e82c8a6e75b4",
+        "source_bytes": 57466,
+        "blocks": 27
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Geography",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/geography_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "geography-group-1",
+          "official_wording": "One (1) of the following:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 4
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "geography-group-2",
+          "official_wording": "Plus two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 11,
+            "distinct_course_codes": 13
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "geography-group-3",
+          "official_wording": "Plus three (3) of the following:",
+          "normalized_representation": {
+            "option_records": 23,
+            "distinct_course_codes": 24
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [
+        {
+          "left_group": "geography-group-1",
+          "right_group": "geography-group-2",
+          "course_codes": [
+            "GEO 110",
+            "GEO 131",
+            "GEO 151",
+            "PLG 300"
+          ]
+        }
+      ],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "411519b62537362f2afc4b34e3dbc655a2be31e34aec82e7234353864cdaea6b",
+        "source_bytes": 63753,
+        "blocks": 61
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Global Management",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/global_mgt_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "global-management-group-1",
+          "official_wording": "Five (5) of the following:",
+          "normalized_representation": {
+            "option_records": 10,
+            "distinct_course_codes": 10
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "global-management-group-2",
+          "official_wording": "Plus one (1) of the following:",
+          "normalized_representation": {
+            "option_records": 6,
+            "distinct_course_codes": 6
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "56d8a2f5b333db7dec451c5ade5179607c9e00e6baaa0e093225f41419e18d13",
+        "source_bytes": 56263,
+        "blocks": 27
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Global Narratives",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/global_narratives_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "global-narratives-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "global-narratives-group-2",
+          "official_wording": "Plus two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 12,
+            "distinct_course_codes": 12
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "global-narratives-group-3",
+          "official_wording": "Plus two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 5,
+            "distinct_course_codes": 5
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "global-narratives-group-4",
+          "official_wording": "Students in the English , English and History Double Major , and English and Philosophy Double Major programs may count a maximum of 3 ENG coded courses toward completion of the minor, one of which will be the required English course ENG 110 .",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "condition_or_exception",
+          "constraint": null
+        },
+        {
+          "id": "global-narratives-group-5",
+          "official_wording": "Students in the Media Production program may count a maximum of 3 RTA coded courses toward completion of the minor, one of which will be the required RTA course RTA 988 .",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "condition_or_exception",
+          "constraint": null
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "Students in the English , English and History Double Major , and English and Philosophy Double Major programs may count a maximum of 3 ENG coded courses toward completion of the minor, one of which will be the required English course ENG 110 .",
+        "Students in the Media Production program may count a maximum of 3 RTA coded courses toward completion of the minor, one of which will be the required RTA course RTA 988 ."
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "25ff84b44ea085b70106f6593600598da082521b43aafb04aa147bd8a0d7ec2c",
+        "source_bytes": 57789,
+        "blocks": 30
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Global Politics and Development",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/global_politics_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "global-politics-and-development-group-1",
+          "official_wording": "One (1) Required course:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "global-politics-and-development-group-2",
+          "official_wording": "Plus one (1) or two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 1,
+            "max": 2,
+            "mode": "range"
+          }
+        },
+        {
+          "id": "global-politics-and-development-group-3",
+          "official_wording": "Plus three (3) or four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 30,
+            "distinct_course_codes": 30
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 3,
+            "max": 4,
+            "mode": "range"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "3598599e74b8408879fe56a6d735a37efb615715f6771595cb08e9297eaca3d1",
+        "source_bytes": 64108,
+        "blocks": 63
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Health Services Management",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/health_services_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "health-services-management-group-1",
+          "official_wording": "Two (2) Required courses:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "health-services-management-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 16,
+            "distinct_course_codes": 18
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "cf8a8a891c4bd369ca5fb2985c279606e9c23bb3da16df2bba0d1115534c3178",
+        "source_bytes": 57383,
+        "blocks": 29
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "History",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/history_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, you must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "history-group-1",
+          "official_wording": "One (1) of the following:",
+          "normalized_representation": {
+            "option_records": 6,
+            "distinct_course_codes": 6
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "history-group-2",
+          "official_wording": "Two (2) of the following*:",
+          "normalized_representation": {
+            "option_records": 17,
+            "distinct_course_codes": 17
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "history-group-3",
+          "official_wording": "* Up to two HST courses (from HST 100 to HST 499) may be used in place of the two HIS courses in this group.",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "condition_or_exception",
+          "constraint": null
+        },
+        {
+          "id": "history-group-4",
+          "official_wording": "Three (3) of the following†:",
+          "normalized_representation": {
+            "option_records": 29,
+            "distinct_course_codes": 29
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "history-group-5",
+          "official_wording": "† Maximum of one HST courses (from HST 500 to HST 899) may be used in place of an HIS course in this group.",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "condition_or_exception",
+          "constraint": null
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "† Maximum of one HST courses (from HST 500 to HST 899) may be used in place of an HIS course in this group.",
+        "HST courses may not be used in place of HIS 401 , HIS 500 , HIS 501 , HIS 502 or HIS 505 , HIS 755 .",
+        "* Up to two HST courses (from HST 100 to HST 499) may be used in place of the two HIS courses in this group."
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "c6122ae54b76fc95431b8cf30fafe5e658f11df883c8e5731a172d3797400fc3",
+        "source_bytes": 68827,
+        "blocks": 86
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Human Resources Management",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/human_resources_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "human-resources-management-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 6
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "human-resources-management-group-2",
+          "official_wording": "Plus three (3) of the following:",
+          "normalized_representation": {
+            "option_records": 10,
+            "distinct_course_codes": 10
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "31f9a3b48da840478fb16e36f69f1e56915ee0854f44df91baf979863087f6c8",
+        "source_bytes": 55974,
+        "blocks": 23
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Indigenous Thought",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/indigenous_thought_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "indigenous-thought-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "indigenous-thought-group-2",
+          "official_wording": "Plus five (5) courses from the following:",
+          "normalized_representation": {
+            "option_records": 11,
+            "distinct_course_codes": 11
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "78f7296b88351474e0bf25734ee8cdd35b28747bb5b9069e429d5e5790dddd67",
+        "source_bytes": 53642,
+        "blocks": 20
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Information Technology Management",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/itm_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "information-technology-management-group-1",
+          "official_wording": "One (1) of the following:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "information-technology-management-group-2",
+          "official_wording": "Plus five (5) of the following:",
+          "normalized_representation": {
+            "option_records": 32,
+            "distinct_course_codes": 34
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "information-technology-management-group-3",
+          "official_wording": "Elective courses have been grouped into topic “focuses” to provide guidance in choosing a specialized IT field. The completion of a specific “focus” is not a requirement for graduation with the minor. Some courses may have prerequisites. The completion of a specific “focus” will not appear on the official transcript.",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "informational_overlay",
+          "constraint": null
+        },
+        {
+          "id": "information-technology-management-group-4",
+          "official_wording": "Focus 1: Cybersecurity",
+          "normalized_representation": {
+            "option_records": 8,
+            "distinct_course_codes": 8
+          },
+          "pattern": "informational_overlay",
+          "constraint": null
+        },
+        {
+          "id": "information-technology-management-group-5",
+          "official_wording": "Focus 2: Artificial Intelligence and Analytics",
+          "normalized_representation": {
+            "option_records": 11,
+            "distinct_course_codes": 11
+          },
+          "pattern": "informational_overlay",
+          "constraint": null
+        },
+        {
+          "id": "information-technology-management-group-6",
+          "official_wording": "Focus 3: Digital Transformation",
+          "normalized_representation": {
+            "option_records": 14,
+            "distinct_course_codes": 14
+          },
+          "pattern": "informational_overlay",
+          "constraint": null
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "cea4fe9220b15d2e1fce6c2c9918c505913b4226a9515df58c1054503e7a1ac1",
+        "source_bytes": 75821,
+        "blocks": 81
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Innovation and Zone Learning",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/innovationzone_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "innovation-and-zone-learning-group-1",
+          "official_wording": "3 Required courses:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "innovation-and-zone-learning-group-2",
+          "official_wording": "Plus one (1) of the following:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "innovation-and-zone-learning-group-3",
+          "official_wording": "Plus 3 Elective courses:",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "parent_total_wrapper",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact",
+            "counts": "following candidate subgroups"
+          }
+        },
+        {
+          "id": "innovation-and-zone-learning-group-4",
+          "official_wording": "A total of three (3) courses from the following two (2) categories must be completed. You must complete at least one (1) course from each category. See additional restrictions below.",
+          "normalized_representation": {
+            "option_records": 26,
+            "distinct_course_codes": 22
+          },
+          "pattern": "cross_group_total_with_subgroup_minimum",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact",
+            "nested": {
+              "min": 1,
+              "target": "each named category"
+            }
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "A total of three (3) courses from the following two (2) categories must be completed. You must complete at least one (1) course from each category. See additional restrictions below.",
+        "Restriction: Students enrolled in any RTA School of Media program may count a maximum of three (3) RTA-coded courses (or co-listed FCD courses that also have an RTA-code) toward completion of the Minor."
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "f076eacdd773a30da72704ad8c77e381f077ea221a283ddaa04b4c49bffa3782",
+        "source_bytes": 61154,
+        "blocks": 47
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Labour and Employment Relations",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/labour_employment_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "labour-and-employment-relations-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "labour-and-employment-relations-group-2",
+          "official_wording": "Plus two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 7,
+            "distinct_course_codes": 7
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "labour-and-employment-relations-group-3",
+          "official_wording": "Plus two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 6,
+            "distinct_course_codes": 8
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "* Minimum of one of ECN 605 , PPA 319 , SOC 472 or SOC 501 must be taken."
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "c518984a4fabd8ab78617963280e999ec64fce6557bf30c0fe03e4b530efc7e2",
+        "source_bytes": 57651,
+        "blocks": 25
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Law",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/law_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "law-group-1",
+          "official_wording": "Two (2) Required courses:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "law-group-2",
+          "official_wording": "Plus four (4) elective courses from the following:",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "parent_total_wrapper",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact",
+            "counts": "following candidate subgroups"
+          }
+        },
+        {
+          "id": "law-group-3",
+          "official_wording": "Group 1: A minimum of three (3) and a maximum of four (4) of the following courses:",
+          "normalized_representation": {
+            "option_records": 21,
+            "distinct_course_codes": 21
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 3,
+            "max": 4,
+            "mode": "range"
+          }
+        },
+        {
+          "id": "law-group-4",
+          "official_wording": "Group 2: A minimum of zero (0) and a maximum of one (1) of the following courses:",
+          "normalized_representation": {
+            "option_records": 5,
+            "distinct_course_codes": 5
+          },
+          "pattern": "optional_zero_minimum",
+          "constraint": {
+            "min": 0,
+            "max": 1,
+            "mode": "range"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "Group 1: A minimum of three (3) and a maximum of four (4) of the following courses:",
+        "Group 2: A minimum of zero (0) and a maximum of one (1) of the following courses:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "755a0b0313db4f99e6eb991f87ac1e05132b4fafe9f7eb43fddfb4971eb81860",
+        "source_bytes": 59566,
+        "blocks": 40
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "LGBTQ2S+ Studies",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/lgbtq2s_studies_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses in total including:"
+      },
+      "groups": [
+        {
+          "id": "lgbtq2s-studies-group-1",
+          "official_wording": "One (1) the following courses:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "lgbtq2s-studies-group-2",
+          "official_wording": "Plus five (5) of the following courses:",
+          "normalized_representation": {
+            "option_records": 22,
+            "distinct_course_codes": 27
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "lgbtq2s-studies-group-3",
+          "official_wording": "*If not taken as a required course.",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "condition_or_exception",
+          "constraint": null
+        }
+      ],
+      "overlaps": [
+        {
+          "left_group": "lgbtq2s-studies-group-1",
+          "right_group": "lgbtq2s-studies-group-2",
+          "course_codes": [
+            "HST 375",
+            "PHL 320",
+            "SOC 350"
+          ]
+        }
+      ],
+      "count_conditions": [
+        "Exclusions: Students may use a maximum of two (2) courses in any given discipline (indicated by the subject prefix of the course code; for History courses this means that students may use a maximum of two (2) HIS/HST courses towards completion of the minor.)",
+        "*If not taken as a required course."
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "5c0a22c58c8fb073cc80526aa155d86ff5432299df6889b6e2d48c87eeba5bc4",
+        "source_bytes": 60270,
+        "blocks": 47
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Marketing",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/marketing_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "marketing-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 3
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "marketing-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 13,
+            "distinct_course_codes": 16
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "marketing-group-3",
+          "official_wording": "Note: Although any four elective courses may be taken to complete the requirements for the Minor, students wishing to pursue a particular theme may choose these recommended course selections.",
+          "normalized_representation": {
+            "option_records": 5,
+            "distinct_course_codes": 15
+          },
+          "pattern": "informational_overlay",
+          "constraint": null
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "32777f491cb1779db3f8fdc6f74b9abeaefcda18d39cbbb13159aa547ef54c4a",
+        "source_bytes": 67590,
+        "blocks": 44
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Mathematics",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/mathematics_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "mathematics-group-1",
+          "official_wording": "One (1) of the following:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "mathematics-group-2",
+          "official_wording": "Plus one (1) of the following:",
+          "normalized_representation": {
+            "option_records": 4,
+            "distinct_course_codes": 4
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "mathematics-group-3",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 38,
+            "distinct_course_codes": 38
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "ceb4e9b20085f997efb2460e71fa6dd00bc5912676d73997ade36592bea0a338",
+        "source_bytes": 63692,
+        "blocks": 57
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Middle East and North Africa (MENA) Studies",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/mena_studies_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses in total from the following:"
+      },
+      "groups": [
+        {
+          "id": "middle-east-and-north-africa-mena-studies-group-1",
+          "official_wording": "Minimum of one (1) to a maximum of two (2) of the following language courses:",
+          "normalized_representation": {
+            "option_records": 7,
+            "distinct_course_codes": 7
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 1,
+            "max": 2,
+            "mode": "range"
+          }
+        },
+        {
+          "id": "middle-east-and-north-africa-mena-studies-group-2",
+          "official_wording": "Minimum of one (1) to a maximum of two (2) of the following courses:",
+          "normalized_representation": {
+            "option_records": 5,
+            "distinct_course_codes": 5
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 1,
+            "max": 2,
+            "mode": "range"
+          }
+        },
+        {
+          "id": "middle-east-and-north-africa-mena-studies-group-3",
+          "official_wording": "Minimum of two (2) to a maximum of four (4) of the following courses:",
+          "normalized_representation": {
+            "option_records": 16,
+            "distinct_course_codes": 16
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 2,
+            "max": 4,
+            "mode": "range"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "Exclusions: Students may use a maximum of two (2) courses in any given discipline (indicated by the subject prefix of the course code) toward completion of the Minor in Middle East and North Africa Studies. This means that students will be limited to two (2) History courses (HIS and/or HST).",
+        "Minimum of one (1) to a maximum of two (2) of the following language courses:",
+        "Minimum of one (1) to a maximum of two (2) of the following courses:",
+        "Minimum of two (2) to a maximum of four (4) of the following courses:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "102fefdba3d0cf1503e667c4b26995318758dda2f89c369514af2a42b99e63f8",
+        "source_bytes": 60231,
+        "blocks": 51
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Music and Culture",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/music_culture_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, you must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "music-and-culture-group-1",
+          "official_wording": "One (1) of the following:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "music-and-culture-group-2",
+          "official_wording": "Plus a total of five (5) elective courses as follows:",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "parent_total_wrapper",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact",
+            "counts": "following candidate subgroups"
+          }
+        },
+        {
+          "id": "music-and-culture-group-3",
+          "official_wording": "Minimum of two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 6,
+            "distinct_course_codes": 6
+          },
+          "pattern": "minimum_only",
+          "constraint": {
+            "min": 2,
+            "max": null,
+            "mode": "minimum"
+          }
+        },
+        {
+          "id": "music-and-culture-group-4",
+          "official_wording": "*If not taken as the required foundation course Minimum of two (2) courses of the following:",
+          "normalized_representation": {
+            "option_records": 8,
+            "distinct_course_codes": 8
+          },
+          "pattern": "condition_or_exception",
+          "constraint": null
+        }
+      ],
+      "overlaps": [
+        {
+          "left_group": "music-and-culture-group-1",
+          "right_group": "music-and-culture-group-3",
+          "course_codes": [
+            "MUS 101",
+            "MUS 106"
+          ]
+        }
+      ],
+      "count_conditions": [
+        "Minimum of two (2) of the following:",
+        "*If not taken as the required foundation course Minimum of two (2) courses of the following:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "38494e82725488942f8e3a533cdb7778837fce98bdfdc14fb6ea1de3c621ffd9",
+        "source_bytes": 55714,
+        "blocks": 38
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "News Studies",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/news_studies_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "news-studies-group-1",
+          "official_wording": "One (1) Required course:",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "news-studies-group-2",
+          "official_wording": "Plus a minimum of three (3) of the following:",
+          "normalized_representation": {
+            "option_records": 14,
+            "distinct_course_codes": 25
+          },
+          "pattern": "minimum_only",
+          "constraint": {
+            "min": 3,
+            "max": null,
+            "mode": "minimum"
+          }
+        },
+        {
+          "id": "news-studies-group-3",
+          "official_wording": "Maximum two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 12,
+            "distinct_course_codes": 26
+          },
+          "pattern": "maximum_only_optional",
+          "constraint": {
+            "min": 0,
+            "max": 2,
+            "mode": "maximum"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "Plus a minimum of three (3) of the following:",
+        "Maximum two (2) of the following:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "122d1364a480c8cab9f08c6f142bbbcf22782ef043623ff75f7411495135c859",
+        "source_bytes": 64521,
+        "blocks": 50
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Nonprofit and Voluntary Sector Management",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/nonprofit_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "nonprofit-and-voluntary-sector-management-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "nonprofit-and-voluntary-sector-management-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 9,
+            "distinct_course_codes": 11
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "ab0f50552cd3c2f72a1fb422ff4073ac167b5a0d2417d6b500716af5fbec9114",
+        "source_bytes": 53998,
+        "blocks": 19
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Occupational Health and Safety",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/occupational_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "occupational-health-and-safety-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "occupational-health-and-safety-group-2",
+          "official_wording": "Plus at least one (1) of the following:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "minimum_only",
+          "constraint": {
+            "min": 1,
+            "max": null,
+            "mode": "minimum"
+          }
+        },
+        {
+          "id": "occupational-health-and-safety-group-3",
+          "official_wording": "Plus a minimum of three (3) and maximum of four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 17,
+            "distinct_course_codes": 17
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 3,
+            "max": 4,
+            "mode": "range"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "Plus a minimum of three (3) and maximum of four (4) of the following:",
+        "Plus at least one (1) of the following:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "013c4f1215e3c0009f39fbec7407e21e2d9f50991196af347d9ccb6ad8aa9c4e",
+        "source_bytes": 56488,
+        "blocks": 33
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Organizational Leadership",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/org_leadership_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "organizational-leadership-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 3
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "organizational-leadership-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 6,
+            "distinct_course_codes": 6
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "23a248361bad6e23128ad8500c7641028576099f0d1cd4cca999ebb4e7416820",
+        "source_bytes": 54112,
+        "blocks": 30
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Performance",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/performance_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "performance-group-1",
+          "official_wording": "Two (2) Required courses:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "performance-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 20,
+            "distinct_course_codes": 20
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "cd2cb5b54884e519a4d8d19bc379dc2002b3c14a97ad4cd43e57382a2fde1f6f",
+        "source_bytes": 57247,
+        "blocks": 47
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Philosophy",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/philosophy_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "philosophy-group-1",
+          "official_wording": "One (1) of the following:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "philosophy-group-2",
+          "official_wording": "Plus five (5) electives from the following list:",
+          "normalized_representation": {
+            "option_records": 58,
+            "distinct_course_codes": 58
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "430b354eb72efe47a6d1141e4e5e9ba825f975aaced0e359dde105d461bea06f",
+        "source_bytes": 68586,
+        "blocks": 86
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Photography Media Arts",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/photography_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "photography-media-arts-group-1",
+          "official_wording": "Two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 5,
+            "distinct_course_codes": 5
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "photography-media-arts-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 23,
+            "distinct_course_codes": 23
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [
+        {
+          "left_group": "photography-media-arts-group-1",
+          "right_group": "photography-media-arts-group-2",
+          "course_codes": [
+            "FPN 330",
+            "MPC 103",
+            "MPC 201",
+            "MPC 203",
+            "MPS 301"
+          ]
+        }
+      ],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "d275e2fa6793f044c9a99636ddc17a5e2d42f7009da82608946512a1141400be",
+        "source_bytes": 58512,
+        "blocks": 50
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Physics",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/physics_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "physics-group-1",
+          "official_wording": "Two (2) courses from the following:",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "candidate_normalization_gap",
+          "constraint": null
+        },
+        {
+          "id": "physics-group-2",
+          "official_wording": "Plus one (1) course from the following:",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "candidate_normalization_gap",
+          "constraint": null
+        },
+        {
+          "id": "physics-group-3",
+          "official_wording": "Plus three (3) courses from the following:",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "candidate_normalization_gap",
+          "constraint": null
+        },
+        {
+          "id": "physics-group-4",
+          "official_wording": "*If not already taken as a required course.",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "condition_or_exception",
+          "constraint": null
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "*If not already taken as a required course."
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "1836765c26bf66fa13b5baa410611285172b0d555fa068513b9f348fe90d0e02",
+        "source_bytes": 64918,
+        "blocks": 80
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Politics",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/politics_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "politics-group-1",
+          "official_wording": "A maximum of two (2) courses marked with an asterisk (*) may be selected to satisfy the requirements of this minor.",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "global_subset_cap",
+          "constraint": {
+            "min": 0,
+            "max": 2,
+            "mode": "maximum",
+            "counts": "asterisk-marked candidates across the owning scope"
+          }
+        },
+        {
+          "id": "politics-group-2",
+          "official_wording": "A minimum of two (2) to a maximum of four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 13,
+            "distinct_course_codes": 17
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 2,
+            "max": 4,
+            "mode": "range"
+          }
+        },
+        {
+          "id": "politics-group-3",
+          "official_wording": "A minimum of two (2) to a maximum of four (4) from the following:",
+          "normalized_representation": {
+            "option_records": 50,
+            "distinct_course_codes": 57
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 2,
+            "max": 4,
+            "mode": "range"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "A maximum of two (2) courses marked with an asterisk (*) may be selected to satisfy the requirements of this minor.",
+        "A minimum of two (2) to a maximum of four (4) of the following:",
+        "A minimum of two (2) to a maximum of four (4) from the following:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "493088353cf1ef937c132ec194f5a77d0d166c6fb66dbf5ef55e97ec8dbe9c86",
+        "source_bytes": 75788,
+        "blocks": 95
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Professional Communication",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/pro_comm_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "professional-communication-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "professional-communication-group-2",
+          "official_wording": "Plus five (5) of the following:",
+          "normalized_representation": {
+            "option_records": 18,
+            "distinct_course_codes": 18
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "professional-communication-group-3",
+          "official_wording": "* The material in CMN 279 is covered by courses specific to individual programs. The following program-specific courses may therefore be used in place of CMN 279 for this Minor:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "condition_or_exception",
+          "constraint": null
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "* The material in CMN 279 is covered by courses specific to individual programs. The following program-specific courses may therefore be used in place of CMN 279 for this Minor:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "b5c602e16f23c41f2779a8c3f63928f932b6ae42eacae7ec10840725aa6ef43e",
+        "source_bytes": 58672,
+        "blocks": 34
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Psychology",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/psychology_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "psychology-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 3
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "psychology-group-2",
+          "official_wording": "Plus four (4) courses from the following:",
+          "normalized_representation": {
+            "option_records": 50,
+            "distinct_course_codes": 50
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "2013a85a11787ce379932f1400b7e8c8b8daaeb8095ade2205141c1b6ae6bbf6",
+        "source_bytes": 64698,
+        "blocks": 74
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Public Administration",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/public_admin_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "public-administration-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "public-administration-group-2",
+          "official_wording": "Plus two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 9,
+            "distinct_course_codes": 15
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "public-administration-group-3",
+          "official_wording": "Plus two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 9,
+            "distinct_course_codes": 11
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "404eff5096472170848c072ed6d59e5d44e22abe4c33ea746283cbbbc97a76d9",
+        "source_bytes": 61485,
+        "blocks": 47
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Public Health",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/public_health_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "public-health-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "public-health-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 27,
+            "distinct_course_codes": 19
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "b81bb4ee4cd6d4f196f236664d4553f7271372081bf334ecd619125064ec2ad7",
+        "source_bytes": 56500,
+        "blocks": 42
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Public Relations",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/public_relations_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, you must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "public-relations-group-1",
+          "official_wording": "One of the following:",
+          "normalized_representation": {
+            "option_records": 2,
+            "distinct_course_codes": 2
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "public-relations-group-2",
+          "official_wording": "Plus:",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "public-relations-group-3",
+          "official_wording": "Plus four (4) electives from the following:",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "parent_total_wrapper",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact",
+            "counts": "following candidate subgroups"
+          }
+        },
+        {
+          "id": "public-relations-group-4",
+          "official_wording": "Group 1 Electives: Select a minimum of two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 18,
+            "distinct_course_codes": 35
+          },
+          "pattern": "minimum_only",
+          "constraint": {
+            "min": 2,
+            "max": null,
+            "mode": "minimum"
+          }
+        },
+        {
+          "id": "public-relations-group-5",
+          "official_wording": "Group 2 Electives (no minimum):",
+          "normalized_representation": {
+            "option_records": 8,
+            "distinct_course_codes": 8
+          },
+          "pattern": "optional_zero_minimum",
+          "constraint": {
+            "min": 0,
+            "max": null,
+            "mode": "range",
+            "derived_effective_max": 2,
+            "derived_from": [
+              "Plus four (4) electives from the following:",
+              "Group 1 Electives: Select a minimum of two (2) of the following:"
+            ]
+          }
+        },
+        {
+          "id": "public-relations-group-6",
+          "official_wording": "Professional Communication students cannot use any Group 2 Electives as credits toward the Minor in Public Relations.",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "condition_or_exception",
+          "constraint": null
+        },
+        {
+          "id": "public-relations-group-7",
+          "official_wording": "* The material in CMN 279 is covered by courses specific to individual programs. The following program-specific courses may therefore be used in place of CMN 279 for this Minor:",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "condition_or_exception",
+          "constraint": null
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "Group 1 Electives: Select a minimum of two (2) of the following:",
+        "Group 2 Electives (no minimum):",
+        "Journalism students may use a maximum of two JRN courses as credits toward the Minor in Public Relations. Where JRN and NNS versions of a course are available, BJourn students must take JRN version of the course.",
+        "Professional Communication students cannot use any Group 2 Electives as credits toward the Minor in Public Relations.",
+        "* The material in CMN 279 is covered by courses specific to individual programs. The following program-specific courses may therefore be used in place of CMN 279 for this Minor:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "a023f4ac2edf951cdc32b5fb13be1c0709ede82fa62fbfc99222ccb79f215867",
+        "source_bytes": 67826,
+        "blocks": 61
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Real Estate Management",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/real_estate_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "real-estate-management-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "real-estate-management-group-2",
+          "official_wording": "Plus a total of five (5) elective courses as follows:",
+          "normalized_representation": {
+            "option_records": 0,
+            "distinct_course_codes": 0
+          },
+          "pattern": "parent_total_wrapper",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact",
+            "counts": "following candidate subgroups"
+          }
+        },
+        {
+          "id": "real-estate-management-group-3",
+          "official_wording": "Group 1: A minimum of three (3) of the following courses:",
+          "normalized_representation": {
+            "option_records": 12,
+            "distinct_course_codes": 13
+          },
+          "pattern": "minimum_only",
+          "constraint": {
+            "min": 3,
+            "max": null,
+            "mode": "minimum"
+          }
+        },
+        {
+          "id": "real-estate-management-group-4",
+          "official_wording": "Group 2: A maximum of two (2) courses from following:",
+          "normalized_representation": {
+            "option_records": 34,
+            "distinct_course_codes": 34
+          },
+          "pattern": "maximum_only_optional",
+          "constraint": {
+            "min": 0,
+            "max": 2,
+            "mode": "maximum"
+          }
+        }
+      ],
+      "overlaps": [
+        {
+          "left_group": "real-estate-management-group-3",
+          "right_group": "real-estate-management-group-4",
+          "course_codes": [
+            "PLE 635"
+          ]
+        }
+      ],
+      "count_conditions": [
+        "For Urban and Regional Planning students, a maximum of two Planning courses can be applied to the Minor.",
+        "Group 1: A minimum of three (3) of the following courses:",
+        "Group 2: A maximum of two (2) courses from following:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "7c10bd112c5f20b2f98a92101ae7babba3bc2f1e4d07fb743d87739286b1c561",
+        "source_bytes": 66661,
+        "blocks": 73
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Retail and Services Management",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/retail_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "retail-and-services-management-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "retail-and-services-management-group-2",
+          "official_wording": "Plus a minimum of two (2) to a maximum of three (3) courses from the following:",
+          "normalized_representation": {
+            "option_records": 5,
+            "distinct_course_codes": 7
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 2,
+            "max": 3,
+            "mode": "range"
+          }
+        },
+        {
+          "id": "retail-and-services-management-group-3",
+          "official_wording": "Plus a minimum of two (2) to a maximum of three (3) courses from the following:",
+          "normalized_representation": {
+            "option_records": 11,
+            "distinct_course_codes": 11
+          },
+          "pattern": "bounded_range",
+          "constraint": {
+            "min": 2,
+            "max": 3,
+            "mode": "range"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [
+        "Plus a minimum of two (2) to a maximum of three (3) courses from the following:"
+      ],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "0f375dd9e242ebfb2425b1b65098873d3e027cc1827ea3ebfcd5f8798b56b242",
+        "source_bytes": 58783,
+        "blocks": 42
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Sales Management and Service Quality",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/sales_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "sales-management-and-service-quality-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "sales-management-and-service-quality-group-2",
+          "official_wording": "Plus five (5) of the following:",
+          "normalized_representation": {
+            "option_records": 8,
+            "distinct_course_codes": 9
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "7f2bcd01e9562d7f13da13f8f547b17df97d6e8248655f1d88eee066b84c106c",
+        "source_bytes": 53668,
+        "blocks": 29
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Social Innovation",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/social_innovation_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "social-innovation-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 3,
+            "distinct_course_codes": 3
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "social-innovation-group-2",
+          "official_wording": "Plus three (3) of the following: Choose any three courses on this list. The courses have been grouped into themes to facilitate an informed choice. Some courses have prerequisites. Child and Youth Care students must choose non-CYC courses.",
+          "normalized_representation": {
+            "option_records": 32,
+            "distinct_course_codes": 32
+          },
+          "pattern": "informational_overlay",
+          "constraint": null
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "cac0b804499ba25da6f42beb1d680a6dd2d064e28f8c9d4eece6167e3ada0baf",
+        "source_bytes": 63221,
+        "blocks": 62
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Sociology",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/sociology_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "sociology-group-1",
+          "official_wording": "One (1) of the following:",
+          "normalized_representation": {
+            "option_records": 4,
+            "distinct_course_codes": 4
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "sociology-group-2",
+          "official_wording": "Plus five (5) courses from the following:",
+          "normalized_representation": {
+            "option_records": 56,
+            "distinct_course_codes": 56
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "faa4c2abec268de4f5f7dcd1c62fbb901b212d8197c51c29d08abd155fc660bb",
+        "source_bytes": 67333,
+        "blocks": 85
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Spanish",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/spanish_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "spanish-group-1",
+          "official_wording": "Two (2) of the following:",
+          "normalized_representation": {
+            "option_records": 11,
+            "distinct_course_codes": 11
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
+        },
+        {
+          "id": "spanish-group-2",
+          "official_wording": "Plus four (4) of the following:",
+          "normalized_representation": {
+            "option_records": 28,
+            "distinct_course_codes": 28
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 4,
+            "max": 4,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [
+        {
+          "left_group": "spanish-group-1",
+          "right_group": "spanish-group-2",
+          "course_codes": [
+            "SPN 402",
+            "SPN 510",
+            "SPN 515",
+            "SPN 610",
+            "SPN 702",
+            "SPN 710",
+            "SPN 802",
+            "SPN 803",
+            "SPN 805",
+            "SPN 810",
+            "SPN 900"
+          ]
+        }
+      ],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "f34d3d38ac8560bf69a2f86c84bca799dbad8cff19fdf856b6c50048cd330eb1",
+        "source_bytes": 62161,
+        "blocks": 63
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Tourism",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/tourism_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "tourism-group-1",
+          "official_wording": "Published curriculum",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 2
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "tourism-group-2",
+          "official_wording": "Plus five (5) from the following:",
+          "normalized_representation": {
+            "option_records": 11,
+            "distinct_course_codes": 11
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "bcc9e9abf3cfa21294eb22ace70ba5c49e1d1854588eaa18512e017a296f369c",
+        "source_bytes": 55258,
+        "blocks": 35
+      },
+      "preserved_evidence_verified": true
+    },
+    {
+      "minor": "Visual Studies",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/visual_minor/",
+      "overall_constraint": {
+        "min": 6,
+        "max": 6,
+        "mode": "exact",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:"
+      },
+      "groups": [
+        {
+          "id": "visual-studies-group-1",
+          "official_wording": "Required:",
+          "normalized_representation": {
+            "option_records": 1,
+            "distinct_course_codes": 1
+          },
+          "pattern": "fixed_requirements",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact",
+            "counts": "one unique course per fixed requirement option"
+          }
+        },
+        {
+          "id": "visual-studies-group-2",
+          "official_wording": "Plus five (5) of the following:",
+          "normalized_representation": {
+            "option_records": 14,
+            "distinct_course_codes": 14
+          },
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 5,
+            "max": 5,
+            "mode": "exact"
+          }
+        }
+      ],
+      "overlaps": [],
+      "count_conditions": [],
+      "constraint_interaction": "The overall exact-six constraint and every proven fixed, parent-wrapper, subgroup, subset, and cross-group constraint apply simultaneously to unique course identities.",
+      "evidence_snapshot": {
+        "source_sha256": "2cf0b716fc4c878257c8ebc584380acc646336de3930cc8293639cec1afde14c",
+        "source_bytes": 55171,
+        "blocks": 38
+      },
+      "preserved_evidence_verified": true
+    }
+  ]
+}

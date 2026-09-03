@@ -1,0 +1,180 @@
+{
+  "schema_version": "phase-4b-cardinality-2",
+  "fixture_policy": "Candidate arrays are minimal subsets of the cited preserved official lists, chosen only to exercise cardinality and overlap semantics; they are not production candidate sets.",
+  "valid": [
+    {
+      "name": "biology-overall-six-with-optional-group-two",
+      "scope": {
+        "id": "biology-minor-selection-scope",
+        "type": "selection_scope",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum.",
+        "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/biology_minor/", "evidence_id": "biology-minor-cardinality" },
+        "validation": { "status": "proven", "diagnostic": null },
+        "counting": { "unit": "unique_course", "identity": "course_code", "overlap_rule": "exclusive_group_assignment" },
+        "groups": [
+          { "id": "biology-fixed", "role": "fixed", "raw_text": "Published required courses", "candidates": [
+            { "id": "biology-fixed-blg143", "type": "course_reference", "course_code": "BLG 143" },
+            { "id": "biology-fixed-blg144", "type": "course_reference", "course_code": "BLG 144" }
+          ] },
+          { "id": "biology-group-one", "role": "selectable", "raw_text": "Group 1: A minimum of two (2) and a maximum of four (4) of the following:", "candidates": [
+            { "id": "biology-one-bch261", "type": "course_reference", "course_code": "BCH 261" },
+            { "id": "biology-one-bch361", "type": "course_reference", "course_code": "BCH 361" },
+            { "id": "biology-one-blg151", "type": "course_reference", "course_code": "BLG 151" },
+            { "id": "biology-one-blg230", "type": "course_reference", "course_code": "BLG 230" }
+          ] },
+          { "id": "biology-group-two", "role": "selectable", "raw_text": "Group 2: A minimum of zero (0) and a maximum of two (2) of the following:", "candidates": [
+            { "id": "biology-two-bms150", "type": "course_reference", "course_code": "BMS 150" },
+            { "id": "biology-two-blg655", "type": "course_reference", "course_code": "BLG 655" }
+          ] }
+        ],
+        "constraints": [
+          { "id": "biology-fixed-exact-two", "type": "cardinality", "mode": "exact", "min": 2, "max": 2, "target_group_ids": ["biology-fixed"], "raw_text": "Two published required courses" },
+          { "id": "biology-electives-exact-four", "type": "cardinality", "mode": "exact", "min": 4, "max": 4, "target_group_ids": ["biology-group-one", "biology-group-two"], "raw_text": "Plus four (4) of the following:" },
+          { "id": "biology-group-one-two-to-four", "type": "cardinality", "mode": "range", "min": 2, "max": 4, "target_group_ids": ["biology-group-one"], "raw_text": "Group 1: A minimum of two (2) and a maximum of four (4) of the following:" },
+          { "id": "biology-group-two-zero-to-two", "type": "cardinality", "mode": "range", "min": 0, "max": 2, "optional": true, "target_group_ids": ["biology-group-two"], "raw_text": "Group 2: A minimum of zero (0) and a maximum of two (2) of the following:" },
+          { "id": "biology-overall-exact-six", "type": "cardinality", "mode": "exact", "min": 6, "max": 6, "target_group_ids": ["biology-fixed", "biology-group-one", "biology-group-two"], "raw_text": "Students must complete six (6) courses" }
+        ]
+      }
+    },
+    {
+      "name": "black-studies-overall-six-with-optional-group-two",
+      "scope": {
+        "id": "black-studies-minor-selection-scope",
+        "type": "selection_scope",
+        "raw_text": "To receive this Minor, students must complete six (6) courses in total from the following:",
+        "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/blackstudies_minor/", "evidence_id": "black-studies-minor-cardinality" },
+        "validation": { "status": "proven", "diagnostic": null },
+        "counting": { "unit": "unique_course", "identity": "course_code", "overlap_rule": "exclusive_group_assignment" },
+        "groups": [
+          { "id": "black-studies-fixed", "role": "fixed", "raw_text": "ENG 142 Black Arts, Black Power", "candidates": [{ "id": "black-studies-fixed-eng142", "type": "course_reference", "course_code": "ENG 142" }] },
+          { "id": "black-studies-group-one", "role": "selectable", "raw_text": "Group 1 : A minimum of three (3), maximum of five (5) of the following courses:", "candidates": [
+            { "id": "black-one-crm250", "type": "course_reference", "course_code": "CRM 250" },
+            { "id": "black-one-eng647", "type": "course_reference", "course_code": "ENG 647" },
+            { "id": "black-one-fre605", "type": "course_reference", "course_code": "FRE 605" },
+            { "id": "black-one-fsn610", "type": "course_reference", "course_code": "FSN 610" },
+            { "id": "black-one-soc503", "type": "course_reference", "course_code": "SOC 503" }
+          ] },
+          { "id": "black-studies-group-two", "role": "selectable", "raw_text": "Group 2: Minimum of zero (0) to a maximum of two (2) of the following courses:", "candidates": [
+            { "id": "black-two-crb501", "type": "course_reference", "course_code": "CRB 501" },
+            { "id": "black-two-soc330", "type": "course_reference", "course_code": "SOC 330" }
+          ] }
+        ],
+        "constraints": [
+          { "id": "black-fixed-exact-one", "type": "cardinality", "mode": "exact", "min": 1, "max": 1, "target_group_ids": ["black-studies-fixed"], "raw_text": "ENG 142 Black Arts, Black Power" },
+          { "id": "black-electives-exact-five", "type": "cardinality", "mode": "exact", "min": 5, "max": 5, "target_group_ids": ["black-studies-group-one", "black-studies-group-two"], "raw_text": "Plus five (5) elective courses" },
+          { "id": "black-group-one-three-to-five", "type": "cardinality", "mode": "range", "min": 3, "max": 5, "target_group_ids": ["black-studies-group-one"], "raw_text": "Group 1: A minimum of three (3), maximum of five (5)" },
+          { "id": "black-group-two-zero-to-two", "type": "cardinality", "mode": "range", "min": 0, "max": 2, "optional": true, "target_group_ids": ["black-studies-group-two"], "raw_text": "Group 2: Minimum of zero (0) to a maximum of two (2)" },
+          { "id": "black-overall-exact-six", "type": "cardinality", "mode": "exact", "min": 6, "max": 6, "target_group_ids": ["black-studies-fixed", "black-studies-group-one", "black-studies-group-two"], "raw_text": "Students must complete six (6) courses" }
+        ]
+      }
+    },
+    {
+      "name": "law-overall-six-with-optional-group-two",
+      "scope": {
+        "id": "law-minor-selection-scope",
+        "type": "selection_scope",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:",
+        "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/law_minor/", "evidence_id": "law-minor-cardinality" },
+        "validation": { "status": "proven", "diagnostic": null },
+        "counting": { "unit": "unique_course", "identity": "course_code", "overlap_rule": "exclusive_group_assignment" },
+        "groups": [
+          { "id": "law-fixed", "role": "fixed", "raw_text": "Two (2) Required courses:", "candidates": [
+            { "id": "law-fixed-law122", "type": "course_reference", "course_code": "LAW 122" },
+            { "id": "law-fixed-law603", "type": "course_reference", "course_code": "LAW 603" }
+          ] },
+          { "id": "law-group-one", "role": "selectable", "raw_text": "Group 1: A minimum of three (3) and a maximum of four (4) of the following courses:", "candidates": [
+            { "id": "law-one-bus223", "type": "course_reference", "course_code": "BUS 223" },
+            { "id": "law-one-law321", "type": "course_reference", "course_code": "LAW 321" },
+            { "id": "law-one-law401", "type": "course_reference", "course_code": "LAW 401" },
+            { "id": "law-one-law529", "type": "course_reference", "course_code": "LAW 529" }
+          ] },
+          { "id": "law-group-two", "role": "selectable", "raw_text": "Group 2: A minimum of zero (0) and a maximum of one (1) of the following courses:", "candidates": [{ "id": "law-two-ecn321", "type": "course_reference", "course_code": "ECN 321" }] }
+        ],
+        "constraints": [
+          { "id": "law-fixed-exact-two", "type": "cardinality", "mode": "exact", "min": 2, "max": 2, "target_group_ids": ["law-fixed"], "raw_text": "Two (2) Required courses:" },
+          { "id": "law-electives-exact-four", "type": "cardinality", "mode": "exact", "min": 4, "max": 4, "target_group_ids": ["law-group-one", "law-group-two"], "raw_text": "Plus four (4) elective courses" },
+          { "id": "law-group-one-three-to-four", "type": "cardinality", "mode": "range", "min": 3, "max": 4, "target_group_ids": ["law-group-one"], "raw_text": "Group 1: A minimum of three (3) and a maximum of four (4)" },
+          { "id": "law-group-two-zero-to-one", "type": "cardinality", "mode": "range", "min": 0, "max": 1, "optional": true, "target_group_ids": ["law-group-two"], "raw_text": "Group 2: A minimum of zero (0) and a maximum of one (1)" },
+          { "id": "law-overall-exact-six", "type": "cardinality", "mode": "exact", "min": 6, "max": 6, "target_group_ids": ["law-fixed", "law-group-one", "law-group-two"], "raw_text": "Students must complete six (6) courses" }
+        ]
+      }
+    },
+    {
+      "name": "curatorial-overlap-counts-unique-courses",
+      "scope": {
+        "id": "curatorial-minor-overlap-scope",
+        "type": "selection_scope",
+        "raw_text": "To receive this Minor, students must complete six (6) courses from the following curriculum:",
+        "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/curatorial_minor/", "evidence_id": "curatorial-overlap-cardinality" },
+        "validation": { "status": "proven", "diagnostic": null },
+        "counting": { "unit": "unique_course", "identity": "course_code", "overlap_rule": "exclusive_group_assignment" },
+        "groups": [
+          { "id": "curatorial-required-choice", "role": "selectable", "raw_text": "Two (2) of the following:", "candidates": [
+            { "id": "curatorial-required-his510", "type": "course_reference", "course_code": "HIS 510" },
+            { "id": "curatorial-required-mpc103", "type": "course_reference", "course_code": "MPC 103" },
+            { "id": "curatorial-required-mpc201", "type": "course_reference", "course_code": "MPC 201" },
+            { "id": "curatorial-required-npf571", "type": "course_reference", "course_code": "NPF 571" }
+          ] },
+          { "id": "curatorial-electives", "role": "selectable", "raw_text": "Plus four (4) of the following: *If not already taken as a required course.", "candidates": [
+            { "id": "curatorial-elective-his510", "type": "course_reference", "course_code": "HIS 510" },
+            { "id": "curatorial-elective-mpc103", "type": "course_reference", "course_code": "MPC 103" },
+            { "id": "curatorial-elective-fpn546", "type": "course_reference", "course_code": "FPN 546" },
+            { "id": "curatorial-elective-fsn711", "type": "course_reference", "course_code": "FSN 711" },
+            { "id": "curatorial-elective-ide401", "type": "course_reference", "course_code": "IDE 401" },
+            { "id": "curatorial-elective-mpc203", "type": "course_reference", "course_code": "MPC 203" }
+          ] }
+        ],
+        "constraints": [
+          { "id": "curatorial-first-exact-two", "type": "cardinality", "mode": "exact", "min": 2, "max": 2, "target_group_ids": ["curatorial-required-choice"], "raw_text": "Two (2) of the following:" },
+          { "id": "curatorial-second-exact-four", "type": "cardinality", "mode": "exact", "min": 4, "max": 4, "target_group_ids": ["curatorial-electives"], "raw_text": "Plus four (4) of the following:" },
+          { "id": "curatorial-overall-exact-six", "type": "cardinality", "mode": "exact", "min": 6, "max": 6, "target_group_ids": ["curatorial-required-choice", "curatorial-electives"], "raw_text": "Students must complete six (6) unique courses" }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "impossible-parent-and-subgroups",
+      "error": "No unique-course assignment satisfies",
+      "scope": {
+        "id": "invalid-impossible-scope", "type": "selection_scope",
+        "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/", "evidence_id": "synthetic-invalid-impossible" },
+        "validation": { "status": "proven", "diagnostic": null },
+        "counting": { "unit": "unique_course", "identity": "course_code", "overlap_rule": "exclusive_group_assignment" },
+        "groups": [
+          { "id": "invalid-impossible-a", "role": "selectable", "candidates": [{ "id": "invalid-a-acc100", "type": "course_reference", "course_code": "ACC 100" }, { "id": "invalid-a-acc110", "type": "course_reference", "course_code": "ACC 110" }] },
+          { "id": "invalid-impossible-b", "role": "selectable", "candidates": [{ "id": "invalid-b-acc406", "type": "course_reference", "course_code": "ACC 406" }, { "id": "invalid-b-acc410", "type": "course_reference", "course_code": "ACC 410" }] }
+        ],
+        "constraints": [
+          { "id": "invalid-a-min-two", "type": "cardinality", "mode": "range", "min": 2, "max": 2, "target_group_ids": ["invalid-impossible-a"], "raw_text": "minimum two" },
+          { "id": "invalid-b-min-two", "type": "cardinality", "mode": "range", "min": 2, "max": 2, "target_group_ids": ["invalid-impossible-b"], "raw_text": "minimum two" },
+          { "id": "invalid-parent-exact-three", "type": "cardinality", "mode": "exact", "min": 3, "max": 3, "target_group_ids": ["invalid-impossible-a", "invalid-impossible-b"], "raw_text": "exactly three" }
+        ]
+      }
+    },
+    {
+      "name": "zero-minimum-empty-group",
+      "error": "empty candidate group",
+      "scope": {
+        "id": "invalid-empty-zero-scope", "type": "selection_scope",
+        "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/", "evidence_id": "synthetic-invalid-empty" },
+        "validation": { "status": "proven", "diagnostic": null },
+        "counting": { "unit": "unique_course", "identity": "course_code", "overlap_rule": "exclusive_group_assignment" },
+        "groups": [{ "id": "invalid-empty-group", "role": "selectable", "candidates": [] }],
+        "constraints": [{ "id": "invalid-empty-zero", "type": "cardinality", "mode": "range", "min": 0, "max": 0, "optional": true, "target_group_ids": ["invalid-empty-group"], "raw_text": "minimum zero" }]
+      }
+    },
+    {
+      "name": "missing-group-reference",
+      "error": "references missing group",
+      "scope": {
+        "id": "invalid-missing-group-scope", "type": "selection_scope",
+        "provenance": { "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/", "evidence_id": "synthetic-invalid-reference" },
+        "validation": { "status": "proven", "diagnostic": null },
+        "counting": { "unit": "unique_course", "identity": "course_code", "overlap_rule": "exclusive_group_assignment" },
+        "groups": [{ "id": "invalid-present-group", "role": "selectable", "candidates": [{ "id": "invalid-present-acc100", "type": "course_reference", "course_code": "ACC 100" }] }],
+        "constraints": [{ "id": "invalid-missing-target", "type": "cardinality", "mode": "exact", "min": 1, "max": 1, "target_group_ids": ["invalid-absent-group"], "raw_text": "one course" }]
+      }
+    }
+  ]
+}
