@@ -1,6 +1,6 @@
 # Phase 4B minor cardinality evidence report
 
-Verified against all 69 normalized 2026–2027 minors and every matching preserved official minor page. This is a design audit only; it does not alter production data.
+Verified against all 69 normalized 2026–2027 minors and every matching preserved official minor page. Phase 4C now consumes this audit as production structured-requirement evidence; the audit remains independently reproducible.
 
 The machine-readable companion, `minor-cardinality-audit.json`, records every one of the 201 normalized groups with its exact minor, official wording, source URL, normalized option/course counts, classified pattern, and mathematical constraint. It also records every minor’s parent total, count-affecting conditions, and pairwise course-code overlaps.
 
@@ -10,22 +10,21 @@ All 69 minors state an overall exact requirement of six courses. The audit found
 
 | Pattern | Records | Affected minors |
 |---|---:|---|
-| Exact group count | 94 | 58 minors |
+| Exact group count | 98 | 59 minors |
 | Fixed requirements | 35 | 35 minors |
 | Bounded minimum/maximum range | 16 | Biology, Black Studies, Economics, Environmental Health, Global Politics and Development, Law, Middle East and North Africa Studies, Occupational Health and Safety, Politics, Retail and Services Management |
-| Informational overlay | 10 | Communication Design, Computer Science, Information Technology Management, Marketing, Social Innovation |
-| Minimum only | 9 | Disability Studies, Environmental and Urban Sustainability, Environmental Health, Food, Culture and Society, Music and Culture, News Studies, Occupational Health and Safety, Public Relations, Real Estate Management |
+| Informational overlay | 9 | Communication Design, Computer Science, Information Technology Management, Marketing |
+| Minimum only | 10 | Disability Studies, Environmental and Urban Sustainability, Environmental Health, Food, Culture and Society, Music and Culture, News Studies, Occupational Health and Safety, Public Relations, Real Estate Management |
 | Parent exact-total wrapper | 8 | Biology, Black Studies, Computer Science, Innovation and Zone Learning, Law, Music and Culture, Public Relations, Real Estate Management |
 | Maximum-only optional group | 5 | Disability Studies, Environmental and Urban Sustainability, Food, Culture and Society, News Studies, Real Estate Management |
 | Explicit zero-minimum optional group | 4 | Biology, Black Studies, Law, Public Relations |
-| Candidate normalization gap | 3 | Physics |
 | Cross-group total plus subgroup minimum | 1 | Innovation and Zone Learning |
 | Exact total plus subset minimum | 1 | Corporate Strategy and Communications |
 | Global subset cap | 1 | Politics |
 | Overall candidate pool | 1 | Chemistry |
 | Structural heading | 1 | Communication Design |
 
-Twelve additional normalized records preserve conditions or exceptions rather than independent counts. They occur in Curatorial Studies, Cyber Studies, Global Narratives, History, LGBTQ2S+ Studies, Music and Culture, Physics, Professional Communication, and Public Relations. They must attach to the affected candidate/constraint or remain unresolved; they cannot be counted as groups.
+Eleven additional normalized records preserve conditions or exceptions rather than independent counts. They occur in Curatorial Studies, Cyber Studies, Global Narratives, History, LGBTQ2S+ Studies, Physics, Professional Communication, and Public Relations. They must attach to the affected candidate/constraint or remain unresolved; they cannot be counted as groups. Music and Culture has a twelfth condition embedded in a cardinality-bearing candidate group, so that record is represented both as a minimum-two group and as condition evidence.
 
 Representative exact evidence for every pattern is present beside all occurrences in the machine audit. Examples include “A total of three (3) courses ... at least one (1) course from each category” (Innovation and Zone Learning), “Plus two (2) ... At least one (1) must be a CMN course” (Corporate Strategy and Communications), and “A maximum of two (2) courses marked with an asterisk” (Politics). These require cross-group or subset constraints rather than a pure tree.
 
@@ -42,13 +41,13 @@ The first three are represented as valid executable fixtures. Public Relations i
 
 ## Overlap and cross-group findings
 
-Nine minors contain course codes in more than one actual candidate group: Curatorial Studies, Ethics, French, Geography, LGBTQ2S+ Studies, Music and Culture, Photography Media Arts, Real Estate Management, and Spanish. The audit records every repeated code and group pair. Curatorial Studies is the executable fixture: a duplicated code remains two evidence occurrences but, when selected, is one unique course assigned to one subgroup and counted once by the parent.
+Ten minors contain course codes in more than one actual candidate group: Curatorial Studies, Ethics, French, Geography, LGBTQ2S+ Studies, Music and Culture, Photography Media Arts, Physics, Real Estate Management, and Spanish. The audit records every repeated code and group pair. Curatorial Studies is the executable fixture: a duplicated code remains two evidence occurrences but, when selected, is one unique course assigned to one subgroup and counted once by the parent.
 
 Cross-group cases therefore exist. In addition to overlap, Innovation and Zone Learning requires exactly three across two categories and at least one from each; Corporate Strategy and Communications requires exactly two from a pool with at least one CMN-coded course; Politics imposes a maximum across marked candidates; and eight minors use an exact parent wrapper over following subgroups.
 
-## Unresolved evidence
+## Normalization correction and unresolved evidence
 
-Physics has three count headings—two courses, plus one, plus three—whose normalized groups contain no candidates even though preserved official evidence contains course text. This is a candidate-normalization gap, not permission to create empty valid groups; it remains unresolved for production migration. Communication Design’s empty `REQUIRED COURSES:` record is a structural heading, not a selectable empty group.
+The prior Physics candidate-normalization gap is resolved in Phase 4C. The official Physics page uniquely represents its 26 candidates as exact linked course-code text nodes alternating with titles rather than as list items. The normalizer now recognizes only exact course-code text with an official `/courses/` link while a group is active. Across all 69 preserved minor pages, only Physics matches this source shape. Its three formerly empty counted groups now contain 4, 2, and 20 option records; the existing required-course group contains 2. Communication Design’s empty `REQUIRED COURSES:` record remains a structural heading, not a selectable empty group.
 
 Program-specific caps, substitutions, “if not already taken,” discipline-prefix limits, and the Cyber Studies warning that prerequisites may cause more than six courses remain conditions/exceptions. The corrected schema can preserve them, but this audit does not assert executable meaning where the official relationship has not yet been fully normalized.
 

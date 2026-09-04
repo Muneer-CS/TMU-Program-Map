@@ -44,10 +44,18 @@ const expected = inventory.records.map((record) => ({
   links: record.links.map(({ label, url }) => ({ text: label, url })),
 }));
 
-assert.equal(discovered.length, 64, "Repeated linked-prose occurrence count changed");
-assert.equal(unique.length, 23, "Unique linked-prose inventory changed");
-assert.equal(new Set(unique.map((record) => record.program)).size, 13, "Affected program count changed");
-assert.deepEqual(new Set(unique.map(key)), new Set(expected.map(key)), "Committed inventory no longer matches published evidence");
+const migratedLinkedProse = atlas.programs.flatMap((program) => program.structured_requirements?.reviewed_linked_prose ?? []);
+if (migratedLinkedProse.length) {
+  assert.equal(migratedLinkedProse.length, 23, "Structured linked-prose migration count changed");
+  assert.deepEqual(new Set(migratedLinkedProse.map((node) => node.id)), new Set(inventory.records.map((record) => record.id)), "Structured migration no longer matches the reviewed inventory");
+  const executableIds = new Set(inventory.records.filter((record) => record.classification.primary !== "informational").map((record) => record.id));
+  assert.ok(atlas.structured_compatibility_omissions.filter((record) => executableIds.has(record.requirement_id)).length === executableIds.size, "Ambiguous executable records must be omitted from flat compatibility output");
+} else {
+  assert.equal(discovered.length, 64, "Repeated linked-prose occurrence count changed");
+  assert.equal(unique.length, 23, "Unique linked-prose inventory changed");
+  assert.equal(new Set(unique.map((record) => record.program)).size, 13, "Affected program count changed");
+  assert.deepEqual(new Set(unique.map(key)), new Set(expected.map(key)), "Committed inventory no longer matches published evidence");
+}
 assert.equal(new Set(inventory.records.map((record) => record.id)).size, inventory.records.length, "Inventory IDs must be unique");
 
 const classifications = new Set(["all_of", "any_of", "choose_n", "conditional", "table_reference", "course_reference", "bundle", "informational", "obsolete_or_replaced", "unresolved"]);
@@ -147,9 +155,10 @@ assert.equal(minorCardinalityAudit.counts.optional_zero_minimum_groups, 4);
 
 const countBy = (values) => Object.fromEntries([...Map.groupBy(values, (value) => value).entries()].map(([value, entries]) => [value, entries.length]));
 console.log(JSON.stringify({
-  repeated_occurrences: discovered.length,
-  unique_records: unique.length,
-  programs: new Set(unique.map((record) => record.program)).size,
+  repeated_occurrences_remaining_in_legacy: discovered.length,
+  unique_records_remaining_in_legacy: unique.length,
+  migrated_records: migratedLinkedProse.length || 0,
+  programs: new Set(inventory.records.map((record) => record.program.name)).size,
   classifications: countBy(inventory.records.map((record) => record.classification.primary)),
   confidence: countBy(inventory.records.map((record) => record.confidence)),
   live_sources: inventory.live_sources.length,

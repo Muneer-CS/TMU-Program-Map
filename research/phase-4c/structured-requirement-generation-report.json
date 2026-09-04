@@ -1,0 +1,313 @@
+{
+  "schema_version": "phase-4c-production-1",
+  "generated_at": "2026-09-04T01:32:05.648Z",
+  "determinism": {
+    "volatile_timestamp_fields_excluded_from_substantive_hash": [
+      "public/data/course-atlas.json:metadata.generated_at",
+      "research/calendar-2026-2027/normalized/site-publication-report.json:generated_at",
+      "research/phase-4c/structured-requirement-generation-report.json:generated_at"
+    ]
+  },
+  "counts": {
+    "node_types": {
+      "all_of": 623,
+      "informational": 1919,
+      "course_reference": 12388,
+      "any_of": 27,
+      "bundle": 99,
+      "choose_n": 907,
+      "table_reference": 997,
+      "unresolved": 340,
+      "conditional": 3,
+      "selection_scope": 69
+    },
+    "selection_scopes": 69,
+    "constraints": 249,
+    "conditions": 28,
+    "unresolved": 359,
+    "linked_prose_records": 23,
+    "linked_prose_proven": 22,
+    "linked_prose_partially_proven": 1,
+    "compatibility_omissions": 18
+  },
+  "compatibility_omissions": [
+    {
+      "owner": "Media Production Core Elective Table I",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/table_i/",
+      "course_code": "RTA 210",
+      "reason": "omit_fail_closed_until_phase_4d",
+      "raw_text": "** Available as a Table I course only to students admitted Fall 2026 and after."
+    },
+    {
+      "owner": "Arts and Contemporary Studies",
+      "requirement_id": "acs-3-4-coop-ssh104",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/arts_contemporary/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 2,
+      "raw_text": "*Students in the Co-op Program should take SSH 104 (Required Group 1 Table I ) to fulfil this requirement."
+    },
+    {
+      "owner": "Criminology and History Double Major",
+      "requirement_id": "crm-history-1-2-two-disciplines",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/criminology_history/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 1,
+      "raw_text": "One course from Table I (opens in new window) (Humanities). One course from Table I (opens in new window) (Social Sciences)."
+    },
+    {
+      "owner": "Criminology and Politics and Governance Double Major",
+      "requirement_id": "crm-pog-3-4-bundle-crm204",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/criminology_politics_governance/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 1,
+      "raw_text": "And one course from Table II (Politics and Governance)"
+    },
+    {
+      "owner": "Criminology and Politics and Governance Double Major",
+      "requirement_id": "crm-pog-3-4-bundle-pog230",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/criminology_politics_governance/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 1,
+      "raw_text": "And one course from Table II (Criminology)"
+    },
+    {
+      "owner": "Criminology and Sociology Double Major",
+      "requirement_id": "crm-soc-3-4-bundle-crm204",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/criminology_sociology/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 1,
+      "raw_text": "And one course selected from Table II (Sociology)"
+    },
+    {
+      "owner": "Criminology and Sociology Double Major",
+      "requirement_id": "crm-soc-3-4-bundle-soc411",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/criminology_sociology/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 1,
+      "raw_text": "And one course selected from Table II (Criminology)"
+    },
+    {
+      "owner": "Economics and Finance",
+      "requirement_id": "ecn-fin-5-6-coop-ssh104",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/economics/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 2,
+      "raw_text": "*Students in the Co-op Program should take SSH 104 ( Table I ) to fulfil this requirement."
+    },
+    {
+      "owner": "History and Sociology Double Major",
+      "requirement_id": "history-soc-1-2-two-disciplines",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/history_sociology/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 1,
+      "raw_text": "One course from Table I (Humanities). One course from Table I (Social Sciences)."
+    },
+    {
+      "owner": "Journalism",
+      "requirement_id": "journalism-7-8-option-two-table-courses",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/journalism/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 2,
+      "raw_text": "Plus two one-count (or equivalent) courses from Table IV ."
+    },
+    {
+      "owner": "Journalism",
+      "requirement_id": "journalism-7-8-option-three-table-courses",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/journalism/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 1,
+      "raw_text": "Plus three one-count (or equivalent) courses from Table IV ."
+    },
+    {
+      "owner": "Media Production",
+      "requirement_id": "media-7-8-plus-one-table",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 16,
+      "raw_text": "Plus one course from Core Elective Table I ."
+    },
+    {
+      "owner": "Media Production",
+      "requirement_id": "media-8-two-table-no-article",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 8,
+      "raw_text": "Two courses from Core Elective Table I"
+    },
+    {
+      "owner": "Media Production",
+      "requirement_id": "media-8-option4-two-table",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 4,
+      "raw_text": "Two courses from the Core Elective Table I ."
+    },
+    {
+      "owner": "Media Production",
+      "requirement_id": "media-8-internship-plus-one",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 4,
+      "raw_text": "Plus one course from Core Elective Table I"
+    },
+    {
+      "owner": "Politics and Governance and Sociology Double Major",
+      "requirement_id": "pog-soc-1-2-two-humanities",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/politics_gov_sociology/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 1,
+      "raw_text": "Two courses from Table I (opens in new window) (Humanities)."
+    },
+    {
+      "owner": "Politics and Governance and Sociology Double Major",
+      "requirement_id": "pog-soc-3-4-bundle-pog230",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/politics_gov_sociology/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 1,
+      "raw_text": "POG 230 Quantitative Methods in Political Science And one course from Table II (Sociology) OR"
+    },
+    {
+      "owner": "Politics and Governance and Sociology Double Major",
+      "requirement_id": "pog-soc-3-4-bundle-soc411",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/politics_gov_sociology/",
+      "reason": "ambiguous_linked_prose_available_only_as_structured_requirement",
+      "occurrences": 1,
+      "raw_text": "SOC 411 Introduction to Quantitative Data Analysis And one course selected from Table II (Politics and Governance)"
+    }
+  ],
+  "condition_classifications": {
+    "structurally_representable_requires_future_user_context": [
+      {
+        "id": "minor-condition-b89402fd7ffe",
+        "raw_text": "Exclusions: Students may use a maximum of two (2) courses in any given discipline (indicated by the subject prefix of the course code) toward completion of the minor in Black Studies. Students may use a maximum of two (2) of HIS or HST courses towards completion of the minor. To enhance the cross-disciplinary range of the minor and to limit overlap with the Caribbean Studies minor, students are limited to only two (2) Caribbean Studies courses in the Black Studies minor; a maximum of two from the following: CRB 501 , ENG 620 , FRS 602 , GEO 705 , GMS 693 , HST 222 , SPS 502 . Please note, it is not possible for students to use the same course to count for more than ONE minor.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/blackstudies_minor/"
+      },
+      {
+        "id": "minor-condition-714c3e5dda5b",
+        "raw_text": "* A maximum of two of CYC 201 , CYC 302 , or CYC 402 are allowed.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/child_youth_minor/"
+      },
+      {
+        "id": "minor-condition-e24851c956c6",
+        "raw_text": "A maximum of two courses from a student’s major area of study can be applied to the Minor.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/communication_design_minor/"
+      },
+      {
+        "id": "minor-condition-9b400ec30db8",
+        "raw_text": "Professional Communication (opens in new window) students may apply a maximum of two CMN courses to the Minor. Graphic Communications Management (opens in new window) students may apply a maximum of two GCM courses to the Minor. Media Production and Sport Media students may apply a maximum of two RTA courses to the Minor. Image Arts students may apply a maximum of two MPC, MPI or FPN courses to the Minor.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/communication_design_minor/"
+      },
+      {
+        "id": "minor-condition-9caa29775226",
+        "raw_text": "* Early Childhood Studies students may take a maximum of two CLD-prefix courses from the elective list. ** DST 99A/B is a multi-term course that will be credited only as a single-term course toward the Minor.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/family_minor/"
+      },
+      {
+        "id": "minor-condition-9fcc7fa17649",
+        "raw_text": "Restriction: Students enrolled in any RTA School of Media program may count a maximum of three (3) RTA-coded courses (or co-listed FCD courses that also have an RTA-code) toward completion of the Minor.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/innovationzone_minor/"
+      },
+      {
+        "id": "minor-condition-01a4da69fd46",
+        "raw_text": "* Minimum of one of ECN 605 , PPA 319 , SOC 472 or SOC 501 must be taken.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/labour_employment_minor/"
+      },
+      {
+        "id": "minor-condition-7e2677958778",
+        "raw_text": "Exclusions: Students may use a maximum of two (2) courses in any given discipline (indicated by the subject prefix of the course code; for History courses this means that students may use a maximum of two (2) HIS/HST courses towards completion of the minor.)",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/lgbtq2s_studies_minor/"
+      },
+      {
+        "id": "minor-condition-aa70f67aa556",
+        "raw_text": "Exclusions: Students may use a maximum of two (2) courses in any given discipline (indicated by the subject prefix of the course code) toward completion of the Minor in Middle East and North Africa Studies. This means that students will be limited to two (2) History courses (HIS and/or HST).",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/mena_studies_minor/"
+      },
+      {
+        "id": "minor-condition-ecec6dd1a818",
+        "raw_text": "Journalism students may use a maximum of two JRN courses as credits toward the Minor in Public Relations. Where JRN and NNS versions of a course are available, BJourn students must take JRN version of the course.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/public_relations_minor/"
+      },
+      {
+        "id": "minor-condition-21f3982d3485",
+        "raw_text": "For Urban and Regional Planning students, a maximum of two Planning courses can be applied to the Minor.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/real_estate_minor/"
+      }
+    ],
+    "fully_enforceable_from_tracked_data": [
+      {
+        "id": "curatorial-studies-group-3",
+        "raw_text": "*If not already taken as a required course.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/curatorial_minor/"
+      },
+      {
+        "id": "global-narratives-group-4",
+        "raw_text": "Students in the English , English and History Double Major , and English and Philosophy Double Major programs may count a maximum of 3 ENG coded courses toward completion of the minor, one of which will be the required English course ENG 110 .",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/global_narratives_minor/"
+      },
+      {
+        "id": "global-narratives-group-5",
+        "raw_text": "Students in the Media Production program may count a maximum of 3 RTA coded courses toward completion of the minor, one of which will be the required RTA course RTA 988 .",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/global_narratives_minor/"
+      },
+      {
+        "id": "history-group-3",
+        "raw_text": "* Up to two HST courses (from HST 100 to HST 499) may be used in place of the two HIS courses in this group.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/history_minor/"
+      },
+      {
+        "id": "history-group-5",
+        "raw_text": "† Maximum of one HST courses (from HST 500 to HST 899) may be used in place of an HIS course in this group.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/history_minor/"
+      },
+      {
+        "id": "minor-condition-dc3f37862939",
+        "raw_text": "HST courses may not be used in place of HIS 401 , HIS 500 , HIS 501 , HIS 502 or HIS 505 , HIS 755 .",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/history_minor/"
+      },
+      {
+        "id": "lgbtq2s-studies-group-3",
+        "raw_text": "*If not taken as a required course.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/lgbtq2s_studies_minor/"
+      },
+      {
+        "id": "embedded-minor-condition-b42d4ec077c4",
+        "raw_text": "*If not taken as the required foundation course Minimum of two (2) courses of the following:",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/music_culture_minor/"
+      },
+      {
+        "id": "physics-group-4",
+        "raw_text": "*If not already taken as a required course.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/physics_minor/"
+      },
+      {
+        "id": "professional-communication-group-3",
+        "raw_text": "* The material in CMN 279 is covered by courses specific to individual programs. The following program-specific courses may therefore be used in place of CMN 279 for this Minor:",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/pro_comm_minor/"
+      },
+      {
+        "id": "public-relations-group-6",
+        "raw_text": "Professional Communication students cannot use any Group 2 Electives as credits toward the Minor in Public Relations.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/public_relations_minor/"
+      },
+      {
+        "id": "public-relations-group-7",
+        "raw_text": "* The material in CMN 279 is covered by courses specific to individual programs. The following program-specific courses may therefore be used in place of CMN 279 for this Minor:",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/public_relations_minor/"
+      }
+    ],
+    "informational": [
+      {
+        "id": "cyber-studies-minor-opens-in-new-window-group-7",
+        "raw_text": "* CPS 471 and CPS 633 are antirequisites. CPS 471 and CYS 229 are antirequisites. † If students choose CRM 350 or LAW 568 as electives, they will need to fulfil the prerequisites for these courses. In such cases the student will require more than 6 courses to complete the minor.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/cyber_studies/"
+      }
+    ],
+    "partially_resolved": [
+      {
+        "id": "embedded-minor-condition-c460761f344a",
+        "raw_text": "Plus three (3) of the following: Choose any three courses on this list. The courses have been grouped into themes to facilitate an informed choice. Some courses have prerequisites. Child and Youth Care students must choose non-CYC courses.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/social_innovation_minor/"
+      }
+    ]
+  }
+}

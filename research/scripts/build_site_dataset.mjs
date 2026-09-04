@@ -2,6 +2,7 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { auditRestrictionRecords } from "../../app/restriction-resolution.mjs";
 import { auditPrerequisiteExpressions } from "../../app/prerequisite-resolution.mjs";
+import { buildMinorStructuredRequirements, buildProgramStructuredRequirements, buildReviewedMediaSemesterEight, hydrateReviewedTree, stableRequirementId, summarizeStructuredDataset, validateStructuredDataset } from "./structured_requirement_generation.mjs";
 
 const root = new URL("../../", import.meta.url);
 const calendarRoot = new URL("../calendar-2026-2027/", import.meta.url);
@@ -12,6 +13,10 @@ const output = new URL("public/data/course-atlas.json", root);
 
 const readJson = async (url) => JSON.parse(await readFile(url, "utf8"));
 const catalogue = await readJson(new URL("public/data/electives.json", root));
+const linkedProseInventory = await readJson(new URL("research/phase-4b/ambiguous-linked-prose-inventory.json", root));
+const minorCardinalityAudit = await readJson(new URL("research/phase-4b/minor-cardinality-audit.json", root));
+const structuredFixtures = await readJson(new URL("research/phase-4b/structured-requirement-fixtures.json", root));
+const reviewedStructuredRules = await readJson(new URL("research/phase-4c/reviewed-structured-rules.json", root));
 const semesterMarker = /^(\d+)(?:st|nd|rd|th) Semester$/i;
 const periodHeading = /^(?:\d+(?:st|nd|rd|th) & \d+(?:st|nd|rd|th) Semester|Level \d\b.*)$/i;
 const courseCode = /\b[A-Z]{2,4} \d{3}\b|\b[A-Z]{3} \d{2}A\/B\b/g;
@@ -299,6 +304,8 @@ for (const program of programs) {
       : "semester_ready";
 }
 
+const minorAuditByName = new Map(minorCardinalityAudit.minors.map((minor) => [minor.minor, minor]));
+const catalogueCodes = new Set(catalogue.courses.map((course) => course.code));
 const minors = minorsSource.records.map((minor) => ({
   name: minor.name,
   title: minor.official_title,
@@ -307,16 +314,30 @@ const minors = minorsSource.records.map((minor) => ({
   groups: minor.curriculum_groups,
   notes: minor.published_notes,
   source: minor.evidence.source_url,
+  structured_requirements: buildMinorStructuredRequirements(minor, minorAuditByName.get(minor.name), catalogueCodes),
 }));
 
-const programTables = programTablesSource.records.map((table) => ({
-  name: table.name,
-  title: table.title,
-  course_codes: table.course_codes_referenced,
-  rules: table.sections.filter((section) => section.level === 1).flatMap((section) => section.content.filter((text) => /must|required|minimum|maximum|no more than|choose|select/i.test(text))),
-  groups: table.sections.filter((section) => section.course_codes.length > 0).map((section) => ({ label: section.heading, course_codes: section.course_codes })),
-  source: table.evidence.source_url,
-}));
+const candidateConditions = new Map(reviewedStructuredRules.table_candidate_conditions.map((rule) => [`${rule.table_url}\0${rule.course_code}`, rule]));
+const compatibilityOmissions = [];
+const programTables = programTablesSource.records.map((table) => {
+  const conditioned = new Map(table.course_codes_referenced.map((code) => [code, candidateConditions.get(`${table.evidence.source_url}\0${code}`)]).filter(([, rule]) => rule));
+  for (const [code, rule] of conditioned) compatibilityOmissions.push({ owner: table.name, source_url: table.evidence.source_url, course_code: code, reason: rule.legacy_behavior, raw_text: rule.raw_text });
+  const legacyCodes = table.course_codes_referenced.filter((code) => !conditioned.has(code));
+  return {
+    name: table.name,
+    title: table.title,
+    course_codes: legacyCodes,
+    rules: table.sections.filter((section) => section.level === 1).flatMap((section) => section.content.filter((text) => /must|required|minimum|maximum|no more than|choose|select/i.test(text))),
+    groups: table.sections.filter((section) => section.course_codes.length > 0).map((section) => ({ label: section.heading, course_codes: section.course_codes.filter((code) => !conditioned.has(code)) })),
+    source: table.evidence.source_url,
+    structured_candidates: table.course_codes_referenced.map((code) => {
+      const rule = conditioned.get(code);
+      const known = catalogueCodes.has(code);
+      const leaf = { id: stableRequirementId("table-candidate", table.evidence.source_url, code), type: known ? "course_reference" : "unresolved", course_code: code, raw_text: code, provenance: { ...table.evidence, evidence_id: `${table.evidence.source_sha256}:${code}` }, validation: { status: known ? "proven" : "unresolved", diagnostic: known ? null : "Official table reference is absent from the current catalogue." } };
+      return rule ? { id: rule.id, type: "conditional", raw_text: rule.raw_text, predicate: rule.predicate, context_resolution: "manual_until_phase_4d", provenance: rule.provenance, validation: { status: "proven", diagnostic: "Admission cohort is not yet collected by the UI." }, children: [leaf] } : leaf;
+    }),
+  };
+});
 
 const sharedRequirements = {
   lower_liberal: {
@@ -354,6 +375,42 @@ const prerequisiteAudit = auditPrerequisiteExpressions(catalogue.courses, {
   unresolvedReferences: unresolvedSource.records,
 });
 
+const tableSources = new Set(programTables.map((table) => table.source));
+const sharedSources = Object.fromEntries(Object.entries(sharedRequirements).map(([key, requirement]) => [key, requirement.source]));
+const linkedByProgram = Map.groupBy(linkedProseInventory.records, (record) => record.program.name);
+const linkedOverrides = new Map(reviewedStructuredRules.linked_prose_additions.map((record) => [record.record_id, record]));
+for (const program of programs) {
+  const linkedRecords = linkedByProgram.get(program.name) ?? [];
+  program.structured_requirements = buildProgramStructuredRequirements(program, {
+    tableSources,
+    sharedSources,
+    catalogueCodes,
+    linkedRecords,
+    linkedOverrides,
+  });
+  for (const record of linkedRecords.filter((item) => item.classification.primary !== "informational")) {
+    let omittedOccurrences = 0;
+    for (const sequence of program.sequences.filter((item) => item.period === record.placement.period)) {
+      for (const semester of sequence.semesters) {
+        const before = semester.blocks.length;
+        semester.blocks = semester.blocks.filter((block) => block.text !== record.raw_text);
+        omittedOccurrences += before - semester.blocks.length;
+      }
+      const before = sequence.period_blocks.length;
+      sequence.period_blocks = sequence.period_blocks.filter((block) => block.text !== record.raw_text);
+      omittedOccurrences += before - sequence.period_blocks.length;
+    }
+    compatibilityOmissions.push({ owner: program.name, requirement_id: record.id, source_url: record.program.url, reason: "ambiguous_linked_prose_available_only_as_structured_requirement", occurrences: omittedOccurrences, raw_text: record.raw_text });
+  }
+}
+const mediaFixture = structuredFixtures.fixtures.find((fixture) => fixture.name === "media-production-alternatives");
+const mediaProgram = programs.find((program) => program.source === mediaFixture.root.provenance.source_url);
+const mediaRule = reviewedStructuredRules.table_candidate_conditions.find((rule) => rule.course_code === "RTA 210");
+mediaProgram.structured_requirements.reviewed_hierarchies = [
+  hydrateReviewedTree(mediaFixture.root),
+  buildReviewedMediaSemesterEight(reviewedStructuredRules.media_semester_8_groups, { sourceUrl: mediaProgram.source, tableUrl: mediaRule.table_url, catalogueCodes }),
+];
+
 const dataset = {
   metadata: {
     calendar_year: "2026-2027",
@@ -362,6 +419,7 @@ const dataset = {
     publication_status: "review_required",
     restriction_audit: restrictionAudit,
     prerequisite_audit: prerequisiteAudit,
+    structured_requirement_audit: null,
   },
   counts: {
     programs: programs.length,
@@ -373,6 +431,8 @@ const dataset = {
     programs_with_grouped_periods: programs.filter((program) => program.sequences.some((item) => item.display_mode === "published_period")).length,
     programs_with_multiple_variants: programs.filter((program) => program.review_flags.includes("multiple_curriculum_variants_detected")).length,
     programs_with_separated_variants: programs.filter((program) => program.review_flags.includes("curriculum_variants_separated")).length,
+    structured_programs: programs.filter((program) => program.structured_requirements).length,
+    structured_minors: minors.filter((minor) => minor.structured_requirements).length,
   },
   programs,
   minors,
@@ -380,6 +440,16 @@ const dataset = {
   shared_requirements: sharedRequirements,
   compatibility: compatibilitySource.records,
   unresolved_references: unresolvedSource.records,
+  structured_compatibility_omissions: compatibilityOmissions,
+};
+
+validateStructuredDataset(dataset, catalogueCodes);
+dataset.metadata.structured_requirement_audit = {
+  ...summarizeStructuredDataset(dataset),
+  linked_prose_records: linkedProseInventory.records.length,
+  linked_prose_proven: linkedProseInventory.records.filter((record) => record.confidence === "proven").length,
+  linked_prose_partially_proven: linkedProseInventory.records.filter((record) => record.confidence === "partially_proven").length,
+  compatibility_omissions: compatibilityOmissions.length,
 };
 
 await mkdir(new URL("public/data/", root), { recursive: true });
@@ -398,4 +468,18 @@ const publicationReport = {
   })),
 };
 await writeFile(new URL("research/calendar-2026-2027/normalized/site-publication-report.json", root), `${JSON.stringify(publicationReport, null, 2)}\n`);
+await writeFile(new URL("research/phase-4c/structured-requirement-generation-report.json", root), `${JSON.stringify({
+  schema_version: "phase-4c-production-1",
+  generated_at: dataset.metadata.generated_at,
+  determinism: {
+    volatile_timestamp_fields_excluded_from_substantive_hash: [
+      "public/data/course-atlas.json:metadata.generated_at",
+      "research/calendar-2026-2027/normalized/site-publication-report.json:generated_at",
+      "research/phase-4c/structured-requirement-generation-report.json:generated_at",
+    ],
+  },
+  counts: dataset.metadata.structured_requirement_audit,
+  compatibility_omissions: compatibilityOmissions,
+  condition_classifications: Object.fromEntries([...Map.groupBy(minors.flatMap((minor) => minor.structured_requirements.evidence_nodes).filter((node) => node.condition_classification), (node) => node.condition_classification.category)].map(([category, nodes]) => [category, nodes.map((node) => ({ id: node.id, raw_text: node.raw_text, source_url: node.provenance.source_url }))])),
+}, null, 2)}\n`);
 console.log(`Wrote ${programs.length} programs and ${minors.length} minors to ${output.pathname}`);

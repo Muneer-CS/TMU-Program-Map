@@ -6,20 +6,19 @@
     "exact_total_six": 69,
     "normalized_groups": 201,
     "optional_zero_minimum_groups": 4,
-    "minors_with_overlapping_candidate_codes": 9
+    "minors_with_overlapping_candidate_codes": 10
   },
   "pattern_counts": {
     "bounded_range": 16,
-    "candidate_normalization_gap": 3,
-    "condition_or_exception": 12,
+    "condition_or_exception": 11,
     "cross_group_total_with_subgroup_minimum": 1,
-    "exact_group": 94,
+    "exact_group": 98,
     "exact_with_subset_minimum": 1,
     "fixed_requirements": 35,
     "global_subset_cap": 1,
-    "informational_overlay": 10,
+    "informational_overlay": 9,
     "maximum_only_optional": 5,
-    "minimum_only": 9,
+    "minimum_only": 10,
     "optional_zero_minimum": 4,
     "overall_candidate_pool": 1,
     "parent_total_wrapper": 8,
@@ -104,6 +103,7 @@
     "LGBTQ2S+ Studies",
     "Music and Culture",
     "Photography Media Arts",
+    "Physics",
     "Real Estate Management",
     "Spanish"
   ],
@@ -3150,8 +3150,12 @@
             "option_records": 8,
             "distinct_course_codes": 8
           },
-          "pattern": "condition_or_exception",
-          "constraint": null
+          "pattern": "minimum_only",
+          "constraint": {
+            "min": 2,
+            "max": null,
+            "mode": "minimum"
+          }
         }
       ],
       "overlaps": [
@@ -3582,31 +3586,43 @@
           "id": "physics-group-1",
           "official_wording": "Two (2) courses from the following:",
           "normalized_representation": {
-            "option_records": 0,
-            "distinct_course_codes": 0
+            "option_records": 4,
+            "distinct_course_codes": 4
           },
-          "pattern": "candidate_normalization_gap",
-          "constraint": null
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 2,
+            "max": 2,
+            "mode": "exact"
+          }
         },
         {
           "id": "physics-group-2",
           "official_wording": "Plus one (1) course from the following:",
           "normalized_representation": {
-            "option_records": 0,
-            "distinct_course_codes": 0
+            "option_records": 2,
+            "distinct_course_codes": 2
           },
-          "pattern": "candidate_normalization_gap",
-          "constraint": null
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 1,
+            "max": 1,
+            "mode": "exact"
+          }
         },
         {
           "id": "physics-group-3",
           "official_wording": "Plus three (3) courses from the following:",
           "normalized_representation": {
-            "option_records": 0,
-            "distinct_course_codes": 0
+            "option_records": 20,
+            "distinct_course_codes": 20
           },
-          "pattern": "candidate_normalization_gap",
-          "constraint": null
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact"
+          }
         },
         {
           "id": "physics-group-4",
@@ -3619,7 +3635,16 @@
           "constraint": null
         }
       ],
-      "overlaps": [],
+      "overlaps": [
+        {
+          "left_group": "physics-group-2",
+          "right_group": "physics-group-3",
+          "course_codes": [
+            "PCS 228",
+            "PCS 300"
+          ]
+        }
+      ],
       "count_conditions": [
         "*If not already taken as a required course."
       ],
@@ -4288,8 +4313,12 @@
             "option_records": 32,
             "distinct_course_codes": 32
           },
-          "pattern": "informational_overlay",
-          "constraint": null
+          "pattern": "exact_group",
+          "constraint": {
+            "min": 3,
+            "max": 3,
+            "mode": "exact"
+          }
         }
       ],
       "overlaps": [],

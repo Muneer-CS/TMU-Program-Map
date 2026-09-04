@@ -28,33 +28,39 @@ function expandCandidate(candidate, context, { catalogueCodes, tableRegistry }) 
 }
 
 function feasibleByEnumeration(scope, groups, constraints) {
-  const memberships = new Map();
-  for (const group of groups) {
-    for (const code of group.expandedCodes) {
-      const ids = memberships.get(code) ?? [];
-      if (!ids.includes(group.id)) ids.push(group.id);
-      memberships.set(code, ids);
-    }
-  }
-  if (memberships.size > 18) return { status: "not_proven", diagnostic: "Exact feasibility enumeration exceeds 18 unique candidates." };
-
-  const entries = [...memberships.entries()];
-  const counts = new Map(groups.map((group) => [group.id, 0]));
+  if (groups.length > 15) return { status: "not_proven", diagnostic: "Exact group-assignment feasibility exceeds 15 groups." };
+  const capacities = groups.map((group) => group.expandedCodes.size);
+  const counts = new Array(groups.length).fill(0);
+  const groupIndex = new Map(groups.map((group, index) => [group.id, index]));
+  const overall = constraints.find((constraint) => constraint.target_group_ids.length === groups.length);
+  const totalLimit = overall?.effectiveMax ?? capacities.reduce((sum, value) => sum + value, 0);
   const satisfies = () => constraints.every((constraint) => {
-    const count = constraint.target_group_ids.reduce((total, id) => total + counts.get(id), 0);
+    const count = constraint.target_group_ids.reduce((total, id) => total + counts[groupIndex.get(id)], 0);
     return count >= constraint.min && count <= constraint.effectiveMax;
   });
-  const search = (index) => {
-    if (index === entries.length) return satisfies();
-    if (search(index + 1)) return true;
-    for (const groupId of entries[index][1]) {
-      counts.set(groupId, counts.get(groupId) + 1);
-      if (search(index + 1)) return true;
-      counts.set(groupId, counts.get(groupId) - 1);
+  const hasDistinctAssignment = () => {
+    for (let mask = 1; mask < (1 << groups.length); mask += 1) {
+      let requested = 0;
+      const available = new Set();
+      for (let index = 0; index < groups.length; index += 1) {
+        if (!(mask & (1 << index))) continue;
+        requested += counts[index];
+        for (const code of groups[index].expandedCodes) available.add(code);
+      }
+      if (requested > available.size) return false;
+    }
+    return true;
+  };
+  const search = (index, total) => {
+    if (total > totalLimit) return false;
+    if (index === groups.length) return satisfies() && hasDistinctAssignment();
+    for (let count = 0; count <= Math.min(capacities[index], totalLimit - total); count += 1) {
+      counts[index] = count;
+      if (search(index + 1, total + count)) return true;
     }
     return false;
   };
-  return search(0)
+  return search(0, 0)
     ? { status: "proven_feasible", diagnostic: null }
     : { status: "impossible", diagnostic: `No unique-course assignment satisfies ${scope.id}.` };
 }

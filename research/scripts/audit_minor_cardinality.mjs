@@ -25,7 +25,10 @@ function classifyGroup(group, index, groups, minor) {
   const text = group.label;
   const numbers = mentionedNumbers(text);
   const laterCandidateGroups = groups.slice(index + 1).filter((item) => item.options.length > 0);
-  const informational = /^(?:note|\*|†)|grouped into|focus \d|elective group \d|cannot use|may count|antirequisite/i.test(text);
+  const startsCardinality = /^(?:plus|one|two|three|four|five|six|students must select|a (?:minimum|maximum|total)|group \d)/i.test(text);
+  const combinesConditionWithCardinality = group.options.length > 0 && /\b(?:minimum|maximum|at least|up to|no more than)\b/i.test(text);
+  const informational = (!combinesConditionWithCardinality && /^(?:note|\*|†)/i.test(text)) || /^focus \d|^elective group \d/i.test(text)
+    || (!startsCardinality && /grouped into|not a requirement|cannot use|may count|antirequisite/i.test(text));
   if (informational) return { pattern: /cannot use|may count|antirequisite|if not|in place of/i.test(text) ? "condition_or_exception" : "informational_overlay", constraint: null };
   if (text === "Published curriculum") {
     const laterConstraintGroup = groups.slice(index + 1).some((item) => item.options.length > 0 && !/grouped into|focus \d|note:/i.test(item.label));

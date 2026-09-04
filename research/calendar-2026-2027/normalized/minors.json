@@ -13335,15 +13335,174 @@
       "curriculum_groups": [
         {
           "label": "Two (2) courses from the following:",
-          "options": []
+          "options": [
+            {
+              "text": "PCS 120",
+              "course_codes": [
+                "PCS 120"
+              ]
+            },
+            {
+              "text": "PCS 130",
+              "course_codes": [
+                "PCS 130"
+              ]
+            },
+            {
+              "text": "PCS 125",
+              "course_codes": [
+                "PCS 125"
+              ]
+            },
+            {
+              "text": "PCS 211",
+              "course_codes": [
+                "PCS 211"
+              ]
+            }
+          ]
         },
         {
           "label": "Plus one (1) course from the following:",
-          "options": []
+          "options": [
+            {
+              "text": "PCS 228",
+              "course_codes": [
+                "PCS 228"
+              ]
+            },
+            {
+              "text": "PCS 300",
+              "course_codes": [
+                "PCS 300"
+              ]
+            }
+          ]
         },
         {
           "label": "Plus three (3) courses from the following:",
-          "options": []
+          "options": [
+            {
+              "text": "PCS 107",
+              "course_codes": [
+                "PCS 107"
+              ]
+            },
+            {
+              "text": "PCS 110",
+              "course_codes": [
+                "PCS 110"
+              ]
+            },
+            {
+              "text": "PCS 224",
+              "course_codes": [
+                "PCS 224"
+              ]
+            },
+            {
+              "text": "PCS 227",
+              "course_codes": [
+                "PCS 227"
+              ]
+            },
+            {
+              "text": "PCS 228 *",
+              "course_codes": [
+                "PCS 228"
+              ]
+            },
+            {
+              "text": "PCS 230",
+              "course_codes": [
+                "PCS 230"
+              ]
+            },
+            {
+              "text": "PCS 300 *",
+              "course_codes": [
+                "PCS 300"
+              ]
+            },
+            {
+              "text": "PCS 335",
+              "course_codes": [
+                "PCS 335"
+              ]
+            },
+            {
+              "text": "PCS 350",
+              "course_codes": [
+                "PCS 350"
+              ]
+            },
+            {
+              "text": "PCS 352",
+              "course_codes": [
+                "PCS 352"
+              ]
+            },
+            {
+              "text": "PCS 358",
+              "course_codes": [
+                "PCS 358"
+              ]
+            },
+            {
+              "text": "PCS 401",
+              "course_codes": [
+                "PCS 401"
+              ]
+            },
+            {
+              "text": "PCS 510",
+              "course_codes": [
+                "PCS 510"
+              ]
+            },
+            {
+              "text": "PCS 521",
+              "course_codes": [
+                "PCS 521"
+              ]
+            },
+            {
+              "text": "PCS 622",
+              "course_codes": [
+                "PCS 622"
+              ]
+            },
+            {
+              "text": "PCS 624",
+              "course_codes": [
+                "PCS 624"
+              ]
+            },
+            {
+              "text": "PCS 700",
+              "course_codes": [
+                "PCS 700"
+              ]
+            },
+            {
+              "text": "PCS 724",
+              "course_codes": [
+                "PCS 724"
+              ]
+            },
+            {
+              "text": "PCS 800",
+              "course_codes": [
+                "PCS 800"
+              ]
+            },
+            {
+              "text": "PCS 810",
+              "course_codes": [
+                "PCS 810"
+              ]
+            }
+          ]
         },
         {
           "label": "*If not already taken as a required course.",

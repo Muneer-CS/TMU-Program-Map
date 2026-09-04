@@ -25,6 +25,7 @@ import {
   PREREQUISITE_STATUS_TEXT,
 } from "../app/prerequisite-ui.mjs";
 import { permittedByRestrictions, resolveProgramAssociation, restrictionsForProgram } from "../app/restriction-resolution.mjs";
+import { stableRequirementId, validateStructuredDataset } from "../research/scripts/structured_requirement_generation.mjs";
 
 const root = new URL("../", import.meta.url);
 const prerequisiteDataset = JSON.parse(await readFile(new URL("public/data/electives.json", root), "utf8"));
@@ -779,4 +780,125 @@ test("curriculum variants are separated before site publication", async () => {
   assert.equal(atlas.counts.programs_with_multiple_variants, 0);
   assert.equal(atlas.counts.programs_with_separated_variants, 38);
   assert.ok(atlas.programs.every((program) => !program.review_flags.includes("multiple_curriculum_variants_detected")));
+});
+
+test("Physics text-rendered course rows remain in their exact minor groups", async () => {
+  const normalized = JSON.parse(await readFile(new URL("research/calendar-2026-2027/normalized/minors.json", root), "utf8"));
+  const physics = normalized.records.find((minor) => minor.name === "Physics");
+  assert.deepEqual(physics.curriculum_groups.slice(0, 3).map((group) => group.options.length), [4, 2, 20]);
+  assert.deepEqual(physics.curriculum_groups[0].options.flatMap((option) => option.course_codes), ["PCS 120", "PCS 130", "PCS 125", "PCS 211"]);
+  assert.deepEqual(physics.curriculum_groups[1].options.flatMap((option) => option.course_codes), ["PCS 228", "PCS 300"]);
+  const biology = normalized.records.find((minor) => minor.name === "Biology");
+  assert.deepEqual(biology.curriculum_groups.map((group) => group.options.length), [2, 0, 39, 4], "unrelated list-item minor groups must not change");
+});
+
+test("structured academic requirements cover every program and minor", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  assert.equal(atlas.programs.filter((program) => program.structured_requirements?.type === "all_of").length, 72);
+  assert.equal(atlas.minors.filter((minor) => minor.structured_requirements?.type === "selection_scope").length, 69);
+  assert.ok(atlas.minors.every((minor) => minor.structured_requirements.constraints.some((constraint) => constraint.mode === "exact" && constraint.min === 6 && constraint.max === 6 && constraint.target_group_ids.length === minor.structured_requirements.groups.length)));
+  const linked = atlas.programs.flatMap((program) => program.structured_requirements.reviewed_linked_prose ?? []);
+  assert.equal(linked.length, 23);
+  assert.equal(new Set(linked.map((node) => node.id)).size, 23);
+  assert.equal(linked.filter((node) => node.validation.status === "proven").length, 22);
+  assert.equal(linked.filter((node) => node.validation.status === "partially_proven").length, 1);
+});
+
+test("structured evidence retains every valid catalogue reference from compatibility curricula", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const pattern = /\b[A-Z]{2,4} (?:\d{3}|\d{2}[A-Z](?:\/[A-Z])?)\b/g;
+  const compatibilityCurricula = {
+    programs: atlas.programs.map((program) => program.sequences),
+    minors: atlas.minors.map((minor) => minor.groups),
+    tables: atlas.program_tables.map((table) => ({ course_codes: table.course_codes, groups: table.groups })),
+  };
+  const structuredCurricula = {
+    programs: atlas.programs.map((program) => program.structured_requirements),
+    minors: atlas.minors.map((minor) => minor.structured_requirements),
+    tables: atlas.program_tables.map((table) => table.structured_candidates),
+  };
+  const compatibilityCodes = new Set(JSON.stringify(compatibilityCurricula).match(pattern) ?? []);
+  const structuredCodes = new Set(JSON.stringify(structuredCurricula).match(pattern) ?? []);
+  const missing = [...compatibilityCodes].filter((code) => prerequisiteCatalogueCodes.has(code) && !structuredCodes.has(code));
+  assert.deepEqual(missing, []);
+});
+
+test("structured Media requirements retain bundles and fail-closed evidence", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const media = atlas.programs.find((program) => program.name === "Media Production");
+  const [semesterSeven, semesterEight] = media.structured_requirements.reviewed_hierarchies;
+  assert.equal(semesterSeven.type, "any_of");
+  assert.ok(semesterSeven.children.every((node) => node.type === "bundle"));
+  assert.equal(semesterEight.type, "all_of");
+  assert.deepEqual(semesterEight.children.map((node) => [node.type, node.children.length]), [["any_of", 4], ["any_of", 2]]);
+  assert.ok(semesterEight.children.flatMap((group) => group.children).every((node) => node.type === "bundle"));
+  const stale = semesterSeven.children.flatMap((node) => node.children).find((node) => node.type === "unresolved");
+  assert.match(stale.source_url ?? stale.provenance.source_url, /2021-2022/);
+  const table = atlas.program_tables.find((candidate) => candidate.source === "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/table_i/");
+  assert.ok(!table.course_codes.includes("RTA 210"));
+  const rta210 = table.structured_candidates.find((candidate) => candidate.id === "media-table-i-rta-210-fall-2026-after");
+  assert.deepEqual(rta210.predicate, { context_key: "admission_cohort", operator: "on_or_after", value: 2026 });
+  assert.equal(rta210.context_resolution, "manual_until_phase_4d");
+});
+
+test("minor selection scopes preserve optional and overlapping rules", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  for (const name of ["Biology", "Black Studies", "Law", "Public Relations"]) {
+    const scope = atlas.minors.find((minor) => minor.name === name).structured_requirements;
+    const optional = scope.constraints.find((constraint) => constraint.min === 0);
+    assert.equal(optional.optional, true);
+    assert.ok(optional.target_group_ids.every((id) => scope.groups.find((group) => group.id === id)?.candidates.length > 0));
+  }
+  const curatorial = atlas.minors.find((minor) => minor.name === "Curatorial Studies").structured_requirements;
+  assert.deepEqual(curatorial.counting, { unit: "unique_course", identity: "course_code", overlap_rule: "exclusive_group_assignment" });
+  assert.equal(curatorial.groups.filter((group) => group.candidates.some((candidate) => candidate.course_code === "HIS 510")).length, 2);
+  const music = atlas.minors.find((minor) => minor.name === "Music and Culture").structured_requirements;
+  const conditionalGroup = music.groups.find((group) => group.raw_text.startsWith("*If not taken as the required foundation course"));
+  assert.equal(conditionalGroup.candidates.length, 8);
+  assert.ok(music.constraints.some((constraint) => constraint.min === 2 && constraint.target_group_ids.includes(conditionalGroup.id)));
+  assert.ok(music.evidence_nodes.some((node) => node.raw_text === conditionalGroup.raw_text && node.condition_classification.category === "fully_enforceable_from_tracked_data"));
+  const professionalCommunication = atlas.minors.find((minor) => minor.name === "Professional Communication").structured_requirements;
+  const cmn114 = professionalCommunication.evidence_nodes.find((node) => node.raw_text.startsWith("CMN 114"));
+  assert.deepEqual(cmn114.referenced_course_codes, ["CMN 114"]);
+  assert.equal(cmn114.type, "informational");
+  assert.notEqual(cmn114.selectable, true);
+});
+
+test("partial equivalent and informational evidence cannot become selections", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const linked = atlas.programs.flatMap((program) => program.structured_requirements.reviewed_linked_prose ?? []);
+  const soc = linked.find((node) => node.id === "crm-soc-3-4-bundle-soc411");
+  assert.ok(soc.children.some((node) => node.type === "course_reference" && node.course_code === "SOC 411"));
+  assert.ok(soc.children.some((node) => node.type === "unresolved" && node.raw_text === "or equivalent"));
+  assert.ok(linked.filter((node) => node.type === "informational").every((node) => !node.children?.length && node.selectable !== true));
+  assert.equal(stableRequirementId("test", "same evidence"), stableRequirementId("test", "same evidence"));
+  assert.notEqual(stableRequirementId("test", "same evidence"), stableRequirementId("test", "different evidence"));
+});
+
+test("structured validator rejects unsafe synthetic requirement graphs", () => {
+  const base = () => ({
+    programs: [{ name: "Synthetic", structured_requirements: { id: "synthetic-root", type: "all_of", raw_text: "Synthetic root", provenance: { source_url: "https://www.torontomu.ca/example", evidence_id: "synthetic-evidence" }, validation: { status: "proven" }, children: [{ id: "synthetic-note", type: "informational", raw_text: "Note", provenance: { source_url: "https://www.torontomu.ca/example", evidence_id: "synthetic-note-evidence" }, validation: { status: "proven" } }] } }],
+    minors: [], program_tables: [], shared_requirements: {},
+  });
+  const cases = [
+    ["Unknown structured node type", (data) => { data.programs[0].structured_requirements.children[0].type = "guess"; }],
+    ["Duplicate structured ID", (data) => { data.programs[0].structured_requirements.children.push({ ...data.programs[0].structured_requirements.children[0] }); }],
+    ["Lost wording or provenance", (data) => { delete data.programs[0].structured_requirements.children[0].provenance; }],
+    ["cannot be selectable", (data) => { data.programs[0].structured_requirements.children[0].selectable = true; }],
+    ["Unknown resolved table", (data) => { data.programs[0].structured_requirements.children[0] = { ...data.programs[0].structured_requirements.children[0], type: "table_reference", table_url: "https://www.torontomu.ca/not-a-table" }; }],
+    ["Condition assumed satisfied", (data) => { data.programs[0].structured_requirements.children[0] = { ...data.programs[0].structured_requirements.children[0], type: "conditional", context_resolution: "satisfied", children: [{ id: "conditional-child", type: "informational", raw_text: "Child", provenance: { source_url: "https://www.torontomu.ca/example", evidence_id: "child-evidence" }, validation: { status: "proven" } }] }; }],
+    ["Unknown resolved course", (data) => { data.programs[0].structured_requirements.children[0] = { ...data.programs[0].structured_requirements.children[0], type: "course_reference", course_code: "ZZZ 999" }; }],
+    ["Empty composite node", (data) => { data.programs[0].structured_requirements.children[0] = { ...data.programs[0].structured_requirements.children[0], type: "bundle", children: [] }; }],
+    ["any_of has an unwrapped alternative", (data) => { data.programs[0].structured_requirements.children[0] = { ...data.programs[0].structured_requirements.children[0], type: "any_of", children: [{ id: "unwrapped-course", type: "course_reference", course_code: "ACC 100", raw_text: "ACC 100", provenance: { source_url: "https://www.torontomu.ca/example", evidence_id: "unwrapped-evidence" }, validation: { status: "proven" } }] }; }],
+    ["cannot be complete", (data) => { data.programs[0].structured_requirements.children[0] = { ...data.programs[0].structured_requirements.children[0], type: "unresolved", completed: true, validation: { status: "unresolved" } }; }],
+    ["Incomplete or unresolved node reported complete", (data) => { data.programs[0].structured_requirements.children[0] = { ...data.programs[0].structured_requirements.children[0], type: "bundle", completed: true, children: [{ id: "partial-bundle-child", type: "unresolved", raw_text: "Unresolved child", provenance: { source_url: "https://www.torontomu.ca/example", evidence_id: "partial-bundle-evidence" }, validation: { status: "unresolved" } }] }; }],
+  ];
+  for (const [message, mutate] of cases) {
+    const data = base();
+    mutate(data);
+    assert.throws(() => validateStructuredDataset(data, prerequisiteCatalogueCodes), new RegExp(message));
+  }
+  const cyclic = base();
+  cyclic.programs[0].structured_requirements.children = [cyclic.programs[0].structured_requirements];
+  assert.throws(() => validateStructuredDataset(cyclic, prerequisiteCatalogueCodes), /cycle/);
 });

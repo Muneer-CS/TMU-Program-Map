@@ -1,0 +1,47 @@
+{
+  "schema_version": "phase-4c-reviewed-1",
+  "table_candidate_conditions": [
+    {
+      "id": "media-table-i-rta-210-fall-2026-after",
+      "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/table_i/",
+      "course_code": "RTA 210",
+      "raw_text": "** Available as a Table I course only to students admitted Fall 2026 and after.",
+      "predicate": { "context_key": "admission_cohort", "operator": "on_or_after", "value": 2026 },
+      "legacy_behavior": "omit_fail_closed_until_phase_4d",
+      "provenance": {
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/table_i/",
+        "calendar_year": "2026-2027",
+        "evidence_id": "media-current-table-rta-210-condition"
+      }
+    }
+  ],
+  "media_semester_8_groups": [
+    {
+      "id": "media-sem8-required-group-1",
+      "raw_text": "REQUIRED GROUP 1: Choose one of the following four options:",
+      "options": [
+        { "id": "media-sem8-rg1-option-1", "raw_text": "Option 1: Two courses from Core Elective Table I", "fixed_courses": [], "table_count": 2 },
+        { "id": "media-sem8-rg1-option-2", "raw_text": "Option 2: RTA 704 plus one course from Core Elective Table I", "fixed_courses": ["RTA 704"], "table_count": 1 },
+        { "id": "media-sem8-rg1-option-3", "raw_text": "Option 3: RTA 705 plus one course from Core Elective Table I", "fixed_courses": ["RTA 705"], "table_count": 1 },
+        { "id": "media-sem8-rg1-option-4", "raw_text": "Option 4: Two courses from Core Elective Table I", "fixed_courses": [], "table_count": 2 }
+      ]
+    },
+    {
+      "id": "media-sem8-required-group-2",
+      "raw_text": "REQUIRED GROUP 2: Choose one of the following two options:",
+      "options": [
+        { "id": "media-sem8-rg2-option-1", "raw_text": "Option 1: Two courses from Core Elective Table I", "fixed_courses": [], "table_count": 2 },
+        { "id": "media-sem8-rg2-option-2", "raw_text": "Option 2: RTA 888 Media Production Internship plus one course from Core Elective Table I", "fixed_courses": ["RTA 888"], "table_count": 1 }
+      ]
+    }
+  ],
+  "linked_prose_additions": [
+    {
+      "record_id": "crm-soc-3-4-bundle-soc411",
+      "course_codes": ["SOC 411"],
+      "unresolved_text": "or equivalent",
+      "raw_text": "SOC 411 or equivalent plus one course selected from Table II (Criminology)",
+      "reason": "The surrounding official alternative supplies the fixed course and unresolved equivalency phrase; neither appears in the linked fragment alone."
+    }
+  ]
+}

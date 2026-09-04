@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { academicTableReferences, resolveAcademicTables } from "../../app/academic-table-resolution.mjs";
 import { auditPrerequisiteExpressions } from "../../app/prerequisite-resolution.mjs";
+import { validateStructuredDataset } from "./structured_requirement_generation.mjs";
 
 const root = new URL("../../", import.meta.url);
 function argumentPath(flag, fallback) {
@@ -23,6 +24,8 @@ const requirementKeyword = /^(?:LIBERAL STUDIES|CORE ELECTIVE|OPEN ELECTIVE|REQU
 
 assert.equal(atlas.programs.length, 72);
 assert.equal(atlas.minors.length, 69);
+assert.equal(atlas.counts.structured_programs, 72);
+assert.equal(atlas.counts.structured_minors, 69);
 assert.equal(atlas.shared_requirements.lower_liberal.course_codes.length, 131);
 assert.equal(atlas.shared_requirements.upper_liberal.course_codes.length, 242);
 
@@ -107,6 +110,13 @@ for (const minor of atlas.minors) {
     for (const code of option.course_codes) assertTrackedCode(code, `${minor.name}: ${option.text}`);
   }
 }
+
+validateStructuredDataset(atlas, catalogueCodes);
+assert.equal(atlas.metadata.structured_requirement_audit.linked_prose_records, 23);
+assert.equal(atlas.metadata.structured_requirement_audit.linked_prose_proven, 22);
+assert.equal(atlas.metadata.structured_requirement_audit.linked_prose_partially_proven, 1);
+assert.equal(atlas.structured_compatibility_omissions.filter((record) => record.requirement_id).length, 17);
+assert.ok(atlas.structured_compatibility_omissions.some((record) => record.course_code === "RTA 210" && record.reason === "omit_fail_closed_until_phase_4d"));
 
 assert.deepEqual(misses, [], `Official program tables could not be resolved:\n${JSON.stringify(misses, null, 2)}`);
 console.log(`Validated ${atlas.programs.length} programs, ${atlas.minors.length} minors, ${atlas.program_tables.length} program tables, ${catalogue.courses.length} course records, and ${restrictionClauses.length} classified restriction clauses.`);

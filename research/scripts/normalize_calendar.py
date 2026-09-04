@@ -190,6 +190,17 @@ def normalize_minor(page: dict) -> dict:
         if block["kind"] == "text" and re.search(r"required|plus|following|group|focus|choose|select|option|level", text, re.I):
             current = {"label": text, "options": []}
             groups.append(current)
+        elif (
+            block["kind"] == "text"
+            and current is not None
+            and re.fullmatch(r"[A-Z]{2,4}\s*(?:\d{3}|\d{2}[A-Z](?:/[A-Z])?)\s*[*†]?", text)
+            and any("/courses/" in link.get("url", "") for link in block.get("links", []))
+        ):
+            # Some official minor pages render course rows as alternating text
+            # nodes (linked code, then title) instead of list items. Treat only
+            # an exact linked course-code node as an option; free prose and the
+            # following title remain evidence rather than inferred candidates.
+            current["options"].append({"text": text, "course_codes": codes(text)})
         elif block["kind"] == "list_item":
             if current is None:
                 current = {"label": "Published curriculum", "options": []}
