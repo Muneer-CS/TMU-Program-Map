@@ -1,6 +1,6 @@
 {
   "schema_version": "phase-4c-production-1",
-  "generated_at": "2026-09-04T16:29:33.777Z",
+  "generated_at": "2026-09-04T16:41:49.938Z",
   "determinism": {
     "volatile_timestamp_fields_excluded_from_substantive_hash": [
       "public/data/course-atlas.json:metadata.generated_at",
@@ -11,21 +11,21 @@
   "counts": {
     "node_types": {
       "all_of": 1222,
-      "requirement_occurrence": 6903,
-      "unresolved": 1372,
-      "course_reference": 12393,
-      "choose_n": 1541,
+      "requirement_occurrence": 6013,
+      "unresolved": 1200,
+      "course_reference": 12405,
+      "choose_n": 1718,
       "table_reference": 1559,
       "any_of": 63,
-      "bundle": 162,
-      "informational": 280,
+      "bundle": 164,
+      "informational": 277,
       "conditional": 3,
       "selection_scope": 69
     },
     "selection_scopes": 69,
     "constraints": 249,
-    "conditions": 180,
-    "unresolved": 2602,
+    "conditions": 188,
+    "unresolved": 2256,
     "linked_prose_records": 23,
     "linked_prose_proven": 22,
     "linked_prose_partially_proven": 1,

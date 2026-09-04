@@ -37,10 +37,15 @@ export function validateStructuredUiReadiness(dataset, catalogueCodes) {
         assert.ok(occurrence.source_occurrence_ids.length > 0, `Placement has no source identity ${occurrence.id}`);
         referenced.add(occurrence.definition_id);
       }
+      for (let index = 0; index < term.children.length - 1; index += 1) {
+        const current = definitions.get(term.children[index].definition_id);
+        const next = definitions.get(term.children[index + 1].definition_id);
+        assert.ok(!(current?.type === "unresolved" && /following/i.test(current.raw_text) && next?.type === "course_reference"), `Choice list degraded into fixed course siblings at ${term.children[index].id}`);
+      }
     }
     assert.deepEqual([...definitions.keys()].filter((id) => !referenced.has(id)), [], `Detached executable definitions in ${program.name}`);
     for (const definition of definitions.values()) visit(definition, (node, parent) => {
-      if (node.type === "bundle") assert.equal(parent?.type, "any_of", `Sibling bundle lacks enclosing any_of at ${node.id}`);
+      if (node.type === "bundle") assert.ok(["any_of", "choose_n"].includes(parent?.type), `Sibling bundle lacks an explicit choice parent at ${node.id}`);
       if (node.type === "informational") assert.ok(!selectionMeaningPattern.test(node.raw_text) || allowedInformationalPurposes.has(node.informational_purpose), `Selection wording classified as informational at ${node.id}`);
       if ((liberalHeading.test(node.raw_text) || openHeading.test(node.raw_text)) && !["all_of", "bundle", "table_reference"].includes(node.type)) {
         assert.equal(node.type, "choose_n", `Liberal/open requirement is not selectable at ${node.id}`);

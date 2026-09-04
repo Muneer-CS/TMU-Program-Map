@@ -130,6 +130,7 @@ Graph validation uses depth-first color states and rejects back edges. Feasibili
 
 - Fixed block → fixed `course_reference` occurrence; interacting fixed sets become a `fixed` selection-scope group.
 - Ordinary one-course table slot → positive `choose_n` with one exact `table_reference`.
+- A published “from the following” heading plus its contiguous course rows → one positive `choose_n`; a row combining a fixed course and exact table remains one intact bundle option.
 - Repeated independent slot → positive `choose_n` preserving distinct occurrences.
 - A minor or other requirement with parent/subgroup interaction → one `selection_scope` with all relevant groups and simultaneous constraints.
 - Informational evidence remains `informational`; unknown/stale links remain `unresolved`.

@@ -1,9 +1,9 @@
 {
   "schema_version": "phase-4c-ui-readiness-1",
   "normalized_requirement_occurrences": 7033,
-  "structured_placements": 6903,
-  "definition_references": 6903,
-  "definitions": 6810,
+  "structured_placements": 6013,
+  "definition_references": 6013,
+  "definitions": 5935,
   "unmapped_occurrences": 0,
   "multiply_mapped_occurrences": 0,
   "orphan_definitions": 0,
@@ -17,10 +17,10 @@
   },
   "executable_requirements_classified_as_informational": 0,
   "informational_evidence_classified_as_executable": 0,
-  "unresolved_fail_closed_placements": 1210,
+  "unresolved_fail_closed_placements": 1036,
   "conditions": {
-    "total": 179,
-    "attached_evidence": 177,
+    "total": 187,
+    "attached_evidence": 185,
     "typed_wrappers": 2,
     "detached": 0
   },
@@ -42,13 +42,13 @@
     }
   },
   "node_types": {
-    "unresolved": 1250,
-    "course_reference": 6101,
-    "choose_n": 1541,
+    "unresolved": 1078,
+    "course_reference": 6113,
+    "choose_n": 1718,
     "table_reference": 1559,
     "any_of": 63,
-    "bundle": 162,
-    "informational": 280,
+    "bundle": 164,
+    "informational": 277,
     "conditional": 2,
     "all_of": 69,
     "selection_scope": 69
@@ -60,9 +60,9 @@
       "unresolved_placements": 28
     },
     "program:Aerospace Engineering": {
-      "definitions": 89,
-      "placements": 100,
-      "unresolved_placements": 27
+      "definitions": 84,
+      "placements": 87,
+      "unresolved_placements": 23
     },
     "program:Architectural Science": {
       "definitions": 59,
@@ -70,24 +70,24 @@
       "unresolved_placements": 11
     },
     "program:Arts and Contemporary Studies": {
-      "definitions": 142,
-      "placements": 146,
-      "unresolved_placements": 23
+      "definitions": 136,
+      "placements": 140,
+      "unresolved_placements": 21
     },
     "program:Biology": {
-      "definitions": 140,
-      "placements": 140,
-      "unresolved_placements": 31
+      "definitions": 129,
+      "placements": 129,
+      "unresolved_placements": 27
     },
     "program:Biomedical Engineering": {
-      "definitions": 69,
-      "placements": 69,
-      "unresolved_placements": 14
+      "definitions": 55,
+      "placements": 55,
+      "unresolved_placements": 11
     },
     "program:Biomedical Sciences": {
-      "definitions": 91,
-      "placements": 91,
-      "unresolved_placements": 14
+      "definitions": 84,
+      "placements": 84,
+      "unresolved_placements": 13
     },
     "program:Business Management": {
       "definitions": 15,
@@ -105,14 +105,14 @@
       "unresolved_placements": 10
     },
     "program:Chemistry": {
-      "definitions": 75,
-      "placements": 75,
-      "unresolved_placements": 13
+      "definitions": 73,
+      "placements": 73,
+      "unresolved_placements": 12
     },
     "program:Child and Youth Care": {
-      "definitions": 185,
-      "placements": 185,
-      "unresolved_placements": 34
+      "definitions": 173,
+      "placements": 173,
+      "unresolved_placements": 28
     },
     "program:Civil Engineering": {
       "definitions": 98,
@@ -120,39 +120,39 @@
       "unresolved_placements": 20
     },
     "program:Computer Engineering": {
-      "definitions": 105,
-      "placements": 105,
-      "unresolved_placements": 21
+      "definitions": 102,
+      "placements": 102,
+      "unresolved_placements": 20
     },
     "program:Computer Science": {
-      "definitions": 97,
-      "placements": 98,
-      "unresolved_placements": 14
+      "definitions": 91,
+      "placements": 92,
+      "unresolved_placements": 12
     },
     "program:Creative Industries": {
-      "definitions": 61,
-      "placements": 61,
-      "unresolved_placements": 14
-    },
-    "program:Criminology and History Double Major": {
-      "definitions": 88,
-      "placements": 88,
+      "definitions": 59,
+      "placements": 59,
       "unresolved_placements": 13
     },
+    "program:Criminology and History Double Major": {
+      "definitions": 69,
+      "placements": 69,
+      "unresolved_placements": 9
+    },
     "program:Criminology and Politics and Governance Double Major": {
-      "definitions": 42,
-      "placements": 42,
-      "unresolved_placements": 8
+      "definitions": 31,
+      "placements": 31,
+      "unresolved_placements": 5
     },
     "program:Criminology and Sociology Double Major": {
-      "definitions": 45,
-      "placements": 45,
-      "unresolved_placements": 8
+      "definitions": 33,
+      "placements": 33,
+      "unresolved_placements": 4
     },
     "program:Criminology": {
-      "definitions": 77,
-      "placements": 81,
-      "unresolved_placements": 18
+      "definitions": 55,
+      "placements": 59,
+      "unresolved_placements": 12
     },
     "program:Cyber Science": {
       "definitions": 41,
@@ -165,14 +165,14 @@
       "unresolved_placements": 4
     },
     "program:Early Childhood Studies": {
-      "definitions": 212,
-      "placements": 212,
-      "unresolved_placements": 40
+      "definitions": 186,
+      "placements": 186,
+      "unresolved_placements": 30
     },
     "program:Economics and Finance": {
-      "definitions": 157,
-      "placements": 158,
-      "unresolved_placements": 29
+      "definitions": 142,
+      "placements": 143,
+      "unresolved_placements": 22
     },
     "program:Electrical Engineering": {
       "definitions": 55,
@@ -180,19 +180,19 @@
       "unresolved_placements": 12
     },
     "program:English and History Double Major": {
-      "definitions": 109,
-      "placements": 109,
-      "unresolved_placements": 13
+      "definitions": 69,
+      "placements": 69,
+      "unresolved_placements": 7
     },
     "program:English and Philosophy Double Major": {
-      "definitions": 91,
-      "placements": 91,
-      "unresolved_placements": 13
+      "definitions": 35,
+      "placements": 35,
+      "unresolved_placements": 4
     },
     "program:English": {
-      "definitions": 96,
-      "placements": 96,
-      "unresolved_placements": 14
+      "definitions": 48,
+      "placements": 48,
+      "unresolved_placements": 7
     },
     "program:Environmental and Urban Sustainability": {
       "definitions": 135,
@@ -205,19 +205,19 @@
       "unresolved_placements": 11
     },
     "program:Financial Mathematics": {
-      "definitions": 48,
-      "placements": 48,
-      "unresolved_placements": 8
+      "definitions": 41,
+      "placements": 41,
+      "unresolved_placements": 6
     },
     "program:Geographic Analysis": {
-      "definitions": 57,
-      "placements": 57,
-      "unresolved_placements": 11
+      "definitions": 37,
+      "placements": 37,
+      "unresolved_placements": 7
     },
     "program:Graphic Communications Management": {
-      "definitions": 55,
-      "placements": 55,
-      "unresolved_placements": 9
+      "definitions": 53,
+      "placements": 53,
+      "unresolved_placements": 8
     },
     "program:Health Administration": {
       "definitions": 21,
@@ -225,24 +225,24 @@
       "unresolved_placements": 2
     },
     "program:History and Philosophy Double Major": {
-      "definitions": 109,
-      "placements": 109,
-      "unresolved_placements": 14
+      "definitions": 67,
+      "placements": 67,
+      "unresolved_placements": 7
     },
     "program:History and Politics and Governance Double Major": {
-      "definitions": 85,
-      "placements": 85,
-      "unresolved_placements": 13
+      "definitions": 67,
+      "placements": 67,
+      "unresolved_placements": 10
     },
     "program:History and Sociology Double Major": {
-      "definitions": 90,
-      "placements": 90,
-      "unresolved_placements": 13
+      "definitions": 71,
+      "placements": 71,
+      "unresolved_placements": 9
     },
     "program:History": {
-      "definitions": 155,
-      "placements": 155,
-      "unresolved_placements": 21
+      "definitions": 138,
+      "placements": 138,
+      "unresolved_placements": 18
     },
     "program:Hospitality and Tourism Management": {
       "definitions": 138,
@@ -255,9 +255,9 @@
       "unresolved_placements": 22
     },
     "program:Industrial Engineering": {
-      "definitions": 69,
-      "placements": 69,
-      "unresolved_placements": 17
+      "definitions": 61,
+      "placements": 61,
+      "unresolved_placements": 15
     },
     "program:Interior Design": {
       "definitions": 15,
@@ -265,29 +265,29 @@
       "unresolved_placements": 8
     },
     "program:Journalism": {
-      "definitions": 32,
-      "placements": 32,
-      "unresolved_placements": 4
+      "definitions": 24,
+      "placements": 24,
+      "unresolved_placements": 3
     },
     "program:Language and Intercultural Relations": {
-      "definitions": 189,
-      "placements": 193,
-      "unresolved_placements": 28
+      "definitions": 185,
+      "placements": 189,
+      "unresolved_placements": 26
     },
     "program:Mathematics and Its Applications": {
-      "definitions": 112,
-      "placements": 116,
-      "unresolved_placements": 18
+      "definitions": 98,
+      "placements": 102,
+      "unresolved_placements": 16
     },
     "program:Mechanical Engineering": {
-      "definitions": 108,
-      "placements": 115,
-      "unresolved_placements": 23
+      "definitions": 78,
+      "placements": 78,
+      "unresolved_placements": 20
     },
     "program:Mechatronics Engineering": {
-      "definitions": 67,
-      "placements": 67,
-      "unresolved_placements": 13
+      "definitions": 56,
+      "placements": 56,
+      "unresolved_placements": 11
     },
     "program:Media Production": {
       "definitions": 129,
@@ -295,19 +295,19 @@
       "unresolved_placements": 19
     },
     "program:Medical Physics": {
-      "definitions": 92,
-      "placements": 92,
-      "unresolved_placements": 19
+      "definitions": 90,
+      "placements": 90,
+      "unresolved_placements": 18
     },
     "program:Midwifery": {
-      "definitions": 198,
-      "placements": 198,
-      "unresolved_placements": 28
+      "definitions": 92,
+      "placements": 92,
+      "unresolved_placements": 22
     },
     "program:New Media": {
-      "definitions": 132,
-      "placements": 132,
-      "unresolved_placements": 18
+      "definitions": 126,
+      "placements": 126,
+      "unresolved_placements": 16
     },
     "program:Nursing - Advanced Entry Program": {
       "definitions": 23,
@@ -330,39 +330,39 @@
       "unresolved_placements": 10
     },
     "program:Occupational Health and Safety": {
-      "definitions": 160,
-      "placements": 162,
-      "unresolved_placements": 26
+      "definitions": 158,
+      "placements": 160,
+      "unresolved_placements": 24
     },
     "program:Performance: Acting/Dance/Design and Production": {
-      "definitions": 197,
-      "placements": 197,
-      "unresolved_placements": 34
+      "definitions": 195,
+      "placements": 195,
+      "unresolved_placements": 33
     },
     "program:Philosophy": {
-      "definitions": 108,
-      "placements": 108,
-      "unresolved_placements": 18
+      "definitions": 47,
+      "placements": 47,
+      "unresolved_placements": 7
     },
     "program:Politics and Governance and Sociology Double Major": {
-      "definitions": 44,
-      "placements": 44,
-      "unresolved_placements": 9
+      "definitions": 33,
+      "placements": 33,
+      "unresolved_placements": 6
     },
     "program:Politics and Governance": {
-      "definitions": 37,
-      "placements": 37,
-      "unresolved_placements": 5
+      "definitions": 33,
+      "placements": 33,
+      "unresolved_placements": 4
     },
     "program:Professional Communication": {
-      "definitions": 126,
-      "placements": 126,
-      "unresolved_placements": 28
+      "definitions": 116,
+      "placements": 116,
+      "unresolved_placements": 24
     },
     "program:Professional Music": {
-      "definitions": 61,
-      "placements": 61,
-      "unresolved_placements": 13
+      "definitions": 59,
+      "placements": 59,
+      "unresolved_placements": 12
     },
     "program:Psychology": {
       "definitions": 59,
@@ -370,14 +370,14 @@
       "unresolved_placements": 12
     },
     "program:Public Administration and Governance": {
-      "definitions": 124,
-      "placements": 124,
-      "unresolved_placements": 16
+      "definitions": 52,
+      "placements": 52,
+      "unresolved_placements": 7
     },
     "program:Public Health": {
-      "definitions": 218,
-      "placements": 223,
-      "unresolved_placements": 40
+      "definitions": 213,
+      "placements": 218,
+      "unresolved_placements": 36
     },
     "program:Retail Management": {
       "definitions": 128,
@@ -390,14 +390,14 @@
       "unresolved_placements": 9
     },
     "program:Sociology": {
-      "definitions": 69,
-      "placements": 70,
-      "unresolved_placements": 12
+      "definitions": 57,
+      "placements": 58,
+      "unresolved_placements": 9
     },
     "program:Sport Media": {
-      "definitions": 90,
-      "placements": 90,
-      "unresolved_placements": 15
+      "definitions": 83,
+      "placements": 83,
+      "unresolved_placements": 14
     },
     "program:Undeclared Arts (First Year Studies Only)": {
       "definitions": 8,
@@ -410,9 +410,9 @@
       "unresolved_placements": 4
     },
     "program:Urban and Regional Planning": {
-      "definitions": 203,
-      "placements": 203,
-      "unresolved_placements": 32
+      "definitions": 147,
+      "placements": 147,
+      "unresolved_placements": 24
     },
     "minor:Accounting": {
       "groups": 2,

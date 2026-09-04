@@ -4,7 +4,7 @@ import { academicTableReferences } from "../../app/academic-table-resolution.mjs
 import { validateSelectionScope } from "./selection_scope_validation.mjs";
 
 const nodeTypes = new Set(["all_of", "any_of", "bundle", "choose_n", "selection_scope", "requirement_occurrence", "course_reference", "table_reference", "conditional", "informational", "obsolete_or_replaced", "unresolved"]);
-const conditionPattern = /admitted|students? in|program|co-?op|if not|only|cannot|may count|may be used|prerequisite|antirequisite/i;
+const conditionPattern = /admitted|students? in|program|co-?op|if not|not previously taken|only|cannot|may count|may be used|prerequisite|antirequisite/i;
 const coursePattern = /\b[A-Z]{2,4} (?:\d{3}|\d{2}[A-Z](?:\/[A-Z])?)\b/g;
 const countWords = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
 const selectionMeaningPattern = /\b(?:choose|select|complete|must take|required|course from|courses from|elective|liberal studies)\b/i;
@@ -137,9 +137,19 @@ function blockNode(block, identity, sourceUrl, tableSources, sharedSources, cata
   const sharedKey = sharedRequirementKey(block.text);
   const shared = sharedKey ? [sharedSources[sharedKey]] : [];
   const urls = [...new Set([...tableUrls, ...shared].filter(Boolean))];
+  const codes = exactCourseCodes(block.text);
+  if (urls.length && codes.length) {
+    return {
+      id: stableRequirementId("all-of", identity, block.text, urls, codes), type: "all_of", raw_text: block.text,
+      provenance: provenance(sourceUrl, identity), validation: validation(),
+      children: [
+        ...codes.map((code) => courseNode(code, [identity, code], sourceUrl, catalogueCodes)),
+        tableChoice(block.text, urls, [identity, "table-choice"], sourceUrl),
+      ],
+    };
+  }
   if (urls.length) return tableChoice(block.text, urls, identity, sourceUrl);
 
-  const codes = exactCourseCodes(block.text);
   if (codes.length) {
     const children = codes.map((code) => courseNode(code, identity, sourceUrl, catalogueCodes));
     if (children.length === 1) return { ...children[0], raw_text: block.text };
@@ -435,7 +445,12 @@ function alternativeSegment(blocks, rawHeading) {
 }
 
 function explicitCourseChoiceSegment(blocks, start) {
-  if (!/^(?:LIBERAL STUDIES|LOWER LIBERAL STUDIES|UPPER LIBERAL STUDIES)\s*[*†¶]*\s*:\s*One course from the following:?$/i.test(blocks[start]?.text?.trim() ?? "")) return null;
+  const heading = blocks[start]?.text?.trim() ?? "";
+  const explicitLiberal = /^(?:LIBERAL STUDIES|LOWER LIBERAL STUDIES|UPPER LIBERAL STUDIES)\s*[*†¶]*\s*:\s*One course from the following:?$/i.test(heading);
+  const namedGroup = /^(?:(?:CORE|PROFESSIONAL|PROFESSIONALLY-RELATED|STREAM) ELECTIVES?|REQUIRED(?:\s*:\s*CORE ELECTIVE| GROUP(?:\s+(?:\d+|[IVX]+|PRACTICUM))?)|REQUIRED SCIENCE GROUP|ELECTIVES?(?:\s+GROUP\s+\d+)?)\b[^:]*:/i.test(heading);
+  const bareGroup = /^(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s*(?:\(\d+\))?\s+(?:course|courses|of)\b/i.test(heading);
+  const explicitGroup = (namedGroup || bareGroup) && /\bfollowing\b/i.test(heading);
+  if (!explicitLiberal && !explicitGroup) return null;
   const optionIndexes = [];
   let end = start + 1;
   for (; end < blocks.length; end += 1) {
@@ -449,20 +464,29 @@ function explicitCourseChoiceSegment(blocks, start) {
   return optionIndexes.length ? { start, end, optionIndexes } : null;
 }
 
-function explicitCourseChoice(blocks, segment, identity, sourceUrl, catalogueCodes) {
+function explicitCourseChoice(blocks, segment, identity, sourceUrl, tableSources, sharedSources, catalogueCodes) {
   const heading = blocks[segment.start].text;
-  return {
-    id: stableRequirementId("choose", identity, heading, segment.optionIndexes.map((index) => blocks[index].text)),
+  const count = statedCount(heading);
+  const nodeId = stableRequirementId("choose", identity, heading, segment.optionIndexes.map((index) => blocks[index].text));
+  const node = {
+    id: nodeId,
     type: "choose_n",
     raw_text: heading,
-    selection: { minimum: 1, maximum: 1, distinct: true, reuse_scope: stableRequirementId("scope", identity) },
+    selection: { minimum: count, maximum: count, distinct: true, reuse_scope: stableRequirementId("scope", identity) },
     provenance: provenance(sourceUrl, identity),
     validation: validation(),
-    children: segment.optionIndexes.map((index) => {
+    children: segment.optionIndexes.map((index, optionOrdinal) => {
       const block = blocks[index];
-      return courseNode(exactCourseCodes(block.text)[0], [identity, block.text], sourceUrl, catalogueCodes);
+      const child = blockNode(block, [nodeId, optionOrdinal, block.text], sourceUrl, tableSources, sharedSources, catalogueCodes);
+      if (child.type !== "all_of") return child;
+      return { ...child, id: stableRequirementId("bundle", child.id), type: "bundle" };
     }),
   };
+  if (conditionPattern.test(heading)) {
+    node.condition_classification = conditionClassification(heading);
+    node.condition_attachment = { target_definition_id: node.id, context_status: node.condition_classification.execution };
+  }
+  return node;
 }
 
 function makeOccurrence(program, sequence, term, termKind, order, definition, sourceOccurrenceIds) {
@@ -595,7 +619,7 @@ export function buildProgramStructuredRequirements(program, {
         if (consumed.has(index)) continue;
         const explicitSegment = explicitCourseChoiceSegment(container.blocks, index);
         if (explicitSegment) {
-          const definition = explicitCourseChoice(container.blocks, explicitSegment, [program.id, sequence.id, sequence.period, container.term, block.text], program.source, catalogueCodes);
+          const definition = explicitCourseChoice(container.blocks, explicitSegment, [program.id, sequence.id, sequence.period, container.term, block.text], program.source, tableSources, sharedSources, catalogueCodes);
           const ids = sourceIds.slice(explicitSegment.start, explicitSegment.end);
           ids.forEach((id) => mappedSourceOccurrenceIds.add(id));
           for (let item = explicitSegment.start + 1; item < explicitSegment.end; item += 1) consumed.add(item);

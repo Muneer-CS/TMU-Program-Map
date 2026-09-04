@@ -922,6 +922,22 @@ test("every normalized program term and its exact academic evidence is represent
   }
 });
 
+test("contiguous published choice lists cannot degrade into fixed course siblings", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const failures = [];
+  for (const program of atlas.programs) {
+    const definitions = new Map(program.structured_requirements.definitions.map((definition) => [definition.id, definition]));
+    for (const path of program.structured_requirements.children) for (const term of path.children) {
+      for (let index = 0; index < term.children.length - 1; index += 1) {
+        const current = definitions.get(term.children[index].definition_id);
+        const next = definitions.get(term.children[index + 1].definition_id);
+        if (current?.type === "unresolved" && /following/i.test(current.raw_text) && next?.type === "course_reference") failures.push([program.name, term.placement.term, current.raw_text]);
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
 test("Physics and reviewed alternatives preserve official hierarchy", async () => {
   const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
   const physics = atlas.minors.find((minor) => minor.name === "Physics").structured_requirements;
@@ -990,7 +1006,7 @@ test("UI-readiness validator rejects hierarchy-specific unsafe fixtures", () => 
 
 test("UI-readiness negative-fixture matrix covers every reviewed rejection class", async () => {
   const matrix = JSON.parse(await readFile(new URL("research/phase-4c/ui-readiness-negative-fixtures.json", root), "utf8"));
-  const expected = ["executable_without_placement", "null_semester_term", "missing_placement_field", "duplicate_placement_identity", "detached_definition", "orphan_definition", "missing_parent_relationship", "sibling_bundles_without_any_of", "proven_bundle_requires_unresolved", "selection_wording_as_information", "liberal_or_open_without_exact_source", "condition_without_target", "empty_resolved_candidate_group", "duplicate_source_markup_multiply_mapped", "legitimate_reviewed_occurrence_removed", "term_order_differs_from_evidence", "legacy_only_academic_meaning", "program_specific_ui_reconstruction", "substantive_nondeterminism"];
+  const expected = ["executable_without_placement", "null_semester_term", "missing_placement_field", "duplicate_placement_identity", "detached_definition", "orphan_definition", "missing_parent_relationship", "sibling_bundles_without_any_of", "proven_bundle_requires_unresolved", "selection_wording_as_information", "liberal_or_open_without_exact_source", "condition_without_target", "empty_resolved_candidate_group", "duplicate_source_markup_multiply_mapped", "legitimate_reviewed_occurrence_removed", "term_order_differs_from_evidence", "legacy_only_academic_meaning", "choice_list_degraded_to_fixed_siblings", "program_specific_ui_reconstruction", "substantive_nondeterminism"];
   assert.deepEqual(matrix.fixtures.map((fixture) => fixture.category), expected);
   assert.ok(matrix.fixtures.every((fixture) => fixture.expected_error));
 });

@@ -7,8 +7,8 @@
     { "category": "duplicate_placement_identity", "expected_error": "Duplicate placement identity" },
     { "category": "detached_definition", "expected_error": "Detached executable definitions" },
     { "category": "orphan_definition", "expected_error": "Orphan requirement definitions remain" },
-    { "category": "missing_parent_relationship", "expected_error": "Sibling bundle lacks enclosing any_of" },
-    { "category": "sibling_bundles_without_any_of", "expected_error": "Sibling bundle lacks enclosing any_of" },
+    { "category": "missing_parent_relationship", "expected_error": "Sibling bundle lacks an explicit choice parent" },
+    { "category": "sibling_bundles_without_any_of", "expected_error": "Sibling bundle lacks an explicit choice parent" },
     { "category": "proven_bundle_requires_unresolved", "expected_error": "Proven bundle directly requires unresolved alternative" },
     { "category": "selection_wording_as_information", "expected_error": "Selection wording classified as informational" },
     { "category": "liberal_or_open_without_exact_source", "expected_error": "Liberal/open requirement lacks one exact source" },
@@ -18,6 +18,7 @@
     { "category": "legitimate_reviewed_occurrence_removed", "expected_error": "Reviewed occurrence provenance count changed" },
     { "category": "term_order_differs_from_evidence", "expected_error": "Term order differs from normalized evidence" },
     { "category": "legacy_only_academic_meaning", "expected_error": "structured evidence retains every valid catalogue reference" },
+    { "category": "choice_list_degraded_to_fixed_siblings", "expected_error": "Choice list degraded into fixed course siblings" },
     { "category": "program_specific_ui_reconstruction", "expected_error": "schema permits only generic definition references" },
     { "category": "substantive_nondeterminism", "expected_error": "substantive generation hash changed" }
   ]
