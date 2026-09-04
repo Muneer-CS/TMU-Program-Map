@@ -1,6 +1,14 @@
 # Phase 4B structured academic-requirement model
 
-Status: corrected design only. Production publication and UI integration remain out of scope.
+Status: production structured-data model implemented; UI integration remains out of scope until Phase 4D.
+
+## Definition and occurrence hierarchy
+
+Program requirements separate reusable semantic definitions from official curriculum occurrences. `structured_requirements.definitions` holds each recursively renderable requirement definition. The program root contains `path` nodes, each path contains ordered `term` nodes, and each term contains `requirement_occurrence` leaves that reference definitions by exact `definition_id`.
+
+Every occurrence preserves `program_id`, normalized `path_key` and `path_label`, academic year, published period, term, term kind, and order, plus one or more stable `source_occurrence_ids`. Multiple source IDs on one occurrence mean duplicate markup provenance, not extra academic requirements. Repeated academic requirements remain separate occurrence nodes. IDs derive from source content and normalized placement rather than timestamps or array positions.
+
+`reviewed_evidence` indexes all 23 reviewed linked-prose records, their 64 source occurrences, and their enclosing semantic definition IDs. It is evidence metadata, never a detached executable requirement list. Conditions similarly carry a `condition_attachment` naming their definition, term, selection scope, group, or candidate target. A generic renderer therefore walks program → path → term → occurrence → definition and never reconstructs relationships from labels or adjacency.
 
 ## Evidence boundary
 
@@ -129,7 +137,7 @@ Graph validation uses depth-first color states and rejects back edges. Feasibili
 
 The correction does not change the six original Phase 4B fixtures or the 23-record evidence classification: complete Media bundles remain intact; exact-table URLs remain exact; the stale 2021–2022 Media link remains unresolved and fail-closed; “SOC 411 or equivalent” remains partially proven with its equivalency unresolved; and existing `all_of`, `any_of`, `bundle`, conditional, and informational semantics remain unchanged.
 
-Phase 4C may introduce this schema beside the flat representation only after review. This task does not generate structured production output or change any UI/runtime behavior.
+Phase 4C publishes this schema beside the unchanged flat compatibility representation. Phase 4D UI work has not begun, so no planner/runtime behavior consumes the new hierarchy yet.
 
 ## Engineering decisions versus official facts
 

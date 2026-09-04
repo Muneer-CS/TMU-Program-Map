@@ -3,6 +3,7 @@ import { basename } from "node:path";
 import { auditRestrictionRecords } from "../../app/restriction-resolution.mjs";
 import { auditPrerequisiteExpressions } from "../../app/prerequisite-resolution.mjs";
 import { buildMinorStructuredRequirements, buildProgramStructuredRequirements, buildReviewedMediaSemesterEight, hydrateReviewedTree, stableRequirementId, summarizeStructuredDataset, validateStructuredDataset } from "./structured_requirement_generation.mjs";
+import { buildStructuredUiReadinessReport, validateStructuredUiReadiness } from "./validate_structured_ui_readiness.mjs";
 
 const root = new URL("../../", import.meta.url);
 const calendarRoot = new URL("../calendar-2026-2027/", import.meta.url);
@@ -135,6 +136,8 @@ function extractNormalizedSequences(program, evidenceBlocks, academicTableSource
       context,
       qualifiers,
       period: section.heading,
+      term_numbers: allowed,
+      academic_years: [...new Set(allowed.map((number) => Math.ceil(number / 2)))],
       semesters,
       period_blocks: periodBlocks,
       display_mode: semesters.length > 0 ? "semester" : "published_period",
@@ -240,6 +243,8 @@ function extractSemesterSequences(program, academicTableSources) {
       context: item.context,
       qualifiers: item.qualifiers,
       period: item.period,
+      term_numbers: item.allowed_semesters,
+      academic_years: [...new Set(item.allowed_semesters.map((number) => Math.ceil(number / 2)))],
       semesters: item.semesters,
       period_blocks: item.period_blocks,
       display_mode: item.semesters.length > 0 ? "semester" : "published_period",
@@ -379,14 +384,38 @@ const tableSources = new Set(programTables.map((table) => table.source));
 const sharedSources = Object.fromEntries(Object.entries(sharedRequirements).map(([key, requirement]) => [key, requirement.source]));
 const linkedByProgram = Map.groupBy(linkedProseInventory.records, (record) => record.program.name);
 const linkedOverrides = new Map(reviewedStructuredRules.linked_prose_additions.map((record) => [record.record_id, record]));
+const mediaFixture = structuredFixtures.fixtures.find((fixture) => fixture.name === "media-production-alternatives");
+const mediaRule = reviewedStructuredRules.table_candidate_conditions.find((rule) => rule.course_code === "RTA 210");
 for (const program of programs) {
   const linkedRecords = linkedByProgram.get(program.name) ?? [];
+  const reviewedHierarchies = [];
+  if (program.source === mediaFixture.root.provenance.source_url) {
+    const semesterSeven = hydrateReviewedTree(mediaFixture.root);
+    delete semesterSeven.placement;
+    reviewedHierarchies.push({
+      root: semesterSeven,
+      record_ids: ["media-7-8-plus-one-table"],
+      placement: { path_key_contains: "full-time-four-year-program-for-students-admitted-fall-2026-and-after", period: "7th & 8th Semester", term: 7, order: 1 },
+      segment_heading: "REQUIRED GROUP 1: Choose one of the following four options",
+      match: /^(?:REQUIRED GROUP 1|Option [1-4]:|RTA 70[1-3]|Two courses from|Plus one course from)/i,
+    });
+    reviewedHierarchies.push({
+      root: buildReviewedMediaSemesterEight(reviewedStructuredRules.media_semester_8_groups, { sourceUrl: program.source, tableUrl: mediaRule.table_url, catalogueCodes }),
+      record_ids: ["media-7-8-plus-one-table", "media-8-two-table-no-article", "media-8-option4-two-table", "media-8-internship-plus-one"],
+      placement: { path_key_contains: "full-time-four-year-program-for-students-admitted-fall-2026-and-after", period: "7th & 8th Semester", term: 8, order: 1 },
+      segment_heading: "REQUIRED GROUP 1: Choose one of the following four options",
+      segment_end: "term",
+      match: /^(?:REQUIRED GROUP [12]|Option [1-4]:|RTA (?:704|705|888)|Two courses from|Plus one course from)/i,
+    });
+  }
   program.structured_requirements = buildProgramStructuredRequirements(program, {
     tableSources,
     sharedSources,
     catalogueCodes,
     linkedRecords,
     linkedOverrides,
+    reviewedAlternativeGroups: reviewedStructuredRules.reviewed_alternative_groups,
+    reviewedHierarchies,
   });
   for (const record of linkedRecords.filter((item) => item.classification.primary !== "informational")) {
     let omittedOccurrences = 0;
@@ -403,13 +432,6 @@ for (const program of programs) {
     compatibilityOmissions.push({ owner: program.name, requirement_id: record.id, source_url: record.program.url, reason: "ambiguous_linked_prose_available_only_as_structured_requirement", occurrences: omittedOccurrences, raw_text: record.raw_text });
   }
 }
-const mediaFixture = structuredFixtures.fixtures.find((fixture) => fixture.name === "media-production-alternatives");
-const mediaProgram = programs.find((program) => program.source === mediaFixture.root.provenance.source_url);
-const mediaRule = reviewedStructuredRules.table_candidate_conditions.find((rule) => rule.course_code === "RTA 210");
-mediaProgram.structured_requirements.reviewed_hierarchies = [
-  hydrateReviewedTree(mediaFixture.root),
-  buildReviewedMediaSemesterEight(reviewedStructuredRules.media_semester_8_groups, { sourceUrl: mediaProgram.source, tableUrl: mediaRule.table_url, catalogueCodes }),
-];
 
 const dataset = {
   metadata: {
@@ -444,6 +466,8 @@ const dataset = {
 };
 
 validateStructuredDataset(dataset, catalogueCodes);
+validateStructuredUiReadiness(dataset, catalogueCodes);
+const uiReadinessReport = buildStructuredUiReadinessReport(dataset);
 dataset.metadata.structured_requirement_audit = {
   ...summarizeStructuredDataset(dataset),
   linked_prose_records: linkedProseInventory.records.length,
@@ -468,6 +492,7 @@ const publicationReport = {
   })),
 };
 await writeFile(new URL("research/calendar-2026-2027/normalized/site-publication-report.json", root), `${JSON.stringify(publicationReport, null, 2)}\n`);
+await writeFile(new URL("research/phase-4c/structured-ui-readiness-report.json", root), `${JSON.stringify(uiReadinessReport, null, 2)}\n`);
 await writeFile(new URL("research/phase-4c/structured-requirement-generation-report.json", root), `${JSON.stringify({
   schema_version: "phase-4c-production-1",
   generated_at: dataset.metadata.generated_at,

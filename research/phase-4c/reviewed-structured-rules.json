@@ -1,5 +1,5 @@
 {
-  "schema_version": "phase-4c-reviewed-1",
+  "schema_version": "phase-4c-reviewed-2",
   "table_candidate_conditions": [
     {
       "id": "media-table-i-rta-210-fall-2026-after",
@@ -37,11 +37,60 @@
   ],
   "linked_prose_additions": [
     {
+      "record_id": "crm-pog-3-4-bundle-crm204",
+      "course_codes": ["CRM 204"]
+    },
+    {
+      "record_id": "crm-pog-3-4-bundle-pog230",
+      "course_codes": ["POG 230"]
+    },
+    {
+      "record_id": "crm-soc-3-4-bundle-crm204",
+      "course_codes": ["CRM 204"]
+    },
+    {
       "record_id": "crm-soc-3-4-bundle-soc411",
       "course_codes": ["SOC 411"],
       "unresolved_text": "or equivalent",
       "raw_text": "SOC 411 or equivalent plus one course selected from Table II (Criminology)",
       "reason": "The surrounding official alternative supplies the fixed course and unresolved equivalency phrase; neither appears in the linked fragment alone."
+    }
+  ],
+  "reviewed_alternative_groups": [
+    {
+      "id": "crm-pog-required-group-1-alternatives",
+      "program_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/criminology_politics_governance/",
+      "period": "3rd & 4th Semester",
+      "raw_text": "REQUIRED GROUP 1: Students must complete one of the following pairs of two courses",
+      "record_ids": ["crm-pog-3-4-bundle-crm204", "crm-pog-3-4-bundle-pog230"]
+    },
+    {
+      "id": "crm-soc-required-group-1-alternatives",
+      "program_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/criminology_sociology/",
+      "period": "3rd & 4th Semester",
+      "raw_text": "REQUIRED GROUP 1: Students must complete one of the following pairs of two courses",
+      "record_ids": ["crm-soc-3-4-bundle-crm204", "crm-soc-3-4-bundle-soc411"]
+    },
+    {
+      "id": "pog-soc-required-group-1-alternatives",
+      "program_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/politics_gov_sociology/",
+      "period": "3rd & 4th Semester",
+      "raw_text": "REQUIRED GROUP 1: One of the following pairs of two courses",
+      "record_ids": ["pog-soc-3-4-bundle-pog230", "pog-soc-3-4-bundle-soc411"]
+    },
+    {
+      "id": "journalism-required-and-core-elective-alternatives",
+      "program_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/journalism/",
+      "period": "7th & 8th Semester",
+      "raw_text": "REQUIRED and CORE ELECTIVE: Select one option from the following",
+      "record_ids": ["journalism-7-8-option-two-table-courses", "journalism-7-8-option-three-table-courses"],
+      "options": [
+        { "id": "journalism-option-1", "raw_text": "Option 1: JRN 851 Newsroom Masthead and JRN 850 Internship", "fixed_courses": ["JRN 851", "JRN 850"] },
+        { "id": "journalism-option-2", "raw_text": "Option 2: JRN 851 Newsroom Masthead plus two one-count (or equivalent) courses from Table IV", "fixed_courses": ["JRN 851"], "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/journalism/table_iv/", "table_count": 2 },
+        { "id": "journalism-option-3", "raw_text": "Option 3: JRN 850 Internship plus two one-count (or equivalent) courses from Table IV", "fixed_courses": ["JRN 850"], "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/journalism/table_iv/", "table_count": 2 },
+        { "id": "journalism-option-4", "raw_text": "Option 4: JRN 825 Magazine Masthead I and JRN 826 Magazine Masthead II", "fixed_courses": ["JRN 825", "JRN 826"] },
+        { "id": "journalism-option-5", "raw_text": "Option 5: JRN 840 Journalism Capstone Project plus three one-count (or equivalent) courses from Table IV", "fixed_courses": ["JRN 840"], "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/journalism/table_iv/", "table_count": 3 }
+      ]
     }
   ]
 }

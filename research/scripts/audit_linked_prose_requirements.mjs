@@ -44,9 +44,11 @@ const expected = inventory.records.map((record) => ({
   links: record.links.map(({ label, url }) => ({ text: label, url })),
 }));
 
-const migratedLinkedProse = atlas.programs.flatMap((program) => program.structured_requirements?.reviewed_linked_prose ?? []);
+const migratedLinkedProse = atlas.programs.flatMap((program) => program.structured_requirements?.reviewed_evidence ?? []);
 if (migratedLinkedProse.length) {
   assert.equal(migratedLinkedProse.length, 23, "Structured linked-prose migration count changed");
+  assert.equal(migratedLinkedProse.reduce((sum, record) => sum + record.source_occurrences.length, 0), 64, "Reviewed occurrence provenance count changed");
+  assert.ok(migratedLinkedProse.every((record) => record.semantic_definition_ids.length > 0), "Reviewed evidence must name its semantic parent definition");
   assert.deepEqual(new Set(migratedLinkedProse.map((node) => node.id)), new Set(inventory.records.map((record) => record.id)), "Structured migration no longer matches the reviewed inventory");
   const executableIds = new Set(inventory.records.filter((record) => record.classification.primary !== "informational").map((record) => record.id));
   assert.ok(atlas.structured_compatibility_omissions.filter((record) => executableIds.has(record.requirement_id)).length === executableIds.size, "Ambiguous executable records must be omitted from flat compatibility output");

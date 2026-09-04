@@ -1,5 +1,14 @@
 {
-  "schema_version": "phase-4b-draft-1",
+  "schema_version": "phase-4c-hierarchy-1",
+  "production_hierarchy_contract": {
+    "definition_collection": "structured_requirements.definitions",
+    "placement_path": ["program", "path", "term", "requirement_occurrence"],
+    "occurrence_reference_field": "definition_id",
+    "required_placement_fields": ["program_id", "path_key", "path_label", "academic_year", "period", "term", "term_kind", "order"],
+    "source_identity_field": "source_occurrence_ids",
+    "duplicate_markup_rule": "one academic occurrence may retain multiple source occurrence IDs",
+    "repeated_requirement_rule": "legitimate repetitions remain distinct requirement_occurrence nodes"
+  },
   "fixtures": [
     {
       "name": "media-production-alternatives",

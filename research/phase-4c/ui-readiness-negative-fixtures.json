@@ -1,0 +1,24 @@
+{
+  "schema_version": "phase-4c-ui-readiness-negative-1",
+  "fixtures": [
+    { "category": "executable_without_placement", "expected_error": "Detached occurrence" },
+    { "category": "null_semester_term", "expected_error": "Invalid null term" },
+    { "category": "missing_placement_field", "expected_error": "Missing occurrence placement" },
+    { "category": "duplicate_placement_identity", "expected_error": "Duplicate placement identity" },
+    { "category": "detached_definition", "expected_error": "Detached executable definitions" },
+    { "category": "orphan_definition", "expected_error": "Orphan requirement definitions remain" },
+    { "category": "missing_parent_relationship", "expected_error": "Sibling bundle lacks enclosing any_of" },
+    { "category": "sibling_bundles_without_any_of", "expected_error": "Sibling bundle lacks enclosing any_of" },
+    { "category": "proven_bundle_requires_unresolved", "expected_error": "Proven bundle directly requires unresolved alternative" },
+    { "category": "selection_wording_as_information", "expected_error": "Selection wording classified as informational" },
+    { "category": "liberal_or_open_without_exact_source", "expected_error": "Liberal/open requirement lacks one exact source" },
+    { "category": "condition_without_target", "expected_error": "Condition detached from target" },
+    { "category": "empty_resolved_candidate_group", "expected_error": "Empty resolved candidate group" },
+    { "category": "duplicate_source_markup_multiply_mapped", "expected_error": "multiply mapped" },
+    { "category": "legitimate_reviewed_occurrence_removed", "expected_error": "Reviewed occurrence provenance count changed" },
+    { "category": "term_order_differs_from_evidence", "expected_error": "Term order differs from normalized evidence" },
+    { "category": "legacy_only_academic_meaning", "expected_error": "structured evidence retains every valid catalogue reference" },
+    { "category": "program_specific_ui_reconstruction", "expected_error": "schema permits only generic definition references" },
+    { "category": "substantive_nondeterminism", "expected_error": "substantive generation hash changed" }
+  ]
+}

@@ -1,0 +1,694 @@
+{
+  "schema_version": "phase-4c-ui-readiness-1",
+  "normalized_requirement_occurrences": 7033,
+  "structured_placements": 6903,
+  "definition_references": 6903,
+  "definitions": 6810,
+  "unmapped_occurrences": 0,
+  "multiply_mapped_occurrences": 0,
+  "orphan_definitions": 0,
+  "missing_placements": 0,
+  "missing_placement_fields": {
+    "program_id": 0,
+    "path_key": 0,
+    "academic_year": 0,
+    "term": 0,
+    "order": 0
+  },
+  "executable_requirements_classified_as_informational": 0,
+  "informational_evidence_classified_as_executable": 0,
+  "unresolved_fail_closed_placements": 1210,
+  "conditions": {
+    "total": 179,
+    "attached_evidence": 177,
+    "typed_wrappers": 2,
+    "detached": 0
+  },
+  "reviewed_evidence": {
+    "unique_records": 23,
+    "source_occurrences": 64
+  },
+  "shared_requirement_classification": {
+    "before": {
+      "liberal_informational": 485
+    },
+    "after": {
+      "liberal": {
+        "choose_n": 594
+      },
+      "open": {
+        "choose_n": 411
+      }
+    }
+  },
+  "node_types": {
+    "unresolved": 1250,
+    "course_reference": 6101,
+    "choose_n": 1541,
+    "table_reference": 1559,
+    "any_of": 63,
+    "bundle": 162,
+    "informational": 280,
+    "conditional": 2,
+    "all_of": 69,
+    "selection_scope": 69
+  },
+  "by_owner": {
+    "program:Accounting and Finance": {
+      "definitions": 121,
+      "placements": 130,
+      "unresolved_placements": 28
+    },
+    "program:Aerospace Engineering": {
+      "definitions": 89,
+      "placements": 100,
+      "unresolved_placements": 27
+    },
+    "program:Architectural Science": {
+      "definitions": 59,
+      "placements": 59,
+      "unresolved_placements": 11
+    },
+    "program:Arts and Contemporary Studies": {
+      "definitions": 142,
+      "placements": 146,
+      "unresolved_placements": 23
+    },
+    "program:Biology": {
+      "definitions": 140,
+      "placements": 140,
+      "unresolved_placements": 31
+    },
+    "program:Biomedical Engineering": {
+      "definitions": 69,
+      "placements": 69,
+      "unresolved_placements": 14
+    },
+    "program:Biomedical Sciences": {
+      "definitions": 91,
+      "placements": 91,
+      "unresolved_placements": 14
+    },
+    "program:Business Management": {
+      "definitions": 15,
+      "placements": 15,
+      "unresolved_placements": 2
+    },
+    "program:Business Technology Management": {
+      "definitions": 241,
+      "placements": 247,
+      "unresolved_placements": 50
+    },
+    "program:Chemical Engineering Co-operative Program": {
+      "definitions": 57,
+      "placements": 57,
+      "unresolved_placements": 10
+    },
+    "program:Chemistry": {
+      "definitions": 75,
+      "placements": 75,
+      "unresolved_placements": 13
+    },
+    "program:Child and Youth Care": {
+      "definitions": 185,
+      "placements": 185,
+      "unresolved_placements": 34
+    },
+    "program:Civil Engineering": {
+      "definitions": 98,
+      "placements": 98,
+      "unresolved_placements": 20
+    },
+    "program:Computer Engineering": {
+      "definitions": 105,
+      "placements": 105,
+      "unresolved_placements": 21
+    },
+    "program:Computer Science": {
+      "definitions": 97,
+      "placements": 98,
+      "unresolved_placements": 14
+    },
+    "program:Creative Industries": {
+      "definitions": 61,
+      "placements": 61,
+      "unresolved_placements": 14
+    },
+    "program:Criminology and History Double Major": {
+      "definitions": 88,
+      "placements": 88,
+      "unresolved_placements": 13
+    },
+    "program:Criminology and Politics and Governance Double Major": {
+      "definitions": 42,
+      "placements": 42,
+      "unresolved_placements": 8
+    },
+    "program:Criminology and Sociology Double Major": {
+      "definitions": 45,
+      "placements": 45,
+      "unresolved_placements": 8
+    },
+    "program:Criminology": {
+      "definitions": 77,
+      "placements": 81,
+      "unresolved_placements": 18
+    },
+    "program:Cyber Science": {
+      "definitions": 41,
+      "placements": 41,
+      "unresolved_placements": 5
+    },
+    "program:Disability Studies": {
+      "definitions": 22,
+      "placements": 22,
+      "unresolved_placements": 4
+    },
+    "program:Early Childhood Studies": {
+      "definitions": 212,
+      "placements": 212,
+      "unresolved_placements": 40
+    },
+    "program:Economics and Finance": {
+      "definitions": 157,
+      "placements": 158,
+      "unresolved_placements": 29
+    },
+    "program:Electrical Engineering": {
+      "definitions": 55,
+      "placements": 55,
+      "unresolved_placements": 12
+    },
+    "program:English and History Double Major": {
+      "definitions": 109,
+      "placements": 109,
+      "unresolved_placements": 13
+    },
+    "program:English and Philosophy Double Major": {
+      "definitions": 91,
+      "placements": 91,
+      "unresolved_placements": 13
+    },
+    "program:English": {
+      "definitions": 96,
+      "placements": 96,
+      "unresolved_placements": 14
+    },
+    "program:Environmental and Urban Sustainability": {
+      "definitions": 135,
+      "placements": 151,
+      "unresolved_placements": 32
+    },
+    "program:Fashion": {
+      "definitions": 43,
+      "placements": 43,
+      "unresolved_placements": 11
+    },
+    "program:Financial Mathematics": {
+      "definitions": 48,
+      "placements": 48,
+      "unresolved_placements": 8
+    },
+    "program:Geographic Analysis": {
+      "definitions": 57,
+      "placements": 57,
+      "unresolved_placements": 11
+    },
+    "program:Graphic Communications Management": {
+      "definitions": 55,
+      "placements": 55,
+      "unresolved_placements": 9
+    },
+    "program:Health Administration": {
+      "definitions": 21,
+      "placements": 21,
+      "unresolved_placements": 2
+    },
+    "program:History and Philosophy Double Major": {
+      "definitions": 109,
+      "placements": 109,
+      "unresolved_placements": 14
+    },
+    "program:History and Politics and Governance Double Major": {
+      "definitions": 85,
+      "placements": 85,
+      "unresolved_placements": 13
+    },
+    "program:History and Sociology Double Major": {
+      "definitions": 90,
+      "placements": 90,
+      "unresolved_placements": 13
+    },
+    "program:History": {
+      "definitions": 155,
+      "placements": 155,
+      "unresolved_placements": 21
+    },
+    "program:Hospitality and Tourism Management": {
+      "definitions": 138,
+      "placements": 144,
+      "unresolved_placements": 27
+    },
+    "program:Image Arts": {
+      "definitions": 143,
+      "placements": 143,
+      "unresolved_placements": 22
+    },
+    "program:Industrial Engineering": {
+      "definitions": 69,
+      "placements": 69,
+      "unresolved_placements": 17
+    },
+    "program:Interior Design": {
+      "definitions": 15,
+      "placements": 15,
+      "unresolved_placements": 8
+    },
+    "program:Journalism": {
+      "definitions": 32,
+      "placements": 32,
+      "unresolved_placements": 4
+    },
+    "program:Language and Intercultural Relations": {
+      "definitions": 189,
+      "placements": 193,
+      "unresolved_placements": 28
+    },
+    "program:Mathematics and Its Applications": {
+      "definitions": 112,
+      "placements": 116,
+      "unresolved_placements": 18
+    },
+    "program:Mechanical Engineering": {
+      "definitions": 108,
+      "placements": 115,
+      "unresolved_placements": 23
+    },
+    "program:Mechatronics Engineering": {
+      "definitions": 67,
+      "placements": 67,
+      "unresolved_placements": 13
+    },
+    "program:Media Production": {
+      "definitions": 129,
+      "placements": 132,
+      "unresolved_placements": 19
+    },
+    "program:Medical Physics": {
+      "definitions": 92,
+      "placements": 92,
+      "unresolved_placements": 19
+    },
+    "program:Midwifery": {
+      "definitions": 198,
+      "placements": 198,
+      "unresolved_placements": 28
+    },
+    "program:New Media": {
+      "definitions": 132,
+      "placements": 132,
+      "unresolved_placements": 18
+    },
+    "program:Nursing - Advanced Entry Program": {
+      "definitions": 23,
+      "placements": 23,
+      "unresolved_placements": 4
+    },
+    "program:Nursing - Collaborative Program": {
+      "definitions": 43,
+      "placements": 43,
+      "unresolved_placements": 7
+    },
+    "program:Nursing - Post-Diploma Degree Completion": {
+      "definitions": 46,
+      "placements": 46,
+      "unresolved_placements": 8
+    },
+    "program:Nutrition and Food": {
+      "definitions": 51,
+      "placements": 51,
+      "unresolved_placements": 10
+    },
+    "program:Occupational Health and Safety": {
+      "definitions": 160,
+      "placements": 162,
+      "unresolved_placements": 26
+    },
+    "program:Performance: Acting/Dance/Design and Production": {
+      "definitions": 197,
+      "placements": 197,
+      "unresolved_placements": 34
+    },
+    "program:Philosophy": {
+      "definitions": 108,
+      "placements": 108,
+      "unresolved_placements": 18
+    },
+    "program:Politics and Governance and Sociology Double Major": {
+      "definitions": 44,
+      "placements": 44,
+      "unresolved_placements": 9
+    },
+    "program:Politics and Governance": {
+      "definitions": 37,
+      "placements": 37,
+      "unresolved_placements": 5
+    },
+    "program:Professional Communication": {
+      "definitions": 126,
+      "placements": 126,
+      "unresolved_placements": 28
+    },
+    "program:Professional Music": {
+      "definitions": 61,
+      "placements": 61,
+      "unresolved_placements": 13
+    },
+    "program:Psychology": {
+      "definitions": 59,
+      "placements": 59,
+      "unresolved_placements": 12
+    },
+    "program:Public Administration and Governance": {
+      "definitions": 124,
+      "placements": 124,
+      "unresolved_placements": 16
+    },
+    "program:Public Health": {
+      "definitions": 218,
+      "placements": 223,
+      "unresolved_placements": 40
+    },
+    "program:Retail Management": {
+      "definitions": 128,
+      "placements": 130,
+      "unresolved_placements": 24
+    },
+    "program:Social Work": {
+      "definitions": 73,
+      "placements": 73,
+      "unresolved_placements": 9
+    },
+    "program:Sociology": {
+      "definitions": 69,
+      "placements": 70,
+      "unresolved_placements": 12
+    },
+    "program:Sport Media": {
+      "definitions": 90,
+      "placements": 90,
+      "unresolved_placements": 15
+    },
+    "program:Undeclared Arts (First Year Studies Only)": {
+      "definitions": 8,
+      "placements": 8,
+      "unresolved_placements": 3
+    },
+    "program:Undeclared Engineering (First Year Studies Only)": {
+      "definitions": 40,
+      "placements": 47,
+      "unresolved_placements": 4
+    },
+    "program:Urban and Regional Planning": {
+      "definitions": 203,
+      "placements": 203,
+      "unresolved_placements": 32
+    },
+    "minor:Accounting": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Biology": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Biomedical Sciences": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Black Studies": {
+      "groups": 3,
+      "conditions": 1
+    },
+    "minor:Business Essentials": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Caribbean Studies": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Chemistry": {
+      "groups": 1,
+      "conditions": 0
+    },
+    "minor:Child and Youth Services": {
+      "groups": 2,
+      "conditions": 1
+    },
+    "minor:Communication Design Minor (opens in new window)": {
+      "groups": 4,
+      "conditions": 2
+    },
+    "minor:Computer Science Minor (opens in new window)": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Corporate Strategy and Communications": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Criminology": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Curatorial Studies": {
+      "groups": 2,
+      "conditions": 1
+    },
+    "minor:Cyber Studies Minor (opens in new window)": {
+      "groups": 6,
+      "conditions": 1
+    },
+    "minor:Disability Studies": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:eBusiness": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Economics": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:English": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Entrepreneurship and Innovation": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Environmental and Urban Sustainability": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Environmental Health": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Ethics": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Events and Live Entertainment Management": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Family Supports and Community Practice": {
+      "groups": 2,
+      "conditions": 1
+    },
+    "minor:Fashion Studies": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Film (Cinema) Studies": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Finance": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Food, Culture and Society": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:French": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Geographic Analysis": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Geography": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Global Management": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Global Narratives": {
+      "groups": 3,
+      "conditions": 2
+    },
+    "minor:Global Politics and Development": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Health Services Management": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:History": {
+      "groups": 3,
+      "conditions": 3
+    },
+    "minor:Human Resources Management": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Indigenous Thought": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Information Technology Management": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Innovation and Zone Learning": {
+      "groups": 3,
+      "conditions": 1
+    },
+    "minor:Labour and Employment Relations": {
+      "groups": 3,
+      "conditions": 1
+    },
+    "minor:Law": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:LGBTQ2S+ Studies": {
+      "groups": 2,
+      "conditions": 2
+    },
+    "minor:Marketing": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Mathematics": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Middle East and North Africa (MENA) Studies": {
+      "groups": 3,
+      "conditions": 1
+    },
+    "minor:Music and Culture": {
+      "groups": 3,
+      "conditions": 1
+    },
+    "minor:News Studies": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Nonprofit and Voluntary Sector Management": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Occupational Health and Safety": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Organizational Leadership": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Performance": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Philosophy": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Photography Media Arts": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Physics": {
+      "groups": 3,
+      "conditions": 1
+    },
+    "minor:Politics": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Professional Communication": {
+      "groups": 2,
+      "conditions": 1
+    },
+    "minor:Psychology": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Public Administration": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Public Health": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Public Relations": {
+      "groups": 4,
+      "conditions": 3
+    },
+    "minor:Real Estate Management": {
+      "groups": 3,
+      "conditions": 1
+    },
+    "minor:Retail and Services Management": {
+      "groups": 3,
+      "conditions": 0
+    },
+    "minor:Sales Management and Service Quality": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Social Innovation": {
+      "groups": 2,
+      "conditions": 1
+    },
+    "minor:Sociology": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Spanish": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Tourism": {
+      "groups": 2,
+      "conditions": 0
+    },
+    "minor:Visual Studies": {
+      "groups": 2,
+      "conditions": 0
+    }
+  }
+}
