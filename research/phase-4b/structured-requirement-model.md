@@ -138,6 +138,14 @@ Graph validation uses depth-first color states and rejects back edges. Feasibili
 
 The correction does not change the six original Phase 4B fixtures or the 23-record evidence classification: complete Media bundles remain intact; exact-table URLs remain exact; the stale 2021–2022 Media link remains unresolved and fail-closed; “SOC 411 or equivalent” remains partially proven with its equivalency unresolved; and existing `all_of`, `any_of`, `bundle`, conditional, and informational semantics remain unchanged.
 
+### Narrow unresolved evidence
+
+An `unresolved` node represents only the smallest unsupported subexpression. It must retain exact raw wording, source URL, provenance, a narrow diagnostic, `validation.status: unresolved`, and visible fail-closed behavior. A known course, exact table, complete choice list, structural heading, or attached condition cannot remain hidden solely inside broad unresolved text.
+
+Known structure wraps narrow uncertainty. For example, a known course “or equivalent” is an `any_of` whose known course branch remains usable and whose unidentified equivalent is the unresolved leaf. A complete catalogue range is a `choose_n` with exact known candidates and only catalogue-absent boundary/reference leaves retained as unavailable evidence. Manual but structurally understood rules use `manual_condition` or `conditional`; non-obligatory headings and curriculum context use `informational`.
+
+Repeated unresolved evidence is not copied into independent user warnings. A future generic renderer groups warnings by owner, exact source URL, exact wording, and diagnostic while preserving every node ID and source occurrence in provenance. The Phase 4C inventory and validator enforce this presentation identity without changing planner UI behavior.
+
 Phase 4C publishes this schema beside the unchanged flat compatibility representation. Phase 4D UI work has not begun, so no planner/runtime behavior consumes the new hierarchy yet.
 
 ## Engineering decisions versus official facts

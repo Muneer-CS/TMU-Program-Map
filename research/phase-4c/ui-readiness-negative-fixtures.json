@@ -20,6 +20,15 @@
     { "category": "legacy_only_academic_meaning", "expected_error": "structured evidence retains every valid catalogue reference" },
     { "category": "choice_list_degraded_to_fixed_siblings", "expected_error": "Choice list degraded into fixed course siblings" },
     { "category": "program_specific_ui_reconstruction", "expected_error": "schema permits only generic definition references" },
-    { "category": "substantive_nondeterminism", "expected_error": "substantive generation hash changed" }
+    { "category": "substantive_nondeterminism", "expected_error": "substantive generation hash changed" },
+    { "category": "known_course_trapped_in_unresolved", "expected_error": "Broad unresolved node contains known catalogue course" },
+    { "category": "known_table_trapped_in_unresolved", "expected_error": "Broad unresolved node contains exact known table" },
+    { "category": "unresolved_without_diagnostic", "expected_error": "Unresolved node lacks a narrow diagnostic" },
+    { "category": "detached_manual_condition", "expected_error": "Condition detached from target" },
+    { "category": "recognized_selection_left_unresolved", "expected_error": "Recognized selection wording left unresolved without justification" },
+    { "category": "broad_requirement_instead_of_narrow_child", "expected_error": "Entire requirement remains unresolved" },
+    { "category": "known_branch_blocked_by_unknown_branch", "expected_error": "Known alternative branch blocked" },
+    { "category": "empty_term_after_classification", "expected_error": "Empty composite node" },
+    { "category": "duplicate_markup_warning", "expected_error": "warnings group by stable evidence signature" }
   ]
 }

@@ -1,13 +1,19 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { academicTableReferences } from "../../app/academic-table-resolution.mjs";
 import { validateSelectionScope } from "./selection_scope_validation.mjs";
 
-const nodeTypes = new Set(["all_of", "any_of", "bundle", "choose_n", "selection_scope", "requirement_occurrence", "course_reference", "table_reference", "conditional", "informational", "obsolete_or_replaced", "unresolved"]);
+const nodeTypes = new Set(["all_of", "any_of", "bundle", "choose_n", "selection_scope", "requirement_occurrence", "course_reference", "table_reference", "conditional", "manual_condition", "informational", "obsolete_or_replaced", "unresolved"]);
 const conditionPattern = /admitted|students? in|program|co-?op|if not|not previously taken|only|cannot|may count|may be used|prerequisite|antirequisite/i;
 const coursePattern = /\b[A-Z]{2,4} (?:\d{3}|\d{2}[A-Z](?:\/[A-Z])?)\b/g;
 const countWords = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
 const selectionMeaningPattern = /\b(?:choose|select|complete|must take|required|course from|courses from|elective|liberal studies)\b/i;
+const unresolvedResolutions = JSON.parse(readFileSync(new URL("../phase-4c/unresolved-reviewed-resolutions.json", import.meta.url), "utf8")).records;
+
+function exactEvidenceResolution(sourceUrl, rawText) {
+  return unresolvedResolutions.find((record) => record.program_url === sourceUrl && record.raw_texts.includes(rawText)) ?? null;
+}
 
 function slug(value) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 56) || "requirement";
@@ -32,13 +38,46 @@ function validation(status = "proven", diagnostic = null) {
 }
 
 function statedCount(text, fallback = 1) {
-  const match = text.match(/\b(one|two|three|four|five|six|seven|eight|\d+)\s*(?:\(\d+\))?\s+(?:course|elective|selection)/i);
+  const match = text.match(/\b(one|two|three|four|five|six|seven|eight|\d+)\s*(?:\(\d+\))?\s+(?:(?:course|elective|selection)s?\b|of\b)/i);
   if (!match) return fallback;
   return countWords[match[1].toLowerCase()] ?? Number(match[1]);
 }
 
 function exactCourseCodes(text) {
   return [...new Set(text.match(coursePattern) ?? [])];
+}
+
+function catalogueRangeCodes(text, catalogueCodes) {
+  const match = text.match(/\bAny(?:\s+(?:one|two|three|four|five|six|seven|eight|\d+))?\s+([A-Z]{2,4})\s+courses?\s+numbered\s+between\s+\1\s+(\d{3})\s+and\s+\1\s+(\d{3})\b/i);
+  if (!match) return [];
+  const prefix = match[1].toUpperCase();
+  const minimum = Number(match[2]);
+  const maximum = Number(match[3]);
+  return [...catalogueCodes].filter((code) => {
+    const candidate = code.match(/^([A-Z]{2,4}) (\d{3})$/);
+    return candidate && candidate[1] === prefix && Number(candidate[2]) >= minimum && Number(candidate[2]) <= maximum;
+  }).sort();
+}
+
+const structuralHeadingPattern = /^(?:(?:\d+(?:st|nd|rd|th) Semester\s+)?REQUIRED\s*:|REQUIRED GROUP\s+\d+\s*:|(?:Aircraft|Avionics|Spacecraft) Stream (?:Required|Core Elective)\s*:|CORE ELECTIVE\s*:?|CORE ELECTIVE\s*[*†¶]*\s*:\s*(?:Two|Three)(?:\s*\(\d+\))? courses? (?:total )?as (?:follows|described below):)$/i;
+const curriculumContextPattern = /^(?:\d+(?:st|nd|rd|th) Semester \(Offered|(?:\d+(?:st|nd|rd|th) Semester\s+)?(?:First offered|Last offered|Revised curriculum)|Full-Time,|Common to |Curriculum variations|Chemical Engineering Co-operative Program$|Revised WKT sequence|The first three years of the program provide students with a common foundation|(?:NOTE\s*:\s*)?All required courses .* prerequisites? to all required courses|Some courses have .* prerequisites|(?:NOTE\s*:\s*)?Students after the 6th semester have options|Note: Students after the 6th semester have options|¶ Not every Core Elective course will be offered|\*Required for application to dietetic practical training programs|All program transfers will be considered)/i;
+const standaloneManualConditionPattern = /(?:maximum of (?:four|nine) liberal studies HST courses may be substituted|Course selection may not include|Timetabling Flexibility:|successfully complete (?:a minimum of )?three work terms in order to graduate|normally enrol in the Required Group 1 course during the term of their placement|must be successfully completed in order to be eligible to begin the co-op placements|Not available if taken as a Core Elective)/i;
+
+function manualConditionNode(block, identity, sourceUrl, catalogueCodes) {
+  const codes = exactCourseCodes(block.text);
+  const range = block.text.match(/\b([A-Z]{2,4})\s+courses?\s+between\s+\1\s+(\d{3})\s+and\s+\1\s+(\d{3})\b/i);
+  return {
+    id: stableRequirementId("manual-condition", identity, block.text), type: "manual_condition", raw_text: block.text,
+    diagnostic: "The official relationship is known, but satisfaction requires student or cross-term context not evaluated in Phase 4C.",
+    condition_classification: { category: "manual_conditional_but_structurally_known", execution: "manual" },
+    context_resolution: "manual_until_phase_4d",
+    ...(codes.length ? {
+      referenced_course_codes: codes.filter((code) => catalogueCodes.has(code)),
+      unresolved_course_references: codes.filter((code) => !catalogueCodes.has(code)),
+    } : {}),
+    ...(range ? { course_range: { subject: range[1].toUpperCase(), minimum: Number(range[2]), maximum: Number(range[3]), relation: "excluded" } } : {}),
+    provenance: provenance(sourceUrl, identity, "manual_condition"), validation: validation("partially_proven", "Manual context is required."),
+  };
 }
 
 function sharedRequirementKey(text) {
@@ -91,6 +130,48 @@ function courseNode(code, identity, sourceUrl, catalogueCodes) {
 }
 
 function blockNode(block, identity, sourceUrl, tableSources, sharedSources, catalogueCodes) {
+  const evidenceResolution = exactEvidenceResolution(sourceUrl, block.text);
+  if (evidenceResolution?.resolution_type === "conditional_course") {
+    const course = courseNode(evidenceResolution.course_code, [evidenceResolution.id, evidenceResolution.course_code], sourceUrl, catalogueCodes);
+    return {
+      id: evidenceResolution.id, type: "conditional", raw_text: block.text,
+      predicate: { context_key: "program_path", operator: "contains", value: "co-op" }, context_resolution: "manual_until_phase_4d",
+      diagnostic: evidenceResolution.diagnostic, provenance: provenance(evidenceResolution.evidence_url, evidenceResolution.id, "reviewed"),
+      validation: validation(), children: [course],
+    };
+  }
+  if (["manual_alternative_table", "manual_selection_constraint"].includes(evidenceResolution?.resolution_type)) return {
+    id: stableRequirementId(evidenceResolution.id, identity), type: "manual_condition", raw_text: block.text,
+    diagnostic: evidenceResolution.diagnostic,
+    condition_classification: { category: evidenceResolution.resolution_type === "manual_selection_constraint" ? "fully_structured_deferred" : "partially_resolved", execution: "deferred_to_phase_4d" },
+    condition_target_kind: evidenceResolution.resolution_type === "manual_alternative_table" ? "open_elective" : "term",
+    context_resolution: "manual_until_phase_4d", exact_table_urls: [evidenceResolution.table_url],
+    ...(evidenceResolution.constraint ? { constraint: evidenceResolution.constraint } : {}),
+    provenance: provenance(evidenceResolution.evidence_url, evidenceResolution.id, "reviewed"), validation: validation("partially_proven", evidenceResolution.diagnostic),
+  };
+  if (evidenceResolution?.resolution_type === "table_group_all_of") return {
+    id: evidenceResolution.id, type: "all_of", raw_text: block.text,
+    provenance: provenance(evidenceResolution.evidence_url, evidenceResolution.id, "reviewed"), validation: validation(),
+    children: evidenceResolution.groups.map((group) => {
+      const choice = tableChoice(`One course from ${group}`, [evidenceResolution.table_url], [evidenceResolution.id, group], sourceUrl);
+      choice.children[0].selection_filter = { group_label: group };
+      return choice;
+    }),
+  };
+  if (evidenceResolution?.resolution_type === "exact_table_option") return tableChoice(block.text, [evidenceResolution.table_url], [evidenceResolution.id, identity], sourceUrl);
+  const embeddedSelectionIndex = block.text.search(/\s(?=(?:CORE ELECTIVES?|OPEN ELECTIVES?|LIBERAL STUDIES|LOWER LIBERAL STUDIES|UPPER LIBERAL STUDIES)\s*[*†¶]*\s*:)/i);
+  if (embeddedSelectionIndex > 0 && standaloneManualConditionPattern.test(block.text.slice(0, embeddedSelectionIndex))) {
+    const conditionText = block.text.slice(0, embeddedSelectionIndex).trim();
+    const selectionText = block.text.slice(embeddedSelectionIndex).trim();
+    const selection = blockNode({ ...block, text: selectionText }, [identity, "embedded-selection", selectionText], sourceUrl, tableSources, sharedSources, catalogueCodes);
+    const condition = manualConditionNode({ text: conditionText, links: [] }, [identity, "attached-condition", conditionText], sourceUrl, catalogueCodes);
+    condition.condition_attachment = { target_definition_id: selection.id, context_status: condition.condition_classification.execution };
+    return {
+      id: stableRequirementId("all-of", identity, conditionText, selectionText), type: "all_of", raw_text: block.text,
+      provenance: provenance(sourceUrl, identity), validation: validation("partially_proven", "The selection is exact and its manual condition remains attached."),
+      children: [selection, condition],
+    };
+  }
   if (/^CORE ELECTIVES?\s*\/\s*OPEN ELECTIVES?\s*[*†¶]*\s*:/i.test(block.text)) {
     const followingHeading = block.text.slice(1).search(/\sCORE ELECTIVES?\s*[*†¶]*\s*:/i);
     if (followingHeading >= 0) {
@@ -138,6 +219,7 @@ function blockNode(block, identity, sourceUrl, tableSources, sharedSources, cata
   const shared = sharedKey ? [sharedSources[sharedKey]] : [];
   const urls = [...new Set([...tableUrls, ...shared].filter(Boolean))];
   const codes = exactCourseCodes(block.text);
+  if (standaloneManualConditionPattern.test(block.text.trim()) && tableUrls.length === 0) return manualConditionNode(block, identity, sourceUrl, catalogueCodes);
   if (urls.length && codes.length) {
     return {
       id: stableRequirementId("all-of", identity, block.text, urls, codes), type: "all_of", raw_text: block.text,
@@ -166,6 +248,18 @@ function blockNode(block, identity, sourceUrl, tableSources, sharedSources, cata
 
   const conditional = conditionPattern.test(block.text);
   const unresolvedSelection = selectionMeaningPattern.test(block.text);
+  if (structuralHeadingPattern.test(block.text.trim())) return {
+    id: stableRequirementId("structural-heading", identity, block.text), type: "informational", raw_text: block.text,
+    informational_purpose: "structural_heading",
+    provenance: provenance(sourceUrl, identity, "structural_heading"), validation: validation(),
+  };
+  if (curriculumContextPattern.test(block.text.trim())) return {
+    id: stableRequirementId("curriculum-context", identity, block.text), type: "informational", raw_text: block.text,
+    informational_purpose: "curriculum_context",
+    ...(conditional ? { condition_classification: conditionClassification(block.text) } : {}),
+    provenance: provenance(sourceUrl, identity, "curriculum_context"), validation: validation(),
+  };
+  if (standaloneManualConditionPattern.test(block.text.trim())) return manualConditionNode(block, identity, sourceUrl, catalogueCodes);
   return {
     id: stableRequirementId(conditional ? "unresolved-condition" : unresolvedSelection ? "unresolved-selection" : "information", identity, block.text),
     type: conditional || unresolvedSelection ? "unresolved" : "informational",
@@ -444,12 +538,12 @@ function alternativeSegment(blocks, rawHeading) {
   return { start, end };
 }
 
-function explicitCourseChoiceSegment(blocks, start) {
+function explicitCourseChoiceSegment(blocks, start, catalogueCodes, sourceUrl, tableSources) {
   const heading = blocks[start]?.text?.trim() ?? "";
   const explicitLiberal = /^(?:LIBERAL STUDIES|LOWER LIBERAL STUDIES|UPPER LIBERAL STUDIES)\s*[*†¶]*\s*:\s*One course from the following:?$/i.test(heading);
   const namedGroup = /^(?:(?:CORE|PROFESSIONAL|PROFESSIONALLY-RELATED|STREAM) ELECTIVES?|REQUIRED(?:\s*:\s*CORE ELECTIVE| GROUP(?:\s+(?:\d+|[IVX]+|PRACTICUM))?)|REQUIRED SCIENCE GROUP|ELECTIVES?(?:\s+GROUP\s+\d+)?)\b[^:]*:/i.test(heading);
   const bareGroup = /^(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s*(?:\(\d+\))?\s+(?:course|courses|of)\b/i.test(heading);
-  const explicitGroup = (namedGroup || bareGroup) && /\bfollowing\b/i.test(heading);
+  const explicitGroup = (namedGroup || bareGroup) && (/\bfollowing\b/i.test(heading) || /\bone of\s*:\s*$/i.test(heading));
   if (!explicitLiberal && !explicitGroup) return null;
   const optionIndexes = [];
   let end = start + 1;
@@ -458,7 +552,10 @@ function explicitCourseChoiceSegment(blocks, start) {
     if (/^(?:OPEN ELECTIVES?|CORE ELECTIVES?|LIBERAL STUDIES|UPPER LIBERAL STUDIES|LOWER LIBERAL STUDIES|REQUIRED(?: GROUP\s+\w+)?|[A-Za-z][A-Za-z ]+ (?:Stream )?(?:Required|Core Elective))\s*[*†¶]*\s*:/i.test(text)) break;
     if (/^(?:One course from the following|OR|AND):?$/i.test(text)) break;
     const codes = exactCourseCodes(text);
-    if (codes.length !== 1) break;
+    const rangeCodes = catalogueRangeCodes(text, catalogueCodes);
+    const resolution = exactEvidenceResolution(sourceUrl, text);
+    const resolvedTableOption = resolution?.resolution_type === "exact_table_option" && tableSources.has(resolution.table_url);
+    if (codes.length !== 1 && rangeCodes.length === 0 && !resolvedTableOption) break;
     optionIndexes.push(end);
   }
   return optionIndexes.length ? { start, end, optionIndexes } : null;
@@ -475,11 +572,13 @@ function explicitCourseChoice(blocks, segment, identity, sourceUrl, tableSources
     selection: { minimum: count, maximum: count, distinct: true, reuse_scope: stableRequirementId("scope", identity) },
     provenance: provenance(sourceUrl, identity),
     validation: validation(),
-    children: segment.optionIndexes.map((index, optionOrdinal) => {
+    children: segment.optionIndexes.flatMap((index, optionOrdinal) => {
       const block = blocks[index];
+      const rangeCodes = catalogueRangeCodes(block.text, catalogueCodes);
+      if (rangeCodes.length) return rangeCodes.map((code) => courseNode(code, [nodeId, optionOrdinal, block.text, code], sourceUrl, catalogueCodes));
       const child = blockNode(block, [nodeId, optionOrdinal, block.text], sourceUrl, tableSources, sharedSources, catalogueCodes);
-      if (child.type !== "all_of") return child;
-      return { ...child, id: stableRequirementId("bundle", child.id), type: "bundle" };
+      if (child.type !== "all_of") return [child];
+      return [{ ...child, id: stableRequirementId("bundle", child.id), type: "bundle" }];
     }),
   };
   if (conditionPattern.test(heading)) {
@@ -487,6 +586,132 @@ function explicitCourseChoice(blocks, segment, identity, sourceUrl, tableSources
     node.condition_attachment = { target_definition_id: node.id, context_status: node.condition_classification.execution };
   }
   return node;
+}
+
+function explicitOptionSegment(blocks, start) {
+  const heading = blocks[start]?.text?.trim() ?? "";
+  if (!/^REQUIRED GROUP\s+\w+\s*[*†¶]*\s*:.*(?:\boptions?\b|continue with the options)/i.test(heading)) return null;
+  const optionIndexes = [];
+  let end = start + 1;
+  for (; end < blocks.length; end += 1) {
+    const text = blocks[end].text.trim();
+    if (optionIndexes.length && /^(?:OPEN ELECTIVES?|CORE ELECTIVES?|LIBERAL STUDIES|UPPER LIBERAL STUDIES|LOWER LIBERAL STUDIES|REQUIRED GROUP\s+[2-9IVX])\s*[*†¶]*\s*:/i.test(text)) break;
+    if (/^Option\s+\d+\s*:/i.test(text)) optionIndexes.push(end);
+  }
+  return optionIndexes.length >= 2 ? { start, end, optionIndexes } : null;
+}
+
+function explicitOptionChoice(blocks, segment, identity, sourceUrl, tableSources, sharedSources, catalogueCodes) {
+  const heading = blocks[segment.start].text;
+  const rootId = stableRequirementId("any-of", identity, heading, segment.optionIndexes.map((index) => blocks[index].text));
+  const bundles = segment.optionIndexes.map((optionIndex, ordinal) => {
+    const optionHeading = blocks[optionIndex].text;
+    const optionEnd = segment.optionIndexes[ordinal + 1] ?? segment.end;
+    const optionChildren = [];
+    for (let index = optionIndex + 1; index < optionEnd; index += 1) {
+      const block = blocks[index];
+      const codes = exactCourseCodes(block.text);
+      const urls = academicTableReferences(block.text, block.links ?? []).filter((url) => tableSources.has(url));
+      if (codes.length === 1 || urls.length) optionChildren.push(blockNode(block, [rootId, ordinal, index, block.text], sourceUrl, tableSources, sharedSources, catalogueCodes));
+    }
+    const count = statedCount(optionHeading, 0);
+    const children = count > 0 && optionChildren.length
+      ? [{
+        id: stableRequirementId("choose", rootId, ordinal, optionHeading), type: "choose_n", raw_text: optionHeading,
+        selection: { minimum: count, maximum: count, distinct: true, reuse_scope: stableRequirementId("scope", rootId, ordinal) },
+        provenance: provenance(sourceUrl, [identity, optionHeading]),
+        validation: validation(optionChildren.some((child) => child.type === "unresolved") ? "partially_proven" : "proven"), children: optionChildren,
+      }]
+      : optionChildren;
+    return {
+      id: stableRequirementId("bundle", rootId, ordinal, optionHeading), type: "bundle", raw_text: optionHeading,
+      option_key: normalizedHeading(optionHeading.replace(/^Option\s+\d+\s*:\s*/i, "")),
+      provenance: provenance(sourceUrl, [identity, optionHeading]),
+      validation: validation(children.some((child) => child.validation?.status !== "proven") ? "partially_proven" : "proven"), children,
+    };
+  }).filter((bundle) => bundle.children.length);
+  return {
+    id: rootId, type: "any_of", raw_text: heading,
+    ...(/continue with the options/i.test(heading) ? { continuation: { prior_term: 5, match_by: "option_key", context_resolution: "deferred_to_phase_4d" } } : {}),
+    provenance: provenance(sourceUrl, identity),
+    validation: validation(bundles.some((bundle) => bundle.validation.status !== "proven") ? "partially_proven" : "proven"), children: bundles,
+  };
+}
+
+function labeledAlternativeSegment(blocks, start) {
+  const heading = blocks[start]?.text?.trim() ?? "";
+  let mode = null;
+  if (/one of the following Streams/i.test(heading) || /courses from ONE of the Streams listed below/i.test(heading) || /same stream started.*Streams below/i.test(heading)) mode = "stream";
+  else if (/based on student's program/i.test(heading)) mode = "program";
+  else if (/one of the nine programs of study/i.test(heading)) mode = "program_list";
+  if (!mode) return null;
+  const isLabel = (text) => mode === "stream"
+    ? /^[A-Za-z][A-Za-z ]+ Stream\s*:?$/.test(text)
+    : mode === "program" ? /^Performance:\s+.+ students:\s*$/.test(text) : /^(?:Aerospace|Biomedical|Chemical|Civil|Computer and Electrical|Industrial, Mechanical, and Mechatronics)$/.test(text);
+  const labels = [];
+  const embedded = heading.match(/\.\s*([A-Za-z][A-Za-z ]+ Stream):\s*$/);
+  if (embedded) labels.push({ index: start, label: embedded[1] });
+  let end = start + 1;
+  for (; end < blocks.length; end += 1) {
+    const text = blocks[end].text.trim();
+    if (/^(?:OPEN ELECTIVES?|CORE ELECTIVES?|LIBERAL STUDIES|UPPER LIBERAL STUDIES|LOWER LIBERAL STUDIES|REQUIRED(?: GROUP\s+\w+)?)\s*[*†¶]*\s*:/i.test(text)) break;
+    if (labels.length && /^(?:\*|†|NOTE|Note:|All required courses|For information)/.test(text) && exactCourseCodes(text).length !== 1) break;
+    if (isLabel(text)) labels.push({ index: end, label: text.replace(/:\s*$/, "") });
+  }
+  return labels.length >= 2 ? { start, end, labels, mode } : null;
+}
+
+function labeledAlternativeChoice(blocks, segment, identity, sourceUrl, catalogueCodes) {
+  const heading = blocks[segment.start].text;
+  const rootId = stableRequirementId("any-of", identity, heading, segment.labels.map((item) => item.label));
+  const bundles = segment.labels.map((label, ordinal) => {
+    const contentStart = label.index === segment.start ? segment.start + 1 : label.index + 1;
+    const contentEnd = segment.labels[ordinal + 1]?.index ?? segment.end;
+    const children = [];
+    for (let index = contentStart; index < contentEnd; index += 1) {
+      const codes = exactCourseCodes(blocks[index].text);
+      if (codes.length === 1) children.push(courseNode(codes[0], [rootId, ordinal, index, codes[0]], sourceUrl, catalogueCodes));
+    }
+    return {
+      id: stableRequirementId("bundle", rootId, ordinal, label.label), type: "bundle", raw_text: label.label,
+      option_key: normalizedHeading(label.label), provenance: provenance(sourceUrl, [identity, label.label]), validation: validation(), children,
+    };
+  }).filter((bundle) => bundle.children.length);
+  return {
+    id: rootId, type: "any_of", raw_text: heading,
+    selection_context: { kind: segment.mode === "stream" ? "selected_stream" : "program_path", resolution: "manual_until_phase_4d" },
+    ...(/continue|same stream started/i.test(heading) ? { continuation: { prior_term: 7, match_by: "option_key", context_resolution: "deferred_to_phase_4d" } } : {}),
+    provenance: provenance(sourceUrl, identity), validation: validation(), children: bundles,
+  };
+}
+
+function contextualCourseChoiceSegment(blocks, start) {
+  const heading = blocks[start]?.text?.trim() ?? "";
+  if (!/^REQUIRED GROUP\s+\w+.*(?:Capstone Design Project from their selected stream|continue with the Capstone Design Project)/i.test(heading)) return null;
+  const optionIndexes = [];
+  let end = start + 1;
+  for (; end < blocks.length; end += 1) {
+    const text = blocks[end].text.trim();
+    if (/^(?:OPEN ELECTIVES?|CORE ELECTIVES?|LIBERAL STUDIES|REQUIRED(?: GROUP\s+\w+)?)\s*[*†¶]*\s*:/i.test(text)) break;
+    if (exactCourseCodes(text).length !== 1) break;
+    optionIndexes.push(end);
+  }
+  return optionIndexes.length >= 2 ? { start, end, optionIndexes } : null;
+}
+
+function contextualCourseChoice(blocks, segment, identity, sourceUrl, catalogueCodes) {
+  const heading = blocks[segment.start].text;
+  return {
+    id: stableRequirementId("any-of", identity, heading), type: "any_of", raw_text: heading,
+    selection_context: { kind: "selected_stream", resolution: "manual_until_phase_4d" },
+    ...(/continue/i.test(heading) ? { continuation: { prior_term: 7, match_by: "course_code", context_resolution: "deferred_to_phase_4d" } } : {}),
+    provenance: provenance(sourceUrl, identity), validation: validation(),
+    children: segment.optionIndexes.map((index) => {
+      const code = exactCourseCodes(blocks[index].text)[0];
+      const course = courseNode(code, [identity, index, code], sourceUrl, catalogueCodes);
+      return { id: stableRequirementId("bundle", course.id), type: "bundle", raw_text: blocks[index].text, provenance: course.provenance, validation: course.validation, children: [course] };
+    }),
+  };
 }
 
 function makeOccurrence(program, sequence, term, termKind, order, definition, sourceOccurrenceIds) {
@@ -617,7 +842,43 @@ export function buildProgramStructuredRequirements(program, {
 
       for (const [index, block] of container.blocks.entries()) {
         if (consumed.has(index)) continue;
-        const explicitSegment = explicitCourseChoiceSegment(container.blocks, index);
+        const labeledSegment = labeledAlternativeSegment(container.blocks, index);
+        if (labeledSegment) {
+          const definition = labeledAlternativeChoice(container.blocks, labeledSegment, [program.id, sequence.id, sequence.period, container.term, block.text], program.source, catalogueCodes);
+          const ids = sourceIds.slice(labeledSegment.start, labeledSegment.end);
+          ids.forEach((id) => mappedSourceOccurrenceIds.add(id));
+          for (let item = labeledSegment.start + 1; item < labeledSegment.end; item += 1) consumed.add(item);
+          addDefinition(definition);
+          termNode.children.push(makeOccurrence(program, sequence, container.term, container.termKind, index + 1, definition, ids));
+          referencedDefinitionIds.add(definition.id);
+          previousExecutableDefinitionId = definition.id;
+          continue;
+        }
+        const contextualSegment = contextualCourseChoiceSegment(container.blocks, index);
+        if (contextualSegment) {
+          const definition = contextualCourseChoice(container.blocks, contextualSegment, [program.id, sequence.id, sequence.period, container.term, block.text], program.source, catalogueCodes);
+          const ids = sourceIds.slice(contextualSegment.start, contextualSegment.end);
+          ids.forEach((id) => mappedSourceOccurrenceIds.add(id));
+          for (let item = contextualSegment.start + 1; item < contextualSegment.end; item += 1) consumed.add(item);
+          addDefinition(definition);
+          termNode.children.push(makeOccurrence(program, sequence, container.term, container.termKind, index + 1, definition, ids));
+          referencedDefinitionIds.add(definition.id);
+          previousExecutableDefinitionId = definition.id;
+          continue;
+        }
+        const optionSegment = explicitOptionSegment(container.blocks, index);
+        if (optionSegment) {
+          const definition = explicitOptionChoice(container.blocks, optionSegment, [program.id, sequence.id, sequence.period, container.term, block.text], program.source, tableSources, sharedSources, catalogueCodes);
+          const ids = sourceIds.slice(optionSegment.start, optionSegment.end);
+          ids.forEach((id) => mappedSourceOccurrenceIds.add(id));
+          for (let item = optionSegment.start + 1; item < optionSegment.end; item += 1) consumed.add(item);
+          addDefinition(definition);
+          termNode.children.push(makeOccurrence(program, sequence, container.term, container.termKind, index + 1, definition, ids));
+          referencedDefinitionIds.add(definition.id);
+          previousExecutableDefinitionId = definition.id;
+          continue;
+        }
+        const explicitSegment = explicitCourseChoiceSegment(container.blocks, index, catalogueCodes, program.source, tableSources);
         if (explicitSegment) {
           const definition = explicitCourseChoice(container.blocks, explicitSegment, [program.id, sequence.id, sequence.period, container.term, block.text], program.source, tableSources, sharedSources, catalogueCodes);
           const ids = sourceIds.slice(explicitSegment.start, explicitSegment.end);
@@ -657,14 +918,21 @@ export function buildProgramStructuredRequirements(program, {
         mappedSourceOccurrenceIds.add(sourceIds[index]);
         const definition = blockNode(block, [program.id, sequence.id, sequence.period, container.term, signature], program.source, tableSources, sharedSources, catalogueCodes);
         if (definition.condition_classification) {
-          definition.condition_attachment = previousExecutableDefinitionId
+          const exactPriorTarget = definition.condition_target_kind === "open_elective"
+            ? [...termNode.children].reverse().map((occurrence) => definitions.get(occurrence.definition_id)).find((candidate) => /^OPEN ELECTIVES?\s*[*†¶]*\s*:/i.test(candidate?.raw_text))?.id
+            : null;
+          definition.condition_attachment = exactPriorTarget
+            ? { target_definition_id: exactPriorTarget, context_status: definition.condition_classification.execution }
+            : definition.condition_target_kind === "term" || definition.informational_purpose === "curriculum_context"
+            ? { target_term_id: termNode.id, context_status: definition.condition_classification.execution }
+            : previousExecutableDefinitionId
             ? { target_definition_id: previousExecutableDefinitionId, context_status: definition.condition_classification.execution }
             : { target_term_id: termNode.id, context_status: definition.condition_classification.execution };
         }
         addDefinition(definition);
         termNode.children.push(makeOccurrence(program, sequence, container.term, container.termKind, index + 1, definition, ids));
         referencedDefinitionIds.add(definition.id);
-        if (!["informational", "unresolved"].includes(definition.type) || selectionMeaningPattern.test(definition.raw_text)) previousExecutableDefinitionId = definition.id;
+        if (definition.type !== "manual_condition" && (!["informational", "unresolved"].includes(definition.type) || selectionMeaningPattern.test(definition.raw_text))) previousExecutableDefinitionId = definition.id;
       }
       termNode.children.sort((left, right) => left.placement.order - right.placement.order || left.id.localeCompare(right.id));
       if (termNode.children.length) pathNode.children.push(termNode);
@@ -747,13 +1015,13 @@ export function validateStructuredDataset(dataset, catalogueCodes) {
     structuredIds += 1;
     assert.ok(node.raw_text != null && node.provenance?.source_url && node.provenance?.evidence_id && node.validation?.status, `Lost wording or provenance at ${node.id}`);
     const children = node.children ?? [];
-    if (["course_reference", "table_reference", "informational", "unresolved", "requirement_occurrence"].includes(node.type)) assert.equal(children.length, 0, `Leaf node has children at ${node.id}`);
+    if (["course_reference", "table_reference", "manual_condition", "informational", "unresolved", "requirement_occurrence"].includes(node.type)) assert.equal(children.length, 0, `Leaf node has children at ${node.id}`);
     if (["all_of", "any_of", "bundle", "choose_n", "conditional"].includes(node.type)) assert.ok(children.length > 0, `Empty composite node at ${node.id}`);
     if (node.type === "any_of") assert.ok(children.every((child) => child.type === "bundle"), `any_of has an unwrapped alternative at ${node.id}`);
     if (node.type === "course_reference") assert.ok(catalogueCodes.has(node.course_code), `Unknown resolved course ${node.course_code}`);
     if (node.type === "table_reference") assert.ok(tableRegistry.has(node.table_url), `Unknown resolved table ${node.table_url}`);
-    if (node.type === "informational") assert.ok(!selectionMeaningPattern.test(node.raw_text) || node.informational_purpose === "reviewed_non_obligatory_context", `Selection wording classified as informational at ${node.id}`);
-    if (["informational", "unresolved"].includes(node.type)) { assert.notEqual(node.selectable, true, `${node.type} node ${node.id} cannot be selectable`); assert.notEqual(node.completed, true, `${node.type} node ${node.id} cannot be complete`); }
+    if (node.type === "informational") assert.ok(!selectionMeaningPattern.test(node.raw_text) || ["reviewed_non_obligatory_context", "structural_heading", "attached_condition", "curriculum_context"].includes(node.informational_purpose), `Selection wording classified as informational at ${node.id}`);
+    if (["manual_condition", "informational", "unresolved"].includes(node.type)) { assert.notEqual(node.selectable, true, `${node.type} node ${node.id} cannot be selectable`); assert.notEqual(node.completed, true, `${node.type} node ${node.id} cannot be complete`); }
     if (node.completed === true) assert.ok(node.validation.status === "proven" && children.every((child) => child.completed !== false && !["unresolved"].includes(child.type)), `Incomplete or unresolved node reported complete at ${node.id}`);
     if (node.type === "conditional") assert.notEqual(node.context_resolution, "satisfied", `Condition assumed satisfied at ${node.id}`);
     if (node.type === "bundle" && node.validation.status === "proven") assert.ok(!children.some((child) => child.type === "unresolved"), `Proven bundle directly requires unresolved alternative at ${node.id}`);

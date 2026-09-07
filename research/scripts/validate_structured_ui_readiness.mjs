@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { validateStructuredDataset } from "./structured_requirement_generation.mjs";
+import { validateUnresolvedRequirements } from "./audit_unresolved_requirements.mjs";
 
 const selectionMeaningPattern = /\b(?:choose|select|complete|must take|required|course from|courses from|elective|liberal studies)\b/i;
 const liberalHeading = /^(?:LIBERAL STUDIES|LOWER LIBERAL STUDIES|UPPER LIBERAL STUDIES)\s*[*†¶]*\s*:/i;
 const openHeading = /^OPEN ELECTIVES?\s*[*†¶]*\s*:/i;
 const executableTypes = new Set(["all_of", "any_of", "bundle", "choose_n", "course_reference", "table_reference", "conditional"]);
-const allowedInformationalPurposes = new Set(["reviewed_non_obligatory_context", "structural_heading", "attached_condition"]);
+const allowedInformationalPurposes = new Set(["reviewed_non_obligatory_context", "structural_heading", "attached_condition", "curriculum_context"]);
 
 function visit(node, callback, parent = null) {
   callback(node, parent);
@@ -18,10 +19,13 @@ function visit(node, callback, parent = null) {
 
 export function validateStructuredUiReadiness(dataset, catalogueCodes) {
   validateStructuredDataset(dataset, catalogueCodes);
+  validateUnresolvedRequirements(dataset, catalogueCodes);
   const placementIds = new Set();
   for (const program of dataset.programs) {
     const root = program.structured_requirements;
     const definitions = new Map(root.definitions.map((definition) => [definition.id, definition]));
+    const semanticNodeIds = new Set();
+    for (const definition of definitions.values()) visit(definition, (node) => semanticNodeIds.add(node.id));
     const termIds = new Set(root.children.flatMap((path) => path.children.map((term) => term.id)));
     const referenced = new Set();
     for (const path of root.children) for (const term of path.children) {
@@ -56,7 +60,7 @@ export function validateStructuredUiReadiness(dataset, catalogueCodes) {
       if (node.condition_classification) {
         const attachment = node.condition_attachment;
         assert.ok(attachment, `Condition detached from target at ${node.id}`);
-        if (attachment.target_definition_id) assert.ok(definitions.has(attachment.target_definition_id), `Condition target definition missing at ${node.id}`);
+        if (attachment.target_definition_id) assert.ok(semanticNodeIds.has(attachment.target_definition_id), `Condition target definition missing at ${node.id}`);
         if (attachment.target_term_id) assert.ok(termIds.has(attachment.target_term_id), `Condition target term missing at ${node.id}`);
       }
     });

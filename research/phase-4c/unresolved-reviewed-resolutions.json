@@ -1,0 +1,53 @@
+{
+  "schema_version": "phase-4c-unresolved-resolution-1",
+  "records": [
+    {
+      "id": "architectural-open-or-table-iii",
+      "program_url": "https://www.torontomu.ca/calendar/2026-2027/programs/feas/architectural/",
+      "raw_texts": [
+        "*Courses from the Core Elective Table III are acceptable to meet this requirement.",
+        "*Courses from the Core Elective Table III are acceptable to meet this requirement"
+      ],
+      "resolution_type": "manual_alternative_table",
+      "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/feas/architectural/core_table_iii/",
+      "evidence_url": "https://www.torontomu.ca/calendar/2026-2027/programs/feas/architectural/",
+      "diagnostic": "The table alternative is exact; applying it to the marked open-elective slot is deferred to Phase 4D."
+    },
+    {
+      "id": "fashion-table-ii-iii-scope",
+      "program_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/fashion/",
+      "raw_texts": ["*Students must complete 12 courses from Core Elective Table II and III, with a minimum of 3 courses from Table III."],
+      "resolution_type": "manual_selection_constraint",
+      "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/fashion/core_table_ii_iii/",
+      "constraint": { "total": 12, "minimum_from_group": 3, "group_label": "Core Elective Table III" },
+      "evidence_url": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/fashion/core_table_ii_iii/",
+      "diagnostic": "The cross-term constraint is exact and remains deferred until the structured renderer tracks selections across terms."
+    },
+    {
+      "id": "history-politics-common-table-i",
+      "program_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/history_politics_governance/",
+      "raw_texts": ["One course from Table I (Humanities). One course from Table I (Social Sciences)."],
+      "resolution_type": "table_group_all_of",
+      "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/undeclared_arts/Common_table_i/",
+      "groups": ["Humanities", "Social Sciences"],
+      "evidence_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/history_politics_governance/"
+    },
+    {
+      "id": "history-coop-ssh104",
+      "program_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/history/",
+      "raw_texts": ["*Students in the Co-op Program should take SSH104 (Table I) to fulfil this requirement."],
+      "resolution_type": "conditional_course",
+      "course_code": "SSH 104",
+      "evidence_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/history/",
+      "diagnostic": "The compact official token resolves exactly to SSH 104; applicability is limited to the Co-op path."
+    },
+    {
+      "id": "language-target-table-ii-option",
+      "program_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/language/",
+      "raw_texts": ["or one course from Table II"],
+      "resolution_type": "exact_table_option",
+      "table_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/language/table_ii/",
+      "evidence_url": "https://www.torontomu.ca/calendar/2026-2027/programs/arts/language/"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -27,6 +27,7 @@ import {
 import { permittedByRestrictions, resolveProgramAssociation, restrictionsForProgram } from "../app/restriction-resolution.mjs";
 import { stableRequirementId, validateStructuredDataset } from "../research/scripts/structured_requirement_generation.mjs";
 import { validateStructuredUiReadiness } from "../research/scripts/validate_structured_ui_readiness.mjs";
+import { buildUnresolvedAudit, validateUnresolvedRequirements } from "../research/scripts/audit_unresolved_requirements.mjs";
 
 const root = new URL("../", import.meta.url);
 const prerequisiteDataset = JSON.parse(await readFile(new URL("public/data/electives.json", root), "utf8"));
@@ -882,6 +883,56 @@ test("partial equivalent and informational evidence cannot become selections", a
   assert.notEqual(stableRequirementId("test", "same evidence"), stableRequirementId("test", "different evidence"));
 });
 
+test("generic triage narrows known structures and leaves only justified fail-closed leaves", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  assert.doesNotThrow(() => validateUnresolvedRequirements(atlas, prerequisiteCatalogueCodes));
+  const unresolved = [];
+  const visit = (node, parent = null) => {
+    if (node.type === "unresolved") unresolved.push({ node, parent });
+    for (const child of node.children ?? []) visit(child, node);
+    for (const child of node.evidence_nodes ?? []) visit(child, node);
+    for (const group of node.groups ?? []) for (const candidate of group.candidates ?? []) visit(candidate, group);
+  };
+  for (const program of atlas.programs) {
+    assert.ok(program.structured_requirements.children.every((path) => path.children.every((term) => term.children.length > 0)));
+    assert.ok(program.structured_requirements.definitions.every((definition) => definition.type !== "unresolved"));
+    program.structured_requirements.definitions.forEach((definition) => visit(definition));
+  }
+  atlas.minors.forEach((minor) => visit(minor.structured_requirements));
+  assert.equal(unresolved.length, 17);
+  assert.ok(unresolved.every(({ node }) => /absent from the current catalogue|No equivalent course|non-equivalent 2021-2022 table/.test(node.diagnostic)));
+  assert.ok(unresolved.every(({ parent }) => parent && parent.type !== "requirement_occurrence"));
+});
+
+test("corrected generic patterns preserve selection structure and reviewed exact evidence", async () => {
+  const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const findNodes = (programName, predicate) => {
+    const matches = [];
+    const visit = (node) => { if (predicate(node)) matches.push(node); for (const child of node.children ?? []) visit(child); };
+    atlas.programs.find((program) => program.name === programName).structured_requirements.definitions.forEach(visit);
+    return matches;
+  };
+  const exclusionRanges = findNodes("Computer Science", (node) => node.type === "manual_condition" && node.course_range?.subject === "CPS");
+  assert.ok(exclusionRanges.length > 0 && exclusionRanges.every((node) => node.course_range.relation === "excluded" && node.condition_attachment));
+  assert.ok(findNodes("New Media", (node) => node.type === "any_of" && node.children?.every((child) => child.type === "bundle" && /^Option \d+:/.test(child.raw_text))).length > 0);
+  assert.ok(findNodes("Aerospace Engineering", (node) => node.type === "any_of" && node.children?.some((child) => /Aircraft Stream|Avionics Stream/.test(child.raw_text))).length > 0);
+  assert.ok(findNodes("Architectural Science", (node) => node.type === "manual_condition" && node.exact_table_urls?.includes("https://www.torontomu.ca/calendar/2026-2027/programs/feas/architectural/core_table_iii/")).length > 0);
+  assert.ok(findNodes("Fashion", (node) => node.type === "manual_condition" && node.constraint?.minimum_from_group === 3 && node.constraint?.group_label === "Core Elective Table III").length > 0);
+  assert.ok(findNodes("History and Politics and Governance Double Major", (node) => node.type === "all_of" && /Humanities.*Social Sciences/i.test(node.raw_text)).length > 0);
+  assert.ok(findNodes("History", (node) => node.type === "conditional" && node.children?.some((child) => child.course_code === "SSH 104")).length > 0);
+  assert.ok(findNodes("Language and Intercultural Relations", (node) => node.type === "choose_n" && node.children?.some((child) => child.table_url === "https://www.torontomu.ca/calendar/2026-2027/programs/arts/language/table_ii/")).length > 0);
+});
+
+test("unresolved inventory reconciles every baseline placement and grouped UI warning", async () => {
+  const current = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
+  const baseline = JSON.parse(execFileSync("git", ["show", "0de73caea088ae6107c73d3a2d31952ed0c3daf7:public/data/course-atlas.json"], { cwd: fileURLToPath(root), encoding: "utf8", maxBuffer: 100 * 1024 * 1024 }));
+  const report = buildUnresolvedAudit(baseline, current, prerequisiteCatalogueCodes);
+  assert.deepEqual([report.baseline.unresolved_source_definition_ids, report.baseline.occurrences], [1015, 1036]);
+  assert.equal(Object.values(report.baseline.classifications).reduce((sum, item) => sum + item.occurrences, 0), 1036);
+  assert.deepEqual([report.after.remaining_unique_signatures, report.after.remaining_node_appearances, report.after.top_level_unresolved_placements], [17, 17, 0]);
+  assert.deepEqual([report.ui_impact.maps_total, report.ui_impact.maps_with_zero_warnings, report.ui_impact.maps_with_at_least_one_warning, report.ui_impact.maximum_warnings_on_one_map, report.ui_impact.median_warnings_per_map], [141, 130, 11, 4, 0]);
+});
+
 test("structured hierarchy has complete placement, shared selection, and condition coverage", async () => {
   const atlas = JSON.parse(await readFile(new URL("public/data/course-atlas.json", root), "utf8"));
   const report = JSON.parse(await readFile(new URL("research/phase-4c/structured-ui-readiness-report.json", root), "utf8"));
@@ -996,6 +1047,12 @@ test("UI-readiness validator rejects hierarchy-specific unsafe fixtures", () => 
     ["Invalid null term", (data) => { data.programs[0].structured_requirements.children[0].children[0].placement.term = null; }],
     ["Detached occurrence", (data) => { data.programs[0].structured_requirements.children[0].children[0].children[0].definition_id = "missing-definition"; }],
     ["Placement has no source identity", (data) => { data.programs[0].structured_requirements.children[0].children[0].children[0].source_occurrence_ids = []; }],
+    ["Broad unresolved node contains known catalogue course", (data) => { const node = data.programs[0].structured_requirements.definitions[0]; data.programs[0].structured_requirements.definitions[0] = { id: node.id, type: "bundle", raw_text: "Known plus uncertainty", provenance: node.provenance, validation: { status: "unresolved" }, children: [{ id: "narrow-unknown", type: "unresolved", raw_text: "ACC 100 or an unspecified course", diagnostic: "Unspecified alternative.", provenance: node.provenance, validation: { status: "unresolved" } }] }; }],
+    ["Broad unresolved node contains exact known table", (data) => { const node = data.programs[0].structured_requirements.definitions[0]; const url = data.program_tables[0].source; data.programs[0].structured_requirements.definitions[0] = { id: node.id, type: "bundle", raw_text: "Known table plus uncertainty", provenance: node.provenance, validation: { status: "unresolved" }, children: [{ id: "narrow-unknown", type: "unresolved", raw_text: `Use ${url}`, diagnostic: "Unspecified relationship.", provenance: node.provenance, validation: { status: "unresolved" } }] }; }],
+    ["Unresolved node lacks a narrow diagnostic", (data) => { const node = data.programs[0].structured_requirements.definitions[0]; data.programs[0].structured_requirements.definitions[0] = { id: node.id, type: "bundle", raw_text: "Narrow wrapper", provenance: node.provenance, validation: { status: "unresolved" }, children: [{ id: "narrow-unknown", type: "unresolved", raw_text: "Unspecified course", provenance: node.provenance, validation: { status: "unresolved" } }] }; }],
+    ["Recognized selection wording left unresolved without justification", (data) => { const node = data.programs[0].structured_requirements.definitions[0]; data.programs[0].structured_requirements.definitions[0] = { id: node.id, type: "bundle", raw_text: "Narrow wrapper", provenance: node.provenance, validation: { status: "unresolved" }, children: [{ id: "narrow-unknown", type: "unresolved", raw_text: "Choose one course", diagnostic: "Unspecified relationship.", provenance: node.provenance, validation: { status: "unresolved" } }] }; }],
+    ["Entire requirement remains unresolved", (data) => { const node = data.programs[0].structured_requirements.definitions[0]; data.programs[0].structured_requirements.definitions[0] = { id: node.id, type: "unresolved", raw_text: "Unspecified course", diagnostic: "Official evidence is insufficient.", provenance: node.provenance, validation: { status: "unresolved" } }; }],
+    ["Empty composite node", (data) => { data.programs[0].structured_requirements.children[0].children[0].children = []; }],
   ];
   for (const [message, mutate] of cases) {
     const data = structuredClone(prerequisiteAtlas);
@@ -1006,7 +1063,7 @@ test("UI-readiness validator rejects hierarchy-specific unsafe fixtures", () => 
 
 test("UI-readiness negative-fixture matrix covers every reviewed rejection class", async () => {
   const matrix = JSON.parse(await readFile(new URL("research/phase-4c/ui-readiness-negative-fixtures.json", root), "utf8"));
-  const expected = ["executable_without_placement", "null_semester_term", "missing_placement_field", "duplicate_placement_identity", "detached_definition", "orphan_definition", "missing_parent_relationship", "sibling_bundles_without_any_of", "proven_bundle_requires_unresolved", "selection_wording_as_information", "liberal_or_open_without_exact_source", "condition_without_target", "empty_resolved_candidate_group", "duplicate_source_markup_multiply_mapped", "legitimate_reviewed_occurrence_removed", "term_order_differs_from_evidence", "legacy_only_academic_meaning", "choice_list_degraded_to_fixed_siblings", "program_specific_ui_reconstruction", "substantive_nondeterminism"];
+  const expected = ["executable_without_placement", "null_semester_term", "missing_placement_field", "duplicate_placement_identity", "detached_definition", "orphan_definition", "missing_parent_relationship", "sibling_bundles_without_any_of", "proven_bundle_requires_unresolved", "selection_wording_as_information", "liberal_or_open_without_exact_source", "condition_without_target", "empty_resolved_candidate_group", "duplicate_source_markup_multiply_mapped", "legitimate_reviewed_occurrence_removed", "term_order_differs_from_evidence", "legacy_only_academic_meaning", "choice_list_degraded_to_fixed_siblings", "program_specific_ui_reconstruction", "substantive_nondeterminism", "known_course_trapped_in_unresolved", "known_table_trapped_in_unresolved", "unresolved_without_diagnostic", "detached_manual_condition", "recognized_selection_left_unresolved", "broad_requirement_instead_of_narrow_child", "known_branch_blocked_by_unknown_branch", "empty_term_after_classification", "duplicate_markup_warning"];
   assert.deepEqual(matrix.fixtures.map((fixture) => fixture.category), expected);
   assert.ok(matrix.fixtures.every((fixture) => fixture.expected_error));
 });
