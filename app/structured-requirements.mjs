@@ -204,13 +204,43 @@ export function setAdmissionCohort(state, cohort, mediaTableUrl) {
   return { ...state, admissionCohort: cohort, selections };
 }
 
+export function scopeAssignmentAllowed(state, scope, groupId, courseCode) {
+  const group = (scope.groups ?? []).find((candidate) => candidate.id === groupId);
+  const candidate = group?.candidates?.find((entry) => entry.course_code === courseCode);
+  if (!candidate) return false;
+  const assignments = { ...(state.scopeAssignments?.[scope.id] ?? {}) };
+  if (assignments[courseCode] === groupId) return true;
+  assignments[courseCode] = groupId;
+  return (scope.constraints ?? []).every((constraint) => {
+    if (constraint.max == null) return true;
+    const targetGroups = new Set(constraint.target_group_ids ?? []);
+    const count = Object.values(assignments).filter((assignedGroup) => targetGroups.has(assignedGroup)).length;
+    return count <= constraint.max;
+  });
+}
+
+export function scopeEvidenceForGroup(scope, groupId) {
+  return (scope?.evidence_nodes ?? []).filter((node) =>
+    node.condition_attachment?.target_group_ids?.includes(groupId),
+  );
+}
+
+export function unattachedScopeEvidence(scope) {
+  return (scope?.evidence_nodes ?? []).filter((node) =>
+    !(node.condition_attachment?.target_group_ids?.length),
+  );
+}
+
 export function assignScopeCourse(state, scope, groupId, courseCode) {
   const group = (scope.groups ?? []).find((candidate) => candidate.id === groupId);
   const candidate = group?.candidates?.find((entry) => entry.course_code === courseCode);
   if (!candidate) return state;
   const assignments = { ...(state.scopeAssignments?.[scope.id] ?? {}) };
   if (assignments[courseCode] === groupId) delete assignments[courseCode];
-  else assignments[courseCode] = groupId;
+  else {
+    if (!scopeAssignmentAllowed(state, scope, groupId, courseCode)) return state;
+    assignments[courseCode] = groupId;
+  }
   return { ...state, scopeAssignments: { ...state.scopeAssignments, [scope.id]: assignments } };
 }
 

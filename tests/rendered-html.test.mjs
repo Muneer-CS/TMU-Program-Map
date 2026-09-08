@@ -37,12 +37,15 @@ import {
   groupedWarnings,
   predicateState,
   requirementProgress,
+  scopeAssignmentAllowed,
+  scopeEvidenceForGroup,
   resolveStructuredTable,
   selectableCandidates,
   selectionScopeProgress,
   setAdmissionCohort,
   structuredProgramRows,
   switchAlternative,
+  unattachedScopeEvidence,
   updateRequirementSelection,
 } from "../app/structured-requirements.mjs";
 
@@ -1014,6 +1017,13 @@ test("Physics and reviewed alternatives preserve official hierarchy", async () =
   const condition = physics.evidence_nodes.find((node) => /if not already taken/i.test(node.raw_text));
   assert.deepEqual(condition.condition_attachment.target_group_ids, ["physics-group-3"]);
   assert.deepEqual(condition.condition_attachment.target_candidate_ids.map((id) => physics.groups[2].candidates.find((candidate) => candidate.id === id).course_code), ["PCS 228", "PCS 300"]);
+  assert.deepEqual(scopeEvidenceForGroup(physics, "physics-group-3"), [condition]);
+  assert.deepEqual(scopeEvidenceForGroup(physics, "physics-group-2"), []);
+  assert.ok(!unattachedScopeEvidence(physics).includes(condition));
+  assert.deepEqual(
+    condition.condition_attachment.target_candidate_ids.map((id) => physics.groups[2].candidates.find((candidate) => candidate.id === id).raw_text),
+    ["PCS 228 *", "PCS 300 *"],
+  );
   for (const [name, id] of [
     ["Criminology and Politics and Governance Double Major", "crm-pog-required-group-1-alternatives"],
     ["Criminology and Sociology Double Major", "crm-soc-required-group-1-alternatives"],
@@ -1239,6 +1249,21 @@ test("minor selection scopes enforce unique assignment and audited Physics and z
   state = assignScopeCourse(state, physics, "physics-group-3", "PCS 228");
   assert.equal(state.scopeAssignments[physics.id]["PCS 228"], "physics-group-3");
   assert.equal(selectionScopeProgress(physics, state).selected, 1);
+  for (const code of ["PCS 120", "PCS 130"]) state = assignScopeCourse(state, physics, "physics-group-1", code);
+  assert.equal(scopeAssignmentAllowed(state, physics, "physics-group-1", "PCS 125"), false);
+  const beforeMaximumViolation = state;
+  state = assignScopeCourse(state, physics, "physics-group-1", "PCS 125");
+  assert.equal(state, beforeMaximumViolation, "an exact subgroup maximum must reject an additional course");
+  const synthetic = {
+    id: "overall-limit",
+    groups: [{ id: "pool", candidates: ["CPS 109", "CPS 106", "CPS 213"].map((course_code) => ({ course_code })) }],
+    constraints: [{ id: "overall-two", min: 2, max: 2, target_group_ids: ["pool"] }],
+  };
+  let limited = createStructuredPlannerState();
+  limited = assignScopeCourse(limited, synthetic, "pool", "CPS 109");
+  limited = assignScopeCourse(limited, synthetic, "pool", "CPS 106");
+  assert.equal(scopeAssignmentAllowed(limited, synthetic, "pool", "CPS 213"), false);
+  assert.equal(assignScopeCourse(limited, synthetic, "pool", "CPS 213"), limited, "a parent maximum must reject an additional course");
   const zeroMinimum = ["Biology", "Black Studies", "Law", "Public Relations"].map((name) => prerequisiteAtlas.minors.find((minor) => minor.name === name).structured_requirements).flatMap((scope) => scope.constraints.filter((constraint) => constraint.min === 0));
   assert.equal(zeroMinimum.length, 4);
   assert.ok(zeroMinimum.every((constraint) => constraint.optional));
