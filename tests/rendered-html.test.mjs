@@ -28,6 +28,23 @@ import { permittedByRestrictions, resolveProgramAssociation, restrictionsForProg
 import { stableRequirementId, validateStructuredDataset } from "../research/scripts/structured_requirement_generation.mjs";
 import { validateStructuredUiReadiness } from "../research/scripts/validate_structured_ui_readiness.mjs";
 import { buildUnresolvedAudit, validateUnresolvedRequirements } from "../research/scripts/audit_unresolved_requirements.mjs";
+import {
+  activePlannedCourseCodes,
+  activeChoiceCount,
+  ADMISSION_COHORTS,
+  assignScopeCourse,
+  createStructuredPlannerState,
+  groupedWarnings,
+  predicateState,
+  requirementProgress,
+  resolveStructuredTable,
+  selectableCandidates,
+  selectionScopeProgress,
+  setAdmissionCohort,
+  structuredProgramRows,
+  switchAlternative,
+  updateRequirementSelection,
+} from "../app/structured-requirements.mjs";
 
 const root = new URL("../", import.meta.url);
 const prerequisiteDataset = JSON.parse(await readFile(new URL("public/data/electives.json", root), "utf8"));
@@ -1066,4 +1083,191 @@ test("UI-readiness negative-fixture matrix covers every reviewed rejection class
   const expected = ["executable_without_placement", "null_semester_term", "missing_placement_field", "duplicate_placement_identity", "detached_definition", "orphan_definition", "missing_parent_relationship", "sibling_bundles_without_any_of", "proven_bundle_requires_unresolved", "selection_wording_as_information", "liberal_or_open_without_exact_source", "condition_without_target", "empty_resolved_candidate_group", "duplicate_source_markup_multiply_mapped", "legitimate_reviewed_occurrence_removed", "term_order_differs_from_evidence", "legacy_only_academic_meaning", "choice_list_degraded_to_fixed_siblings", "program_specific_ui_reconstruction", "substantive_nondeterminism", "known_course_trapped_in_unresolved", "known_table_trapped_in_unresolved", "unresolved_without_diagnostic", "detached_manual_condition", "recognized_selection_left_unresolved", "broad_requirement_instead_of_narrow_child", "known_branch_blocked_by_unknown_branch", "empty_term_after_classification", "duplicate_markup_warning"];
   assert.deepEqual(matrix.fixtures.map((fixture) => fixture.category), expected);
   assert.ok(matrix.fixtures.every((fixture) => fixture.expected_error));
+});
+
+const structuredCourses = prerequisiteDataset.courses;
+const structuredCourseMap = new Map(structuredCourses.map((course) => [course.code, course]));
+
+test("structured program adapter preserves exact term placement, order, and stable occurrence identity", () => {
+  const program = prerequisiteAtlas.programs.find((candidate) => candidate.id === "computer-science");
+  const path = "full-time-four-year-program-and-five-year-co-op-program";
+  const rows = structuredProgramRows(program, path);
+  assert.deepEqual(rows.map((row) => row.title), Array.from({ length: 8 }, (_, index) => `Semester ${index + 1}`));
+  assert.ok(rows.every((row) => row.pathKey === path));
+  assert.ok(rows.flatMap((row) => row.requirements).every(({ occurrence, definition }) => definition && occurrence.definition_id === definition.id));
+  const first = rows[0].requirements;
+  assert.deepEqual(first.map(({ occurrence }) => occurrence.placement.order), [...first.map(({ occurrence }) => occurrence.placement.order)].sort((a, b) => a - b));
+  assert.equal(new Set(first.map(({ occurrence }) => occurrence.id)).size, first.length);
+});
+
+test("structured exact-table resolution never uses similar, partial, or missing table identities", () => {
+  const reference = { type: "table_reference", table_url: "https://example.test/core/table-i/" };
+  const table = { source: reference.table_url, course_codes: ["CPS 109"], groups: [], rules: [] };
+  const similar = { ...table, source: `${reference.table_url}extended`, course_codes: ["CPS 106"] };
+  const options = { atlas: { program_tables: [similar, table], shared_requirements: {} }, courses: structuredCourses };
+  assert.deepEqual(resolveStructuredTable(reference, options).codes, ["CPS 109"]);
+  assert.deepEqual(resolveStructuredTable({ ...reference, table_url: "https://example.test/core/table" }, options), {
+    status: "unresolved", codes: [], unavailable: [], source: "https://example.test/core/table", diagnostic: "The exact official academic table is unavailable; no fallback table was used.",
+  });
+  assert.equal(resolveStructuredTable({}, options).status, "unresolved");
+});
+
+test("all structured liberal and open requirements resolve through their exact shared sources", async () => {
+  const found = [];
+  const visit = (node, program) => {
+    if (!node || typeof node !== "object") return;
+    if (node.type === "choose_n" && /LIBERAL STUDIES|OPEN ELECTIVE/i.test(node.raw_text)) found.push({ node, program });
+    for (const child of node.children ?? []) visit(child, program);
+  };
+  prerequisiteAtlas.programs.forEach((program) => {
+    const definitions = new Map(program.structured_requirements.definitions.map((node) => [node.id, node]));
+    for (const path of program.structured_requirements.children) for (const term of path.children) for (const occurrence of term.children) {
+      const node = definitions.get(occurrence.definition_id);
+      visit(node, program);
+    }
+  });
+  const sharedUrls = new Set(Object.values(prerequisiteAtlas.shared_requirements).map((requirement) => requirement.source));
+  const exactShared = found.filter(({ node }) => node.children.some((child) => child.type === "table_reference" && sharedUrls.has(child.table_url)));
+  const liberal = exactShared.filter(({ node }) => /LIBERAL STUDIES/i.test(node.raw_text));
+  const open = exactShared.filter(({ node }) => /OPEN ELECTIVE/i.test(node.raw_text));
+  const readiness = JSON.parse(await readFile(new URL("research/phase-4c/structured-ui-readiness-report.json", root), "utf8"));
+  assert.equal(readiness.shared_requirement_classification.after.liberal.choose_n, 594);
+  assert.equal(readiness.shared_requirement_classification.after.open.choose_n, 411);
+  assert.ok(liberal.length > 0 && open.length > 0);
+  for (const { node, program } of exactShared) {
+    const table = node.children.find((child) => child.type === "table_reference");
+    assert.ok(table?.table_url);
+    const result = resolveStructuredTable(table, { atlas: prerequisiteAtlas, courses: structuredCourses, program, activeContext: [] });
+    assert.equal(result.status, "resolved");
+    assert.ok(result.codes.length > 0);
+  }
+});
+
+test("Media Table I exposes RTA 210 only in the proven admission cohort", () => {
+  const reference = { type: "table_reference", table_url: "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/media/table_i/" };
+  const base = { atlas: prerequisiteAtlas, courses: structuredCourses, program: prerequisiteAtlas.programs.find((program) => program.id === "media-production") };
+  const unspecified = resolveStructuredTable(reference, { ...base, admissionCohort: ADMISSION_COHORTS.UNSPECIFIED });
+  const before = resolveStructuredTable(reference, { ...base, admissionCohort: ADMISSION_COHORTS.BEFORE_FALL_2026 });
+  const after = resolveStructuredTable(reference, { ...base, admissionCohort: ADMISSION_COHORTS.FALL_2026_OR_LATER });
+  assert.ok(!unspecified.codes.includes("RTA 210"));
+  assert.equal(unspecified.unavailable.find((entry) => entry.code === "RTA 210").state, "manual");
+  assert.ok(!before.codes.includes("RTA 210"));
+  assert.equal(before.unavailable.find((entry) => entry.code === "RTA 210").state, "unmet");
+  assert.ok(after.codes.includes("RTA 210"));
+  let state = { ...createStructuredPlannerState(), selections: { choice: ["RTA 210", "RTA 701"] } };
+  state = setAdmissionCohort(state, ADMISSION_COHORTS.BEFORE_FALL_2026, reference.table_url);
+  assert.deepEqual(state.selections.choice, ["RTA 701"]);
+  assert.equal(predicateState({ context_key: "admission_cohort", operator: "on_or_after", value: 2026 }, { admissionCohort: ADMISSION_COHORTS.UNSPECIFIED }), "manual");
+});
+
+test("choose_n state enforces membership, exact maximum, duplicate prevention, and planning/completion separation", () => {
+  const node = { type: "choose_n", selection: { minimum: 2, maximum: 2 } };
+  let state = createStructuredPlannerState();
+  state = updateRequirementSelection(state, "choice", "CPS 109", 2, ["CPS 109", "CPS 106", "CPS 213"]);
+  state = updateRequirementSelection(state, "choice", "CPS 106", 2, ["CPS 109", "CPS 106", "CPS 213"]);
+  state = updateRequirementSelection(state, "choice", "CPS 213", 2, ["CPS 109", "CPS 106", "CPS 213"]);
+  state = updateRequirementSelection(state, "choice", "ZZZ 999", 2, ["CPS 109", "CPS 106", "CPS 213"]);
+  assert.deepEqual(state.selections.choice, ["CPS 109", "CPS 106"]);
+  assert.deepEqual(requirementProgress(node, "choice", state), { status: "complete", text: "2 of 2 selected", count: 2, minimum: 2 });
+  assert.equal("completed" in state, false, "planning state must never create completion history");
+});
+
+test("alternative switching removes stale selections, preserves shared valid choices, and leaves completion external", () => {
+  const course = (id, code) => ({ id, type: "course_reference", course_code: code, validation: { status: "proven" } });
+  const choice = (id, codes) => ({ id, type: "choose_n", selection: { minimum: 1, maximum: 1 }, children: codes.map((code, index) => course(`${id}-${index}`, code)), validation: { status: "proven" } });
+  const node = { id: "alternatives", type: "any_of", children: [
+    { id: "old", type: "bundle", validation: { status: "proven" }, children: [choice("old-choice", ["CPS 109", "CPS 106"])] },
+    { id: "next", type: "bundle", validation: { status: "proven" }, children: [choice("next-choice", ["CPS 109", "CPS 213"])] },
+  ] };
+  let state = { ...createStructuredPlannerState(), activeAlternatives: { occurrence: "old" }, selections: { "occurrence/old/old-choice": ["CPS 109", "CPS 106"] } };
+  state = switchAlternative(state, "occurrence", node, "next", { courseMap: structuredCourseMap });
+  assert.equal(state.activeAlternatives.occurrence, "next");
+  assert.deepEqual(state.selections["occurrence/next/next-choice"], ["CPS 109"]);
+  assert.ok(!JSON.stringify(state.selections).includes("CPS 106"));
+  assert.deepEqual(activePlannedCourseCodes(node, "occurrence", state), ["CPS 109"]);
+});
+
+test("inactive and unconfirmed structured conditions cannot create hidden planned courses", () => {
+  const node = {
+    id: "conditional-course",
+    type: "conditional",
+    predicate: { context_key: "admission_cohort", operator: "on_or_after", value: 2026 },
+    children: [{ id: "rta-210", type: "course_reference", course_code: "RTA 210" }],
+  };
+  const state = createStructuredPlannerState();
+  assert.deepEqual(activePlannedCourseCodes(node, node.id, state, { admissionCohort: ADMISSION_COHORTS.UNSPECIFIED }), []);
+  assert.deepEqual(activePlannedCourseCodes(node, node.id, state, { admissionCohort: ADMISSION_COHORTS.BEFORE_FALL_2026 }), []);
+  assert.deepEqual(activePlannedCourseCodes(node, node.id, state, { admissionCohort: ADMISSION_COHORTS.FALL_2026_OR_LATER }), ["RTA 210"]);
+  assert.equal(activeChoiceCount({ ...node, children: [{ id: "choice", type: "choose_n" }] }, node.id, state, { admissionCohort: ADMISSION_COHORTS.UNSPECIFIED }), 0);
+  assert.equal(activeChoiceCount({ ...node, children: [{ id: "choice", type: "choose_n" }] }, node.id, state, { admissionCohort: ADMISSION_COHORTS.FALL_2026_OR_LATER }), 1);
+});
+
+test("Media Semester 7 and 8 keep complete alternatives and the stale branch fail-closed", () => {
+  const program = prerequisiteAtlas.programs.find((candidate) => candidate.id === "media-production");
+  const rows = structuredProgramRows(program, "full-time-four-year-program-for-students-admitted-fall-2026-and-after");
+  const semester7 = rows.find((row) => row.title === "Semester 7");
+  const semester8 = rows.find((row) => row.title === "Semester 8");
+  const group7 = semester7.requirements.find(({ definition }) => definition.id === "media-fall-2026-after-sem7-required-group-1").definition;
+  const groups8 = semester8.requirements.find(({ definition }) => definition.id === "media-sem8-reviewed-requirements").definition;
+  assert.equal(group7.type, "any_of");
+  assert.equal(group7.children.length, 4);
+  assert.ok(group7.children.every((child) => child.type === "bundle"));
+  assert.equal(group7.children[3].validation.status, "partially_proven");
+  assert.equal(group7.children[3].children[0].type, "unresolved");
+  assert.match(group7.children[3].raw_text, /2021-2022|Option 4|Two courses/i);
+  assert.equal(groups8.type, "all_of");
+  assert.equal(groups8.children.length, 2);
+  assert.ok(groups8.children.every((child) => child.type === "any_of"));
+});
+
+test("SOC 411 remains usable while its unidentified equivalent is disabled", () => {
+  const program = prerequisiteAtlas.programs.find((candidate) => candidate.id === "criminology-and-sociology-double-major");
+  const node = program.structured_requirements.definitions.find((definition) => definition.id === "crm-soc-required-group-1-alternatives");
+  const candidates = selectableCandidates(node, { atlas: prerequisiteAtlas, courses: structuredCourses, courseMap: structuredCourseMap, program });
+  assert.ok(candidates.some((candidate) => candidate.code === "SOC 411" && candidate.selectable));
+  const warnings = groupedWarnings(program.name, node);
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0].raw_text, "or equivalent");
+});
+
+test("minor selection scopes enforce unique assignment and audited Physics and zero-minimum constraints", () => {
+  const physics = prerequisiteAtlas.minors.find((minor) => minor.name === "Physics").structured_requirements;
+  assert.deepEqual(physics.groups.map((group) => group.candidates.length), [4, 2, 20]);
+  assert.deepEqual(physics.constraints.slice(0, 3).map((constraint) => [constraint.min, constraint.max]), [[2, 2], [1, 1], [3, 3]]);
+  let state = createStructuredPlannerState();
+  state = assignScopeCourse(state, physics, "physics-group-2", "PCS 228");
+  state = assignScopeCourse(state, physics, "physics-group-3", "PCS 228");
+  assert.equal(state.scopeAssignments[physics.id]["PCS 228"], "physics-group-3");
+  assert.equal(selectionScopeProgress(physics, state).selected, 1);
+  const zeroMinimum = ["Biology", "Black Studies", "Law", "Public Relations"].map((name) => prerequisiteAtlas.minors.find((minor) => minor.name === name).structured_requirements).flatMap((scope) => scope.constraints.filter((constraint) => constraint.min === 0));
+  assert.equal(zeroMinimum.length, 4);
+  assert.ok(zeroMinimum.every((constraint) => constraint.optional));
+});
+
+test("the 17 narrow warnings remain grouped by owner, exact source, wording, and diagnostic", () => {
+  const grouped = [
+    ...prerequisiteAtlas.programs.flatMap((program) => groupedWarnings(`program:${program.name}`, program.structured_requirements)),
+    ...prerequisiteAtlas.minors.flatMap((minor) => groupedWarnings(`minor:${minor.name}`, minor.structured_requirements)),
+  ];
+  assert.equal(grouped.length, 17);
+  assert.equal(new Set(grouped.map((node) => [node.provenance?.source_url ?? node.source_url, node.raw_text, node.diagnostic ?? node.validation?.diagnostic].join("|"))).size, 17);
+});
+
+test("every structured compatibility omission has an executable or visibly fail-closed Phase 4D source", () => {
+  const requirementIds = new Set();
+  const visit = (node) => { if (!node || typeof node !== "object") return; if (node.id) requirementIds.add(node.id); for (const value of Object.values(node)) if (Array.isArray(value)) value.forEach(visit); };
+  prerequisiteAtlas.programs.forEach((program) => visit(program.structured_requirements));
+  const media = prerequisiteAtlas.program_tables.find((table) => table.source.endsWith("/fcad/media/table_i/"));
+  for (const omission of prerequisiteAtlas.structured_compatibility_omissions) {
+    if (omission.course_code === "RTA 210") assert.ok(media.structured_candidates.some((candidate) => candidate.type === "conditional" && JSON.stringify(candidate).includes("RTA 210")));
+    else assert.ok(requirementIds.has(omission.requirement_id), `missing structured replacement ${omission.requirement_id}`);
+  }
+});
+
+test("malformed structured references fail closed without exposing the catalogue", () => {
+  const candidates = selectableCandidates({ type: "choose_n", children: [{ type: "table_reference", raw_text: "Unknown", table_url: "https://example.test/missing" }] }, { atlas: prerequisiteAtlas, courses: structuredCourses, courseMap: structuredCourseMap });
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].selectable, false);
+  assert.equal(candidates[0].code, null);
+  assert.match(candidates[0].reason, /no fallback table/i);
 });

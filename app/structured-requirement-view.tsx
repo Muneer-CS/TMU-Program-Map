@@ -1,0 +1,104 @@
+import React from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import {
+  assignScopeCourse,
+  alternativeSelectable,
+  predicateState,
+  requirementProgress,
+  selectableCandidates,
+  selectionScopeProgress,
+  switchAlternative,
+} from "./structured-requirements.mjs";
+
+type Props = {
+  node: any;
+  instanceId: string;
+  owner: string;
+  plannerState: any;
+  setPlannerState: React.Dispatch<React.SetStateAction<any>>;
+  adapterOptions: any;
+  courseMap: Map<string, any>;
+  completed: Set<string>;
+  eligibility: boolean;
+  prerequisiteStatuses: Map<string, string>;
+  minorCodes: Set<string>;
+  onOpenCourse: (code: string, id?: string) => void;
+  onOpenChoice: (choice: any) => void;
+};
+
+function statusText(status: string) {
+  if (status === "complete") return "Selection complete";
+  if (status === "incomplete") return "Selection incomplete";
+  if (status === "unresolved") return "Unresolved official requirement";
+  if (status === "not_applicable") return "Condition requires confirmation";
+  return "Not selected";
+}
+
+function CourseButton({ code, id, courseMap, completed, eligibility, prerequisiteStatuses, minorCodes, onOpenCourse }: any) {
+  const course = courseMap.get(code);
+  const prerequisite = completed.has(code) ? "completed" : prerequisiteStatuses.get(code) ?? "none";
+  const prerequisiteText = prerequisite === "completed" ? "Completed" : prerequisite === "met" ? "Known prerequisites met" : prerequisite === "unmet" ? "Known prerequisites unmet" : prerequisite === "manual_check" ? "Manual prerequisite check required" : "No prerequisites listed";
+  return <button type="button" className={`course-node course${minorCodes.has(code) ? " minor-match" : ""}${eligibility ? ` prerequisite-${prerequisite}` : ""}`} data-code={code} data-codes={code} aria-label={`${code} ${course?.name ?? "Catalogue details unavailable"}. ${completed.has(code) ? "Completed" : "Not marked completed"}${eligibility ? `. ${prerequisiteText}` : ""}`} onClick={() => onOpenCourse(code, id)}>
+    <strong>{code}</strong><span>{course?.name ?? "Official reference; catalogue details unavailable"}</span>
+    {completed.has(code) && <small>Completed</small>}{minorCodes.has(code) && <small>Counts toward selected minor</small>}{eligibility && <small className="prerequisite-state-text">{prerequisiteText}</small>}
+  </button>;
+}
+
+export default function StructuredRequirementView(props: Props) {
+  const { node, instanceId, owner, plannerState, setPlannerState, adapterOptions, courseMap, completed, eligibility, prerequisiteStatuses, minorCodes, onOpenCourse, onOpenChoice } = props;
+  if (!node) return <article className="requirement-warning" role="alert"><strong>Unresolved official requirement</strong><p>The structured definition is missing. This requirement is disabled.</p></article>;
+  const childProps = (child: any, suffix = child.id) => ({ ...props, node: child, instanceId: `${instanceId}/${suffix}` });
+
+  if (node.type === "course_reference") {
+    if (!courseMap.has(node.course_code)) return <article className="requirement-warning" role="status"><strong>{node.course_code}</strong><p>Official course reference unavailable in the current catalogue. Manual verification required.</p><a href={node.provenance?.source_url} target="_blank" rel="noreferrer">Official source</a></article>;
+    return <CourseButton code={node.course_code} id={instanceId} {...{ courseMap, completed, eligibility, prerequisiteStatuses, minorCodes, onOpenCourse }} />;
+  }
+
+  if (node.type === "choose_n") {
+    const candidates = selectableCandidates(node, { ...adapterOptions, courseMap });
+    const allowedCodes = candidates.filter((candidate: any) => candidate.selectable && candidate.code).map((candidate: any) => candidate.code);
+    const unavailable = candidates.filter((candidate: any) => !candidate.selectable);
+    const selectedCodes = plannerState.selections?.[instanceId] ?? [];
+    const progress = requirementProgress(node, instanceId, plannerState);
+    const maximum = node.selection?.maximum ?? node.selection?.minimum ?? 1;
+    return <article className="structured-choice" data-requirement-id={node.id}>
+      <div className="structured-choice-heading"><div><strong>{node.raw_text}</strong><small>{progress.text}</small></div><button type="button" disabled={!allowedCodes.length} aria-label={`Choose courses for ${node.raw_text}`} onClick={() => onOpenChoice({ id: instanceId, structuredInstanceId: instanceId, code: node.raw_text, name: "Search exact official candidates", type: "slot", allowedCodes, maximum, source: candidates.find((candidate: any) => candidate.source)?.source ?? node.provenance?.source_url, evidence: node.raw_text, unavailableCandidates: unavailable })}>{selectedCodes.length ? "Change selection" : "Choose courses"}</button></div>
+      <p className={`planning-status status-${progress.status}`} aria-live="polite">{statusText(progress.status)} · {selectedCodes.length} of {node.selection?.minimum ?? 1} selected</p>
+      {selectedCodes.length > 0 && <div className="selected-requirement-courses">{selectedCodes.map((code: string) => <CourseButton key={code} code={code} id={`${instanceId}-${code}`} {...{ courseMap, completed, eligibility, prerequisiteStatuses, minorCodes, onOpenCourse }} />)}</div>}
+      {unavailable.length > 0 && <details className="unavailable-candidates"><summary>{unavailable.length} unavailable or conditional official candidate{unavailable.length === 1 ? "" : "s"}</summary>{unavailable.map((candidate: any, index: number) => <p key={`${candidate.code}-${index}`}><strong>{candidate.code ?? "Table reference"}</strong> — {candidate.reason}</p>)}</details>}
+      {candidates.some((candidate: any) => candidate.source) && <a className="structured-source" href={candidates.find((candidate: any) => candidate.source)?.source} target="_blank" rel="noreferrer">Official table source</a>}
+    </article>;
+  }
+
+  if (node.type === "any_of") {
+    const activeId = plannerState.activeAlternatives?.[instanceId];
+    const active = (node.children ?? []).find((child: any) => child.id === activeId);
+    const progress = requirementProgress(node, instanceId, plannerState);
+    return <fieldset className="structured-group any-of"><legend>{node.raw_text}</legend><p className={`planning-status status-${progress.status}`} aria-live="polite">{progress.text}</p><div className="alternative-controls">{(node.children ?? []).map((child: any, index: number) => { const disabled = !alternativeSelectable(child); return <label key={child.id}><input type="radio" name={instanceId} checked={activeId === child.id} disabled={disabled} onChange={() => setPlannerState((current: any) => switchAlternative(current, instanceId, node, child.id, { ...adapterOptions, courseMap }))} />Alternative {index + 1}: {child.label ?? child.raw_text}{disabled ? " — unavailable" : ""}</label>; })}</div>{active && <div className="active-alternative"><StructuredRequirementView {...childProps(active, active.id)} /></div>}</fieldset>;
+  }
+
+  if (node.type === "bundle" || node.type === "all_of") {
+    const progress = requirementProgress(node, instanceId, plannerState);
+    return <section className={`structured-group ${node.type}`} aria-label={node.raw_text}><div className="structured-group-title"><strong>{node.type === "bundle" ? node.label ?? node.raw_text : node.raw_text}</strong><small>{node.type === "bundle" ? `Complete bundle · ${statusText(progress.status)}` : `Every item is required · ${statusText(progress.status)}`}</small></div><div className="structured-children">{(node.children ?? []).map((child: any) => <StructuredRequirementView key={child.id} {...childProps(child)} />)}</div></section>;
+  }
+
+  if (node.type === "conditional") {
+    const state = predicateState(node.predicate, { activePath: adapterOptions.activeContext?.[0], admissionCohort: adapterOptions.admissionCohort });
+    if (state === "met") return <section className="structured-group conditional"><strong>Condition applies</strong><p>{node.raw_text}</p>{(node.children ?? []).map((child: any) => <StructuredRequirementView key={child.id} {...childProps(child)} />)}</section>;
+    return <article className="requirement-condition" role="status"><strong>{state === "unmet" ? "Condition does not apply to this path" : "Condition requires confirmation"}</strong><p>{node.raw_text}</p></article>;
+  }
+
+  if (node.type === "informational") return node.informational_purpose === "structural_heading" ? <p className="requirement-heading">{node.raw_text}</p> : <aside className="requirement-information"><strong>Official information</strong><p>{node.raw_text}</p>{node.provenance?.source_url && <a href={node.provenance.source_url} target="_blank" rel="noreferrer">Official source</a>}</aside>;
+  if (node.type === "manual_condition") return <aside className="requirement-condition"><strong>Condition requires confirmation</strong><p>{node.raw_text}</p>{node.diagnostic && <small>{node.diagnostic}</small>}</aside>;
+  if (node.type === "unresolved") return <article className="requirement-warning" role="status" data-warning-owner={owner}><strong>Unresolved official requirement</strong><p>{node.raw_text}</p><small>{node.diagnostic ?? node.validation?.diagnostic}</small>{(node.provenance?.source_url ?? node.source_url) && <a href={node.provenance?.source_url ?? node.source_url} target="_blank" rel="noreferrer">Official source</a>}</article>;
+  if (node.type === "table_reference") {
+    const candidates = selectableCandidates({ children: [node] }, { ...adapterOptions, courseMap });
+    return <article className="structured-choice"><strong>{node.raw_text}</strong><p>{candidates.some((candidate: any) => candidate.selectable) ? "Exact table available inside its parent selection." : "Unresolved official requirement"}</p><a href={node.table_url} target="_blank" rel="noreferrer">Official table source</a></article>;
+  }
+  if (node.type === "selection_scope") {
+    const progress = selectionScopeProgress(node, plannerState);
+    const assignments = plannerState.scopeAssignments?.[node.id] ?? {};
+    return <section className="selection-scope"><div className="structured-group-title"><strong>{node.raw_text}</strong><small>{progress.complete ? "Selection complete" : `${progress.selected} unique courses selected · Selection incomplete`}</small></div><div className="scope-constraints">{progress.constraints.map((constraint: any) => <p key={constraint.id} className={constraint.met ? "met" : "unmet"}>{constraint.raw_text} — {constraint.count}{constraint.max == null ? ` / minimum ${constraint.min}` : ` / ${constraint.min === constraint.max ? constraint.min : `${constraint.min}–${constraint.max}`}`}</p>)}</div>{(node.groups ?? []).map((group: any) => <fieldset key={group.id} className="scope-group"><legend>{group.raw_text}</legend><p>{group.role === "fixed" ? "Every listed course is required." : "Assign each selected course to this group. A course can count once in this minor."}</p><div className="scope-candidates">{(group.candidates ?? []).map((candidate: any) => { const code = candidate.course_code; const missing = !code || !courseMap.has(code); const assigned = assignments[code] === group.id; const assignedElsewhere = assignments[code] && !assigned; return <button key={candidate.id} type="button" disabled={missing || assignedElsewhere} aria-pressed={assigned} aria-label={`${assigned ? "Remove" : "Assign"} ${code ?? candidate.raw_text} ${group.raw_text}`} className={assigned ? "picked" : ""} onClick={() => setPlannerState((current: any) => assignScopeCourse(current, node, group.id, code))}>{assigned ? "Selected" : assignedElsewhere ? "Assigned to another group" : missing ? "Unavailable" : "Select"} {code ?? candidate.raw_text}</button>; })}</div></fieldset>)}{(node.evidence_nodes ?? []).map((child: any) => <StructuredRequirementView key={child.id} {...childProps(child)} />)}{node.provenance?.source_url && <a className="structured-source" href={node.provenance.source_url} target="_blank" rel="noreferrer">Official minor source</a>}</section>;
+  }
+  return <article className="requirement-warning" role="status"><strong>Unresolved official requirement</strong><p>Unsupported structured node type “{node.type}”. This requirement is disabled.</p></article>;
+}
