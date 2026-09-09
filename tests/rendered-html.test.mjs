@@ -25,12 +25,22 @@ import {
   PREREQUISITE_STATUS_TEXT,
 } from "../app/prerequisite-ui.mjs";
 import { permittedByRestrictions, resolveProgramAssociation, restrictionsForProgram } from "../app/restriction-resolution.mjs";
-import { clearPlanningContext, toggleCompletedCourse } from "../app/planner-context.mjs";
+import { pathContextTransition, programContextTransition, toggleCompletedCourse } from "../app/planner-context.mjs";
+import {
+  attachPlacementToOfficialOrigin,
+  buildActivePlanProjection,
+  createCoursePlacementState,
+  detachPlacementFromOfficialOrigin,
+  placeCourse,
+  prunePlacementsForPath,
+  removeCoursePlacement,
+} from "../app/course-placement.mjs";
 import { stableRequirementId, validateStructuredDataset } from "../research/scripts/structured_requirement_generation.mjs";
 import { validateStructuredUiReadiness } from "../research/scripts/validate_structured_ui_readiness.mjs";
 import { buildUnresolvedAudit, validateUnresolvedRequirements } from "../research/scripts/audit_unresolved_requirements.mjs";
 import {
   activePlannedCourseCodes,
+  activePlannedCourseOccurrences,
   activeChoiceCount,
   ADMISSION_COHORTS,
   assignScopeCourse,
@@ -44,6 +54,8 @@ import {
   selectableCandidates,
   selectionScopeProgress,
   setAdmissionCohort,
+  pruneStructuredPlannerForRows,
+  structuredPlannerIdentitiesForRows,
   structuredProgramRows,
   switchAlternative,
   unattachedScopeEvidence,
@@ -498,38 +510,174 @@ test("prerequisite UI adapter maps conservative evaluator states without overcla
   assert.equal(PREREQUISITE_STATUS_TEXT.none, "No prerequisites listed.");
 });
 
-test("program and path changes preserve completion while clearing planning context", async () => {
-  const completed = new Set(["CPS 109"]);
+test("program and path transitions apply their distinct reset contracts", async () => {
   const state = {
-    selected: { code: "CPS 213" },
-    slotSelections: { elective: "CPS 213" },
+    programId: "computer-science", pathKey: "four-year", minorName: "Physics",
+    completed: new Set(["CPS 109"]), slotSelections: { elective: "CPS 213" },
     structuredPlanner: { ...createStructuredPlannerState(), selections: { choice: ["CPS 213"] }, activeAlternatives: { option: "branch" }, scopeAssignments: { minor: { "CPS 213": "group" } } },
-    minorPanel: true,
-    query: "software",
+    placements: { "MTH 207": { code: "MTH 207", kind: "moved", destinationSemesterKey: "semester-1", origin: { occurrenceId: "mth", definitionId: "mth", semesterKey: "semester-2" } } },
+    selected: { code: "CPS 213" }, minorPanel: true, query: "software", placementTarget: "semester-1", pendingPlacement: "ITM 100",
   };
-  const setters = {
-    setSelected: (value) => { state.selected = value; },
-    setSlotSelections: (value) => { state.slotSelections = value; },
-    setStructuredPlanner: (value) => { state.structuredPlanner = value; },
-    setMinorPanel: (value) => { state.minorPanel = value; },
-    setQuery: (value) => { state.query = value; },
-  };
+  assert.equal(programContextTransition(state, state.programId), state, "selecting the active program is a no-op");
+  const programChanged = programContextTransition(state, "accounting-and-finance");
+  assert.equal(programChanged.programId, "accounting-and-finance");
+  assert.equal(programChanged.pathKey, "");
+  assert.equal(programChanged.minorName, "");
+  assert.deepEqual([...programChanged.completed], []);
+  assert.deepEqual(programChanged.slotSelections, {});
+  assert.deepEqual(programChanged.structuredPlanner, createStructuredPlannerState());
+  assert.deepEqual(programChanged.placements, {});
+  assert.equal(programChanged.placementTarget, null);
 
-  clearPlanningContext(setters); // program switch
-  clearPlanningContext(setters); // path switch and switching back
-
-  assert.deepEqual([...completed], ["CPS 109"], "completion history must survive every context reset");
-  assert.equal(state.selected, null);
-  assert.deepEqual(state.slotSelections, {});
-  assert.deepEqual(state.structuredPlanner, createStructuredPlannerState());
-  assert.equal(state.minorPanel, false);
-  assert.equal(state.query, "");
-  assert.ok(!completed.has("CPS 213"), "a planned course must not become completed");
+  assert.equal(pathContextTransition(state, state.pathKey), state, "selecting the active path is a no-op");
+  const compatible = { structuredPlanner: state.structuredPlanner, placements: state.placements, slotSelections: state.slotSelections };
+  const pathChanged = pathContextTransition(state, "co-op", compatible);
+  assert.deepEqual([...pathChanged.completed], ["CPS 109"]);
+  assert.equal(pathChanged.minorName, "Physics");
+  assert.equal(pathChanged.structuredPlanner, state.structuredPlanner);
+  assert.equal(pathChanged.placements, state.placements);
+  assert.equal(pathChanged.placementTarget, null);
 
   const page = await readFile(new URL("app/page.tsx", root), "utf8");
-  assert.match(page, /const chooseProgram = [^\r\n]+resetPlanningContext\(\)/);
-  assert.match(page, /setPathKey\(event\.target\.value\); resetPlanningContext\(\)/);
-  assert.doesNotMatch(page, /setCompleted\(new Set/);
+  assert.match(page, /programContextTransition\(current, id\)/);
+  assert.match(page, /pathContextTransition\(contextSnapshot\(\), nextPathKey/);
+});
+
+test("placement state supports multiple extras, exact uniqueness, moving, and removal", () => {
+  const catalogueCodes = new Set(["CPS 106", "CPS 109", "MTH 207"]);
+  let placements = createCoursePlacementState();
+  let result = placeCourse({ placements, code: "CPS 106", destinationSemesterKey: "semester-1", catalogueCodes });
+  assert.equal(result.status, "placed");
+  placements = result.placements;
+  result = placeCourse({ placements, code: "CPS 109", destinationSemesterKey: "semester-1", catalogueCodes });
+  placements = result.placements;
+  assert.deepEqual(Object.keys(placements), ["CPS 106", "CPS 109"]);
+  assert.ok(Object.values(placements).every((placement) => placement.kind === "extra"));
+
+  result = placeCourse({ placements, code: "CPS 106", destinationSemesterKey: "semester-3", catalogueCodes });
+  placements = result.placements;
+  assert.equal(placements["CPS 106"].destinationSemesterKey, "semester-3");
+  assert.equal(Object.keys(placements).filter((code) => code === "CPS 106").length, 1);
+  placements = removeCoursePlacement(placements, "CPS 109");
+  assert.ok(!placements["CPS 109"]);
+  assert.equal(placeCourse({ placements, code: "CPS106", destinationSemesterKey: "semester-1", catalogueCodes }).status, "invalid_course");
+});
+
+test("MTH 207 moves with its exact official identity and restores to Semester 2", () => {
+  const program = prerequisiteAtlas.programs.find((candidate) => candidate.id === "computer-science");
+  const path = "full-time-four-year-program-and-five-year-co-op-program";
+  const rows = structuredProgramRows(program, path);
+  const official = rows.flatMap((row) => row.requirements.flatMap(({ occurrence, definition }) => activePlannedCourseOccurrences(definition, occurrence.id, createStructuredPlannerState(), { activePath: row.pathLabel }).map((entry) => ({ ...entry, semesterKey: row.key, occurrenceId: occurrence.id }))));
+  const origins = official.filter((entry) => entry.code === "MTH 207");
+  assert.equal(origins.length, 1);
+  assert.equal(rows.find((row) => row.key === origins[0].semesterKey).title, "Semester 2");
+  const semesterOne = rows.find((row) => row.title === "Semester 1").key;
+  const catalogueCodes = new Set(prerequisiteDataset.courses.map((course) => course.code));
+  let result = placeCourse({ placements: {}, code: "MTH 207", destinationSemesterKey: semesterOne, officialOrigins: origins, catalogueCodes, prerequisiteStatus: "met" });
+  assert.equal(result.placements["MTH 207"].kind, "moved");
+  assert.equal(result.placements["MTH 207"].origin.occurrenceId, origins[0].occurrenceId);
+  assert.equal(result.placements["MTH 207"].origin.definitionId, origins[0].definitionId);
+  let projection = buildActivePlanProjection({ officialCourses: official, placements: result.placements });
+  assert.equal(projection.visible.filter((entry) => entry.code === "MTH 207").length, 1);
+  assert.equal(projection.visible.find((entry) => entry.code === "MTH 207").semesterKey, semesterOne);
+  result = placeCourse({ placements: result.placements, code: "MTH 207", destinationSemesterKey: rows[2].key, officialOrigins: origins, catalogueCodes, prerequisiteStatus: "met" });
+  assert.equal(result.placements["MTH 207"].destinationSemesterKey, rows[2].key);
+  projection = buildActivePlanProjection({ officialCourses: official, placements: removeCoursePlacement(result.placements, "MTH 207") });
+  assert.equal(rows.find((row) => row.key === projection.visible.find((entry) => entry.code === "MTH 207").semesterKey).title, "Semester 2");
+});
+
+test("general additions remain extras while selected electives retain requirement identity when moved", () => {
+  const catalogueCodes = new Set(["CPS 510"]);
+  let result = placeCourse({ placements: {}, code: "CPS 510", destinationSemesterKey: "semester-1", officialOrigins: [], catalogueCodes });
+  assert.equal(result.placements["CPS 510"].kind, "extra", "being a possible unselected candidate must not satisfy a requirement");
+  const origin = { semesterKey: "semester-7", occurrenceId: "core-elective-occurrence", definitionId: "core-elective-choice", renderId: "core-elective-occurrence-CPS 510", sourceKind: "selected" };
+  let placements = attachPlacementToOfficialOrigin(result.placements, "CPS 510", origin);
+  assert.equal(placements["CPS 510"].kind, "moved");
+  assert.deepEqual(placements["CPS 510"].origin, origin);
+  placements = detachPlacementFromOfficialOrigin(placements, "CPS 510");
+  assert.equal(placements["CPS 510"].kind, "extra");
+  assert.ok(!placements["CPS 510"].origin);
+});
+
+test("placement eligibility blocks unmet and ambiguous courses and confirms manual checks", () => {
+  const catalogueCodes = new Set(["CPS 213", "ITM 100", "MTH 207"]);
+  const unmet = placeCourse({ placements: {}, code: "CPS 213", destinationSemesterKey: "semester-1", catalogueCodes, prerequisiteStatus: "unmet" });
+  assert.equal(unmet.status, "prerequisites_unmet");
+  const manual = placeCourse({ placements: {}, code: "ITM 100", destinationSemesterKey: "semester-1", catalogueCodes, prerequisiteStatus: "manual_check" });
+  assert.equal(manual.status, "confirmation_required");
+  const acknowledged = placeCourse({ placements: {}, code: "ITM 100", destinationSemesterKey: "semester-1", catalogueCodes, prerequisiteStatus: "manual_check", manualCheckAcknowledged: true });
+  assert.equal(acknowledged.status, "placed");
+  assert.equal(acknowledged.placements["ITM 100"].manualCheckAcknowledged, true);
+  const origins = [1, 2].map((index) => ({ semesterKey: `semester-${index}`, occurrenceId: `occurrence-${index}`, definitionId: `definition-${index}` }));
+  const ambiguous = placeCourse({ placements: {}, code: "MTH 207", destinationSemesterKey: "semester-3", officialOrigins: origins, catalogueCodes });
+  assert.equal(ambiguous.status, "ambiguous_origin");
+  assert.deepEqual(ambiguous.placements, {});
+});
+
+test("the active-plan projection deduplicates every source and ignores completion-only codes", () => {
+  const fixed = { code: "CPS 109", semesterKey: "semester-1", occurrenceId: "fixed", definitionId: "fixed", renderId: "fixed", sourceKind: "fixed" };
+  const selected = { ...fixed, semesterKey: "semester-2", occurrenceId: "selected", definitionId: "choice", renderId: "selected", sourceKind: "selected" };
+  const legacy = { ...fixed, semesterKey: "semester-3", occurrenceId: "legacy", definitionId: "legacy", renderId: "legacy", sourceKind: "selected" };
+  const projection = buildActivePlanProjection({ officialCourses: [fixed, selected], legacyCourses: [legacy], placements: { "MTH 207": { code: "MTH 207", kind: "extra", destinationSemesterKey: "semester-1" } } });
+  assert.equal(projection.visible.filter((entry) => entry.code === "CPS 109").length, 1);
+  assert.equal(projection.originsByCode.get("CPS 109").length, 3);
+  assert.deepEqual(projection.conflicts.map((entry) => entry.code), ["CPS 109"]);
+  assert.equal(projection.visible.filter((entry) => entry.code === "MTH 207").length, 1);
+  assert.ok(!projection.visible.some((entry) => entry.code === "OFF 999"), "completion history is not an input and cannot create a card or connection target");
+});
+
+test("path pruning retains only exact compatible selections and placements", () => {
+  const node = { id: "choice", type: "choose_n", selection: { minimum: 1, maximum: 1 }, children: [{ id: "course", type: "course_reference", course_code: "CPS 510" }] };
+  const rows = [{ key: "semester-7", pathLabel: "New path", requirements: [{ occurrence: { id: "occurrence" }, definition: node }] }];
+  const state = { ...createStructuredPlannerState(), selections: { occurrence: ["CPS 510"], stale: ["CPS 511"] }, activeAlternatives: { staleAlternative: "old" }, scopeAssignments: { minor: { "CPS 510": "group" } }, admissionCohort: ADMISSION_COHORTS.FALL_2026_OR_LATER };
+  const courseMap = new Map([["CPS 510", { code: "CPS 510" }]]);
+  const identities = structuredPlannerIdentitiesForRows(rows, state, () => ({ courseMap }));
+  const pruned = pruneStructuredPlannerForRows(state, identities, { resetCohort: true });
+  assert.deepEqual(pruned.selections, { occurrence: ["CPS 510"] });
+  assert.deepEqual(pruned.activeAlternatives, {});
+  assert.deepEqual(pruned.scopeAssignments, {});
+  assert.equal(pruned.admissionCohort, ADMISSION_COHORTS.UNSPECIFIED);
+  const placements = {
+    "CPS 510": { code: "CPS 510", kind: "moved", destinationSemesterKey: "semester-7", origin: { occurrenceId: "occurrence" } },
+    "CPS 109": { code: "CPS 109", kind: "extra", destinationSemesterKey: "semester-7" },
+    "CPS 213": { code: "CPS 213", kind: "extra", destinationSemesterKey: "old-semester" },
+  };
+  const kept = prunePlacementsForPath(placements, { validSemesterKeys: new Set(["semester-7"]), nextOfficialOrigins: [{ code: "CPS 510", semesterKey: "semester-7", occurrenceId: "occurrence", definitionId: "choice", renderId: "occurrence-CPS 510", sourceKind: "selected" }], prerequisiteStatuses: new Map([["CPS 109", "met"]]) });
+  assert.deepEqual(Object.keys(kept).sort(), ["CPS 109", "CPS 510"]);
+});
+
+test("path compatibility rebases extras by exact term and migrates one unambiguous definition", () => {
+  const oldRows = [{ key: "old-semester-2", placement: { term: 2, term_kind: "semester" } }];
+  const nextRows = [{ key: "new-semester-2", placement: { term: 2, term_kind: "semester" } }];
+  const semesterKeyMap = new Map([[oldRows[0].key, nextRows[0].key]]);
+  const placements = {
+    "CPS 109": { code: "CPS 109", kind: "extra", destinationSemesterKey: oldRows[0].key },
+    "CPS 510": { code: "CPS 510", kind: "moved", destinationSemesterKey: oldRows[0].key, origin: { semesterKey: oldRows[0].key, occurrenceId: "old-occurrence", definitionId: "shared-choice" } },
+  };
+  const nextOrigin = { code: "CPS 510", semesterKey: nextRows[0].key, occurrenceId: "new-occurrence", definitionId: "shared-choice", renderId: "new-choice-CPS 510", sourceKind: "selected" };
+  const kept = prunePlacementsForPath(placements, { validSemesterKeys: new Set([nextRows[0].key]), semesterKeyMap, nextOfficialOrigins: [nextOrigin], prerequisiteStatuses: new Map([["CPS 109", "met"], ["CPS 510", "met"]]) });
+  assert.equal(kept["CPS 109"].destinationSemesterKey, nextRows[0].key);
+  assert.equal(kept["CPS 510"].origin.occurrenceId, "new-occurrence");
+
+  const previousIdentities = { selectionIds: new Map([["old-occurrence", { definitionId: "shared-choice", allowedCodes: new Set(["CPS 510"]) }]]), alternativeIds: new Map(), occurrenceIds: new Set(["old-occurrence"]) };
+  const nextIdentities = { selectionIds: new Map([["new-occurrence", { definitionId: "shared-choice", allowedCodes: new Set(["CPS 510"]) }]]), alternativeIds: new Map(), occurrenceIds: new Set(["new-occurrence"]) };
+  const state = { ...createStructuredPlannerState(), selections: { "old-occurrence": ["CPS 510"] } };
+  assert.deepEqual(pruneStructuredPlannerForRows(state, nextIdentities, { previousIdentities }).selections, { "new-occurrence": ["CPS 510"] });
+  const ambiguousIdentities = { ...nextIdentities, selectionIds: new Map([...nextIdentities.selectionIds, ["second-occurrence", nextIdentities.selectionIds.get("new-occurrence")]]) };
+  assert.deepEqual(pruneStructuredPlannerForRows(state, ambiguousIdentities, { previousIdentities }).selections, {}, "multiple destinations must fail closed");
+});
+
+test("semester placement controls expose accessible warnings and use the unified projection", async () => {
+  const page = await readFile(new URL("app/page.tsx", root), "utf8");
+  assert.match(page, /aria-label=\{`Add course to \$\{row\.title\}`\}/);
+  assert.match(page, /Placing a course in this semester does not prove it is offered then or guarantee TMU enrolment eligibility/);
+  assert.match(page, /role="alert"/);
+  assert.match(page, /Place course after manual review/);
+  assert.match(page, /buildActivePlanProjection\(\{ officialCourses: structuredOfficialCourses, legacyCourses: legacyOfficialCourses, placements \}\)/);
+  assert.match(page, /hiddenCourseRenderIds=\{hiddenCourseRenderIds\}/);
+  assert.match(page, /activePlan\.visible\.map/);
+  const submitPlacementSource = page.slice(page.indexOf("const submitPlacement"), page.indexOf("const changeCohort"));
+  assert.doesNotMatch(submitPlacementSource, /setCompleted/);
 });
 
 test("preserved completion remains visible, satisfies prerequisites, and can be explicitly unmarked", () => {

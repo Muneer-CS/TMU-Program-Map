@@ -327,6 +327,59 @@ export function activePlannedCourseCodes(node, instanceId, state, context = {}) 
   return [];
 }
 
+export function activePlannedCourseOccurrences(node, instanceId, state, context = {}) {
+  if (!node) return [];
+  if (node.type === "course_reference") return [{ code: node.course_code, instanceId, definitionId: node.id, renderId: instanceId, sourceKind: "fixed" }];
+  if (node.type === "choose_n") return selectedCodesFor(instanceId, state).map((code) => ({ code, instanceId, definitionId: node.id, renderId: `${instanceId}-${code}`, sourceKind: "selected" }));
+  if (node.type === "any_of") {
+    const activeId = state.activeAlternatives?.[instanceId];
+    const active = (node.children ?? []).find((child) => child.id === activeId);
+    return active ? activePlannedCourseOccurrences(active, `${instanceId}/${active.id}`, state, context) : [];
+  }
+  if (node.type === "conditional" && predicateState(node.predicate, context) !== "met") return [];
+  if (["all_of", "bundle", "conditional"].includes(node.type)) return (node.children ?? []).flatMap((child) => activePlannedCourseOccurrences(child, `${instanceId}/${child.id}`, state, context));
+  return [];
+}
+
+export function structuredPlannerIdentitiesForRows(rows, state, optionsForRow = () => ({})) {
+  const selectionIds = new Map();
+  const alternativeIds = new Map();
+  const occurrenceIds = new Set();
+  const visit = (node, instanceId, options) => {
+    if (!node) return;
+    if (node.type === "choose_n") selectionIds.set(instanceId, { definitionId: node.id, allowedCodes: new Set(selectableCandidates(node, options).filter((candidate) => candidate.selectable && candidate.code).map((candidate) => candidate.code)) });
+    if (node.type === "any_of") alternativeIds.set(instanceId, { definitionId: node.id, allowedIds: new Set((node.children ?? []).filter(alternativeSelectable).map((child) => child.id)) });
+    for (const child of node.children ?? []) visit(child, `${instanceId}/${child.id}`, options);
+  };
+  for (const row of rows ?? []) for (const { occurrence, definition } of row.requirements ?? []) {
+    occurrenceIds.add(occurrence.id);
+    visit(definition, occurrence.id, optionsForRow(row));
+  }
+  return { selectionIds, alternativeIds, occurrenceIds };
+}
+
+export function pruneStructuredPlannerForRows(state, identities, { resetCohort = false, previousIdentities } = {}) {
+  const selections = {};
+  for (const [instanceId, codes] of Object.entries(state.selections ?? {})) {
+    const previous = previousIdentities?.selectionIds.get(instanceId);
+    const exact = identities.selectionIds.get(instanceId);
+    const compatible = exact ?? (previous ? [...identities.selectionIds.entries()].filter(([, entry]) => entry.definitionId === previous.definitionId) : []);
+    const target = exact ? [instanceId, exact] : compatible.length === 1 ? compatible[0] : null;
+    if (!target) continue;
+    const retained = codes.filter((code) => target[1].allowedCodes.has(code));
+    if (retained.length) selections[target[0]] = [...new Set([...(selections[target[0]] ?? []), ...retained])];
+  }
+  const activeAlternatives = {};
+  for (const [instanceId, alternativeId] of Object.entries(state.activeAlternatives ?? {})) {
+    const previous = previousIdentities?.alternativeIds.get(instanceId);
+    const exact = identities.alternativeIds.get(instanceId);
+    const compatible = exact ?? (previous ? [...identities.alternativeIds.entries()].filter(([, entry]) => entry.definitionId === previous.definitionId) : []);
+    const target = exact ? [instanceId, exact] : compatible.length === 1 ? compatible[0] : null;
+    if (target?.[1].allowedIds.has(alternativeId)) activeAlternatives[target[0]] = alternativeId;
+  }
+  return { ...state, selections, activeAlternatives, scopeAssignments: {}, ...(resetCohort ? { admissionCohort: ADMISSION_COHORTS.UNSPECIFIED } : {}) };
+}
+
 export function activeChoiceCount(node, instanceId, state, context = {}) {
   if (!node) return 0;
   if (node.type === "choose_n") return 1;
