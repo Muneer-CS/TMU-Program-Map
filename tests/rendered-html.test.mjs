@@ -25,6 +25,7 @@ import {
   PREREQUISITE_STATUS_TEXT,
 } from "../app/prerequisite-ui.mjs";
 import { permittedByRestrictions, resolveProgramAssociation, restrictionsForProgram } from "../app/restriction-resolution.mjs";
+import { clearPlanningContext, toggleCompletedCourse } from "../app/planner-context.mjs";
 import { stableRequirementId, validateStructuredDataset } from "../research/scripts/structured_requirement_generation.mjs";
 import { validateStructuredUiReadiness } from "../research/scripts/validate_structured_ui_readiness.mjs";
 import { buildUnresolvedAudit, validateUnresolvedRequirements } from "../research/scripts/audit_unresolved_requirements.mjs";
@@ -495,6 +496,58 @@ test("prerequisite UI adapter maps conservative evaluator states without overcla
   assert.equal(PREREQUISITE_STATUS_TEXT.unmet, "Prerequisites not met based on courses marked completed.");
   assert.equal(PREREQUISITE_STATUS_TEXT.manual_check, "Manual check required.");
   assert.equal(PREREQUISITE_STATUS_TEXT.none, "No prerequisites listed.");
+});
+
+test("program and path changes preserve completion while clearing planning context", async () => {
+  const completed = new Set(["CPS 109"]);
+  const state = {
+    selected: { code: "CPS 213" },
+    slotSelections: { elective: "CPS 213" },
+    structuredPlanner: { ...createStructuredPlannerState(), selections: { choice: ["CPS 213"] }, activeAlternatives: { option: "branch" }, scopeAssignments: { minor: { "CPS 213": "group" } } },
+    minorPanel: true,
+    query: "software",
+  };
+  const setters = {
+    setSelected: (value) => { state.selected = value; },
+    setSlotSelections: (value) => { state.slotSelections = value; },
+    setStructuredPlanner: (value) => { state.structuredPlanner = value; },
+    setMinorPanel: (value) => { state.minorPanel = value; },
+    setQuery: (value) => { state.query = value; },
+  };
+
+  clearPlanningContext(setters); // program switch
+  clearPlanningContext(setters); // path switch and switching back
+
+  assert.deepEqual([...completed], ["CPS 109"], "completion history must survive every context reset");
+  assert.equal(state.selected, null);
+  assert.deepEqual(state.slotSelections, {});
+  assert.deepEqual(state.structuredPlanner, createStructuredPlannerState());
+  assert.equal(state.minorPanel, false);
+  assert.equal(state.query, "");
+  assert.ok(!completed.has("CPS 213"), "a planned course must not become completed");
+
+  const page = await readFile(new URL("app/page.tsx", root), "utf8");
+  assert.match(page, /const chooseProgram = [^\r\n]+resetPlanningContext\(\)/);
+  assert.match(page, /setPathKey\(event\.target\.value\); resetPlanningContext\(\)/);
+  assert.doesNotMatch(page, /setCompleted\(new Set/);
+});
+
+test("preserved completion remains visible, satisfies prerequisites, and can be explicitly unmarked", () => {
+  let completed = new Set(["CPS 109"]);
+  const parsed = [parsePrerequisiteExpression("CPS 109", prerequisiteCatalogueCodes)];
+  const context = buildPrerequisiteContext({
+    catalogueCodes: prerequisiteCatalogueCodes,
+    programNames: prerequisiteOptions.programNames,
+    activeProgram: "Computer Science",
+    activePath: "Computer Science",
+    completedCourses: completed,
+  });
+
+  assert.equal(completed.has("CPS 109"), true, "returning to a map must render the applicable course as completed");
+  assert.equal(evaluateCoursePrerequisites(parsed, context), "met");
+  completed = toggleCompletedCourse(completed, "CPS 109");
+  assert.equal(completed.has("CPS 109"), false, "explicit unmarking must remove completion");
+  assert.equal(evaluateCoursePrerequisites(parsed, { ...context, completedCourses: completed }), "unmet");
 });
 
 test("prerequisite explanations preserve nested alternatives and expose manual evidence", () => {
@@ -1164,9 +1217,11 @@ test("Media Table I exposes RTA 210 only in the proven admission cohort", () => 
   assert.ok(!before.codes.includes("RTA 210"));
   assert.equal(before.unavailable.find((entry) => entry.code === "RTA 210").state, "unmet");
   assert.ok(after.codes.includes("RTA 210"));
+  const completed = new Set(["RTA 210"]);
   let state = { ...createStructuredPlannerState(), selections: { choice: ["RTA 210", "RTA 701"] } };
   state = setAdmissionCohort(state, ADMISSION_COHORTS.BEFORE_FALL_2026, reference.table_url);
   assert.deepEqual(state.selections.choice, ["RTA 701"]);
+  assert.deepEqual([...completed], ["RTA 210"], "cohort invalidation must not rewrite factual completion history");
   assert.equal(predicateState({ context_key: "admission_cohort", operator: "on_or_after", value: 2026 }, { admissionCohort: ADMISSION_COHORTS.UNSPECIFIED }), "manual");
 });
 
