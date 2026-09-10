@@ -16,20 +16,20 @@ export const PREREQUISITE_STATUS_TEXT = Object.freeze({
   completed: "Completed.",
   met: "Prerequisites appear met based on courses marked completed.",
   unmet: "Prerequisites not met based on courses marked completed.",
-  manual_check: "Manual check required.",
+  manual_check: "Check this requirement manually.",
   none: "No prerequisites listed.",
 });
 
 const CONDITION_LABELS = Object.freeze({
   grade: "grade",
   placement_test: "placement test",
-  learner_fact: "learner fact",
+  learner_fact: "student information",
   program: "program/path",
   course_count: "course count",
   standing: "standing",
   gpa: "GPA",
   permission: "permission",
-  cardinality: "cardinality",
+  cardinality: "number of courses",
   other: "other official condition",
 });
 
@@ -95,11 +95,11 @@ export function prerequisiteExplanation(parsedPrerequisites = [], completedCours
     .filter((condition) => condition.category !== "unknown_course_reference");
   const unknownReferences = parsedPrerequisites.flatMap((parsed) => parsed.unknown_course_references ?? []);
   const warnings = parsedPrerequisites.flatMap((parsed) => parsed.warnings ?? []).map((warning) => warning.code === "parse_failure"
-    ? "Part of the official prerequisite text could not be parsed; verify it manually."
-    : `Unknown catalogue reference ${warning.text}; verify it manually.`);
+    ? "Part of the official prerequisite wording needs manual review."
+    : `The course reference ${warning.text} is not in the current catalogue; check it manually.`);
   const annotations = parsedPrerequisites.flatMap((parsed) => parsed.annotations ?? []).map((annotation) => annotation.type === "recovered_operator_spacing"
-    ? "A missing space around an AND/OR operator was normalized."
-    : "A source URL in the official text was treated as an annotation, not a requirement.");
+    ? "The official wording omits a space around AND/OR; the course choices are still shown."
+    : "A source link in the official wording is provided for reference and is not a prerequisite.");
   return {
     logic: parsedPrerequisites.filter((parsed) => parsed.expression).map((parsed) => ({
       text: describeExpression(parsed.expression, completedCourses),

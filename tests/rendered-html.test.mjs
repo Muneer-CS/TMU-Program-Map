@@ -26,6 +26,7 @@ import {
 } from "../app/prerequisite-ui.mjs";
 import { permittedByRestrictions, resolveProgramAssociation, restrictionsForProgram } from "../app/restriction-resolution.mjs";
 import { pathContextTransition, programContextTransition, toggleCompletedCourse } from "../app/planner-context.mjs";
+import { studentFacingReview } from "../app/student-facing-language.mjs";
 import {
   attachPlacementToOfficialOrigin,
   buildActivePlanProjection,
@@ -168,7 +169,7 @@ test("About page includes the biography and social profiles", async () => {
 test("dedicated guide explains every primary planning workflow", async () => {
   const html = await readFile(new URL("pages-dist/guide.html", root), "utf8");
   assert.match(html, /<title>Guide - TMU Program Map<\/title>/);
-  for (const topic of ["Choose your program and path", "Search a requirement slot", "Explore a minor", "Try the prerequisite check"]) assert.match(html, new RegExp(topic));
+  for (const topic of ["Choose your program and path", "Search a requirement slot", "Explore a minor", "Add an extra course", "Move a required course", "Track planned and completed courses", "Understand manual review"]) assert.match(html, new RegExp(topic));
   assert.match(html, /not an enrolment eligibility decision/);
   assert.match(html, /not affiliated with or endorsed by Toronto Metropolitan University/);
   assert.doesNotMatch(html, /—/);
@@ -506,7 +507,7 @@ test("prerequisite UI adapter maps conservative evaluator states without overcla
   assert.equal(evaluateCoursePrerequisites(unknown, { ...context, completedCourses: new Set(["ACC 100"]) }), "manual_check");
   assert.equal(PREREQUISITE_STATUS_TEXT.met, "Prerequisites appear met based on courses marked completed.");
   assert.equal(PREREQUISITE_STATUS_TEXT.unmet, "Prerequisites not met based on courses marked completed.");
-  assert.equal(PREREQUISITE_STATUS_TEXT.manual_check, "Manual check required.");
+  assert.equal(PREREQUISITE_STATUS_TEXT.manual_check, "Check this requirement manually.");
   assert.equal(PREREQUISITE_STATUS_TEXT.none, "No prerequisites listed.");
 });
 
@@ -567,7 +568,7 @@ test("MTH 207 moves with its exact official identity and restores to Semester 2"
   const program = prerequisiteAtlas.programs.find((candidate) => candidate.id === "computer-science");
   const path = "full-time-four-year-program-and-five-year-co-op-program";
   const rows = structuredProgramRows(program, path);
-  const official = rows.flatMap((row) => row.requirements.flatMap(({ occurrence, definition }) => activePlannedCourseOccurrences(definition, occurrence.id, createStructuredPlannerState(), { activePath: row.pathLabel }).map((entry) => ({ ...entry, semesterKey: row.key, occurrenceId: occurrence.id }))));
+  const official = rows.flatMap((row) => row.requirements.flatMap(({ occurrence, definition }) => activePlannedCourseOccurrences(definition, occurrence.id, createStructuredPlannerState(), { activePath: row.pathLabel }).map((entry) => ({ ...entry, semesterKey: row.key, semesterLabel: row.title, occurrenceId: occurrence.id }))));
   const origins = official.filter((entry) => entry.code === "MTH 207");
   assert.equal(origins.length, 1);
   assert.equal(rows.find((row) => row.key === origins[0].semesterKey).title, "Semester 2");
@@ -577,6 +578,7 @@ test("MTH 207 moves with its exact official identity and restores to Semester 2"
   assert.equal(result.placements["MTH 207"].kind, "moved");
   assert.equal(result.placements["MTH 207"].origin.occurrenceId, origins[0].occurrenceId);
   assert.equal(result.placements["MTH 207"].origin.definitionId, origins[0].definitionId);
+  assert.equal(result.placements["MTH 207"].origin.semesterLabel, "Semester 2");
   let projection = buildActivePlanProjection({ officialCourses: official, placements: result.placements });
   assert.equal(projection.visible.filter((entry) => entry.code === "MTH 207").length, 1);
   assert.equal(projection.visible.find((entry) => entry.code === "MTH 207").semesterKey, semesterOne);
@@ -669,7 +671,7 @@ test("path compatibility rebases extras by exact term and migrates one unambiguo
 
 test("semester placement controls expose accessible warnings and use the unified projection", async () => {
   const page = await readFile(new URL("app/page.tsx", root), "utf8");
-  assert.match(page, /aria-label=\{`Add course to \$\{row\.title\}`\}/);
+  assert.match(page, /aria-label=\{`Add a course to \$\{row\.title\}`\}/);
   assert.match(page, /Placing a course in this semester does not prove it is offered then or guarantee TMU enrolment eligibility/);
   assert.match(page, /role="alert"/);
   assert.match(page, /Place course after manual review/);
@@ -678,6 +680,51 @@ test("semester placement controls expose accessible warnings and use the unified
   assert.match(page, /activePlan\.visible\.map/);
   const submitPlacementSource = page.slice(page.indexOf("const submitPlacement"), page.indexOf("const changeCohort"));
   assert.doesNotMatch(submitPlacementSource, /setCompleted/);
+});
+
+test("planner course grids use responsive columns while structural content spans the row", async () => {
+  const css = await readFile(new URL("app/globals.css", root), "utf8");
+  assert.match(css, /\.semester-courses,\.semester-courses\.structured-requirements\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.structured-requirements>:is\([^}]*\.requirement-warning[^}]*\)\{grid-column:1\/-1\}/);
+  assert.match(css, /\.structured-children>:is\([^}]*\.requirement-information[^}]*\)\{grid-column:1\/-1\}/);
+  assert.match(css, /@media\(max-width:1050px\)\{\.semester-courses,[^}]*repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media\(max-width:600px\)\{\.semester-courses,[^}]*repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media\(max-width:390px\)\{\.semester-courses,[^}]*grid-template-columns:1fr/);
+  assert.match(css, /\.course-node\{min-width:0;[^}]*overflow-wrap:anywhere/);
+  assert.match(css, /\.placement-controls,[^}]*\.slot-results article\{min-width:0;max-width:100%\}/);
+});
+
+test("shipped planner wording is student-facing and retains manual-review warnings", async () => {
+  const [page, requirementView, guide, readme] = await Promise.all([
+    readFile(new URL("app/page.tsx", root), "utf8"),
+    readFile(new URL("app/structured-requirement-view.tsx", root), "utf8"),
+    readFile(new URL("guide.html", root), "utf8"),
+    readFile(new URL("README.md", root), "utf8"),
+  ]);
+  const visibleSources = [page, requirementView.split("\n").filter((line) => !line.includes("return !text ||")).join("\n"), guide, readme].join("\n");
+  const prohibited = [/Phase 4C/i, /Phase 4D/i, /structured node/i, /structured definition/i, /structured candidate set/i, /fail-closed/i, /legacy view/i, /legacy list/i, /Complete bundle/i, /Manual-condition categories/i, /occurrence ID/i, /definition ID/i, /aggregate limit or unsupported clause/i];
+  for (const term of prohibited) assert.doesNotMatch(visibleSources, term);
+  assert.match(visibleSources, /Check this requirement manually/);
+  assert.match(visibleSources, /This official requirement cannot currently be displayed safely/);
+  assert.match(visibleSources, /TMU lists this course, but the planner cannot currently confirm that it applies here/);
+  assert.match(visibleSources, /Some official rules require manual review/);
+  assert.equal(studentFacingReview("Admission cohort must be confirmed."), "Admission cohort must be confirmed.");
+  assert.equal(studentFacingReview("Deferred to Phase 4D."), "The planner cannot safely confirm how this official requirement applies. Check the official source before planning it.");
+});
+
+test("course states and placement controls have visible non-colour labels and accessible names", async () => {
+  const [page, requirementView] = await Promise.all([
+    readFile(new URL("app/page.tsx", root), "utf8"),
+    readFile(new URL("app/structured-requirement-view.tsx", root), "utf8"),
+  ]);
+  for (const label of ["Required course", "Elective choice", "Planned course", "Extra course", "Moved from", "Completed", "Prerequisites not met", "Check this requirement manually", "Unresolved official information"]) {
+    assert.match(`${page}\n${requirementView}`, new RegExp(label));
+  }
+  assert.match(page, /aria-label=\{`Add a course to \$\{row\.title\}`\}/);
+  assert.match(page, /aria-label=\{`Move \$\{selected\.code\} to semester`\}/);
+  assert.match(page, /aria-label=\{`Remove \$\{selected\.code\} from plan`\}/);
+  assert.match(page, /role="alert"/);
+  assert.match(requirementView, /role="status"/);
 });
 
 test("preserved completion remains visible, satisfies prerequisites, and can be explicitly unmarked", () => {
@@ -711,7 +758,7 @@ test("prerequisite explanations preserve nested alternatives and expose manual e
   assert.ok(manual.manualConditions.some((condition) => condition.label === "grade"));
   assert.ok(manual.manualConditions.every((condition) => condition.category !== "unknown_course_reference"));
   assert.deepEqual(manual.unknownReferences.map((reference) => reference.code), ["ZZZ 999"]);
-  assert.ok(manual.warnings.some((warning) => warning.includes("Unknown catalogue reference")));
+  assert.ok(manual.warnings.some((warning) => warning.includes("not in the current catalogue")));
 });
 
 test("map status resolves selected elective courses and leaves unselected slots unevaluated", () => {
@@ -755,7 +802,7 @@ test("completion is explicit and prerequisite state is visible text", async () =
   const scriptPath = html.match(/src="\.\/([^"]+\.js)"/)?.[1];
   assert.ok(scriptPath);
   const bundle = await readFile(new URL(`pages-dist/${scriptPath}`, root), "utf8");
-  assert.match(bundle, /Manual check required\./);
+  assert.match(bundle, /Check this requirement manually\./);
   assert.match(bundle, /Prerequisites appear met based on courses marked completed\./);
   assert.match(bundle, /No prerequisites listed\./);
 });
@@ -791,7 +838,7 @@ test("unknown or missing academic table references fail closed and visibly", asy
   assert.deepEqual(resolveAcademicTables(["https://example.test/unknown-table/"], tables), []);
   assert.deepEqual(resolveAcademicTables([], tables), []);
   const source = await readFile(new URL("app/page.tsx", root), "utf8");
-  assert.match(source, /This requirement has no verified selectable course list in the official data/);
+  assert.match(source, /This official requirement cannot currently be displayed safely/);
 });
 
 test("core-elective references cannot include a same-number required-group table", async () => {
@@ -936,8 +983,8 @@ test("unknown associations and unsupported wording remain auditable and visible"
   const page = await readFile(new URL("app/page.tsx", root), "utf8");
   assert.ok(atlas.metadata.restriction_audit.unresolved_program_labels.includes("IMPORTANT NOTE:"));
   assert.ok(atlas.metadata.restriction_audit.unresolved_clauses.some((text) => text.includes("Certain courses cannot be taken")));
-  assert.match(page, /Contains a condition, aggregate limit or unsupported clause shown for review/);
-  assert.match(page, /only restrictions this planner can evaluate/);
+  assert.match(page, /Some official rules require manual review/);
+  assert.match(page, /No substitute course list is shown/);
 });
 
 test("repeated official requirements generate separate selectable slots", async () => {

@@ -14,13 +14,14 @@ Every academic record retains its official TMU source. Unresolved historical or 
 
 ## Main features
 
-- Complete published program sequences rendered from stable structured placements and definitions
-- Recursive alternatives, bundles, exact-cardinality choices and exact-table requirement searches
+- Complete published program sequences with clear required courses and requirement choices
+- Nested alternatives, exact-number choices and exact-table requirement searches
 - Course details with prerequisites, antirequisites and direct relationship lines
 - Compatible minor overlays and minor-course planning
 - Optional conservative prerequisite check based on explicitly marked completed courses
 - Separate planning selections, explicit completion history and conservative prerequisite status
-- Fail-closed, source-linked warnings for unresolved official requirements
+- Flexible semester placement for extra and moved courses without changing official requirements
+- Source-linked warnings when official requirements need manual review
 - Dedicated usage guide and official TMU source links
 
 ## Development

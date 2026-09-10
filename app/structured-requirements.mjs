@@ -257,7 +257,7 @@ export function selectionScopeProgress(scope, state) {
 
 export function requirementProgress(node, instanceId, state) {
   if (!node) return { status: "unresolved", text: "Unresolved official requirement" };
-  if (["informational", "manual_condition"].includes(node.type)) return { status: "not_applicable", text: node.type === "manual_condition" ? "Condition requires confirmation" : "Official information" };
+  if (["informational", "manual_condition"].includes(node.type)) return { status: "not_applicable", text: node.type === "manual_condition" ? "Check this requirement manually" : "Official information" };
   if (node.type === "unresolved" || node.validation?.status === "unresolved") return { status: "unresolved", text: "Unresolved official requirement" };
   if (node.type === "course_reference") return { status: "planned", text: "Required course" };
   if (node.type === "choose_n") {

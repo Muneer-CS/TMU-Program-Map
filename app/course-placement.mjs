@@ -6,6 +6,7 @@ function exactOrigin(origin) {
   if (!origin?.semesterKey || !origin?.occurrenceId || !origin?.definitionId) return null;
   return {
     semesterKey: origin.semesterKey,
+    ...(origin.semesterLabel ? { semesterLabel: origin.semesterLabel } : {}),
     occurrenceId: origin.occurrenceId,
     definitionId: origin.definitionId,
     renderId: origin.renderId ?? origin.occurrenceId,
