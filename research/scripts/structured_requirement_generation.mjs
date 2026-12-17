@@ -380,6 +380,19 @@ export function buildMinorStructuredRequirements(minor, audit, catalogueCodes) {
     }
   });
 
+  if (sourceUrl === "https://www.torontomu.ca/calendar/2026-2027/minors/physics_minor/") {
+    const introductoryGroup = candidateGroups.find((group) => group.id === "physics-group-1");
+    assert.ok(introductoryGroup, "Physics introductory group is missing.");
+    introductoryGroup.paired_alternatives = {
+      options: [
+        { context: "science", course_codes: ["PCS 120", "PCS 130"] },
+        { context: "engineering", course_codes: ["PCS 125", "PCS 211"] },
+      ],
+      note: "Engineering students will take PCS 125 and PCS 211. Science students will take PCS 120 and PCS 130.",
+      provenance: provenance(sourceUrl, [minor.name, "introductory-course-pairs"]),
+    };
+  }
+
   const constraints = [];
   for (const [reviewedIndex, reviewed] of audit.groups.entries()) {
     if (!reviewed.constraint) continue;

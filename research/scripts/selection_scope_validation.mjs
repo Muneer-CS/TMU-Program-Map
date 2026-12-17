@@ -83,6 +83,9 @@ export function validateSelectionScope(scope, { catalogueCodes = null, tableRegi
   };
 
   const groupIds = new Set();
+  const isPhysics = scope.provenance.source_url === "https://www.torontomu.ca/calendar/2026-2027/minors/physics_minor/";
+  if (isPhysics) assert.ok(scope.groups.find((group) => group.id === "physics-group-1")?.paired_alternatives,
+    "Physics introductory requirement must preserve both official pairs.");
   const groups = scope.groups.map((group) => {
     registerId(group.id, `${scope.id} group`);
     groupIds.add(group.id);
@@ -97,6 +100,17 @@ export function validateSelectionScope(scope, { catalogueCodes = null, tableRegi
       }
     }
     assert.ok(expandedCodes.size > 0, `${group.id} has no resolved candidates`);
+    if (group.paired_alternatives) {
+      const rule = group.paired_alternatives;
+      assert.ok(isPhysics && group.id === "physics-group-1", "Unexpected paired requirement.");
+      assert.deepEqual(rule.options, [
+        { context: "science", course_codes: ["PCS 120", "PCS 130"] },
+        { context: "engineering", course_codes: ["PCS 125", "PCS 211"] },
+      ], "Physics introductory pairs must match TMU's calendar.");
+      assert.deepEqual(expandedCodes, new Set(rule.options.flatMap((option) => option.course_codes)));
+      assert.match(rule.note, /Engineering students will take PCS 125 and PCS 211\. Science students will take PCS 120 and PCS 130\./);
+      assert.equal(rule.provenance?.source_url, scope.provenance.source_url);
+    }
     return { ...group, expandedCodes };
   });
 

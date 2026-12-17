@@ -204,13 +204,36 @@ export function setAdmissionCohort(state, cohort, mediaTableUrl) {
   return { ...state, admissionCohort: cohort, selections };
 }
 
-export function scopeAssignmentAllowed(state, scope, groupId, courseCode) {
+const engineeringPrograms = new Set([
+  "aerospace-engineering", "biomedical-engineering", "chemical-engineering-co-operative-program",
+  "civil-engineering", "computer-engineering", "electrical-engineering", "industrial-engineering",
+  "mechanical-engineering", "mechatronics-engineering", "undeclared-engineering-first-year-studies-only",
+]);
+
+export function minorPairContext(program) {
+  const source = program?.source ?? "";
+  if (/^https:\/\/www\.torontomu\.ca\/calendar\/2026-2027\/programs\/science\//.test(source)) return "science";
+  if (/^https:\/\/www\.torontomu\.ca\/calendar\/2026-2027\/programs\/feas\//.test(source) &&
+      engineeringPrograms.has(program?.id)) return "engineering";
+  return null;
+}
+
+function matchingScopePairs(group, codes, context) {
+  return group.paired_alternatives.options.filter((option) =>
+    (!context || option.context === context) && codes.every((code) => option.course_codes.includes(code)));
+}
+
+export function scopeAssignmentAllowed(state, scope, groupId, courseCode, context = null) {
   const group = (scope.groups ?? []).find((candidate) => candidate.id === groupId);
   const candidate = group?.candidates?.find((entry) => entry.course_code === courseCode);
   if (!candidate) return false;
   const assignments = { ...(state.scopeAssignments?.[scope.id] ?? {}) };
   if (assignments[courseCode] === groupId) return true;
   assignments[courseCode] = groupId;
+  if (group.paired_alternatives) {
+    const codes = Object.keys(assignments).filter((code) => assignments[code] === groupId);
+    if (!matchingScopePairs(group, codes, context).length) return false;
+  }
   return (scope.constraints ?? []).every((constraint) => {
     if (constraint.max == null) return true;
     const targetGroups = new Set(constraint.target_group_ids ?? []);
@@ -231,20 +254,20 @@ export function unattachedScopeEvidence(scope) {
   );
 }
 
-export function assignScopeCourse(state, scope, groupId, courseCode) {
+export function assignScopeCourse(state, scope, groupId, courseCode, context = null) {
   const group = (scope.groups ?? []).find((candidate) => candidate.id === groupId);
   const candidate = group?.candidates?.find((entry) => entry.course_code === courseCode);
   if (!candidate) return state;
   const assignments = { ...(state.scopeAssignments?.[scope.id] ?? {}) };
   if (assignments[courseCode] === groupId) delete assignments[courseCode];
   else {
-    if (!scopeAssignmentAllowed(state, scope, groupId, courseCode)) return state;
+    if (!scopeAssignmentAllowed(state, scope, groupId, courseCode, context)) return state;
     assignments[courseCode] = groupId;
   }
   return { ...state, scopeAssignments: { ...state.scopeAssignments, [scope.id]: assignments } };
 }
 
-export function selectionScopeProgress(scope, state) {
+export function selectionScopeProgress(scope, state, context = null) {
   const assignments = state.scopeAssignments?.[scope.id] ?? {};
   const byGroup = Object.fromEntries((scope.groups ?? []).map((group) => [group.id, Object.values(assignments).filter((assigned) => assigned === group.id).length]));
   const constraints = (scope.constraints ?? []).map((constraint) => {
@@ -252,7 +275,14 @@ export function selectionScopeProgress(scope, state) {
     const count = codes.size;
     return { ...constraint, count, met: count >= constraint.min && (constraint.max == null || count <= constraint.max) };
   });
-  return { selected: Object.keys(assignments).length, byGroup, constraints, complete: constraints.every((constraint) => constraint.met) };
+  const pairedGroups = (scope.groups ?? []).filter((group) => group.paired_alternatives);
+  const pairsMatch = pairedGroups.every((group) => {
+    const codes = Object.keys(assignments).filter((code) => assignments[code] === group.id);
+    return matchingScopePairs(group, codes, context).some((option) => option.course_codes.length === codes.length);
+  });
+  const pairApplicabilityUnverified = pairedGroups.length > 0 && !context;
+  return { selected: Object.keys(assignments).length, byGroup, constraints, pairApplicabilityUnverified,
+    complete: constraints.every((constraint) => constraint.met) && pairsMatch && !pairApplicabilityUnverified };
 }
 
 export function requirementProgress(node, instanceId, state) {

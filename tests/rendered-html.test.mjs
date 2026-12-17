@@ -25,7 +25,8 @@ import {
   PREREQUISITE_STATUS_TEXT,
 } from "../app/prerequisite-ui.mjs";
 import { permittedByRestrictions, resolveProgramAssociation, restrictionsForProgram } from "../app/restriction-resolution.mjs";
-import { pathContextTransition, programContextTransition, toggleCompletedCourse } from "../app/planner-context.mjs";
+import { hasProgramPlanningChanges, pathContextTransition, programContextTransition, toggleCompletedCourse } from "../app/planner-context.mjs";
+import { carryCsFirstSemesterChoices, changeCsChoice, csChoiceOrigin, csChoiceSelection, csFirstSemesterChoice, defaultCsIntroChoice } from "../app/cs-first-semester-choices.mjs";
 import { studentFacingReview } from "../app/student-facing-language.mjs";
 import {
   attachPlacementToOfficialOrigin,
@@ -204,8 +205,8 @@ test("course dataset is complete, unique, and uses official TMU sources", async 
 
 test("detail UI keeps antirequisites separate from prerequisites", async () => {
   const page = await readFile(new URL("app/page.tsx", root), "utf8");
-  assert.match(page, /<dt>Official prerequisite text<\/dt><dd>\{selectedRecord\?\.prerequisites\.join/);
-  assert.match(page, /<dt>Antirequisites<\/dt><dd>\{selectedRecord\?\.antirequisites\.join/);
+  assert.match(page, /<dt>Official prerequisite text<\/dt><dd>\{browse \? searchField\(record\?\.prerequisites\) : selectedRecord\?\.prerequisites\.join/);
+  assert.match(page, /<dt>Antirequisites<\/dt><dd>\{browse \? searchField\(record\?\.antirequisites\) : selectedRecord\?\.antirequisites\.join/);
   assert.doesNotMatch(page, /const requisite = course\.requisite_text/);
 });
 
@@ -511,6 +512,52 @@ test("prerequisite UI adapter maps conservative evaluator states without overcla
   assert.equal(PREREQUISITE_STATUS_TEXT.none, "No prerequisites listed.");
 });
 
+test("CS Semester 1 uses exact official choices, one selection, and a non-destructive intro default", () => {
+  const program = prerequisiteAtlas.programs.find(({ id }) => id === "computer-science");
+  const rows = structuredProgramRows(program, "full-time-four-year-program-and-five-year-co-op-program");
+  const first = rows.find(({ title }) => title === "Semester 1");
+  const [intro, science] = first.requirements.map((r) => csFirstSemesterChoice(program.id, first.title, r)).filter(Boolean);
+  assert.deepEqual(intro.options.map(({ code }) => code), ["CPS 109", "CPS 106"]);
+  assert.deepEqual(science.options.map(({ code }) => code), ["BLG 143", "CHY 103", "PCS 110"]);
+  assert.ok(first.requirements.every((r) => csFirstSemesterChoice("biology", first.title, r) === null));
+  const codes = new Set(["CPS 109", "CPS 106"]);
+  const fresh = defaultCsIntroChoice(createStructuredPlannerState(), program, codes);
+  assert.equal(csChoiceOrigin(fresh, intro).code, "CPS 109");
+  assert.equal("completed" in fresh, false);
+  assert.equal(csChoiceSelection(fresh, science), undefined);
+  assert.equal(hasProgramPlanningChanges({ completed: new Set(), placements: {}, slotSelections: {}, structuredPlanner: fresh }), false);
+  const alternate = changeCsChoice(fresh, intro, "CPS 106");
+  assert.equal(csChoiceOrigin(alternate, intro).code, "CPS 106");
+  assert.equal(defaultCsIntroChoice(alternate, program, codes), alternate);
+  const cleared = changeCsChoice(alternate, intro, null);
+  assert.equal(defaultCsIntroChoice(cleared, program, codes), cleared);
+  assert.equal(csChoiceOrigin(cleared, intro), undefined);
+  const selected = changeCsChoice(changeCsChoice(alternate, science, "BLG 143"), science, "CHY 103");
+  assert.deepEqual(selected.selections[science.instanceId], ["CHY 103"]);
+  assert.equal(changeCsChoice(selected, science, "CPS 109"), selected);
+  const partTime = structuredProgramRows(program, "part-time-program");
+  const carried = carryCsFirstSemesterChoices(selected, createStructuredPlannerState(), program.id, rows, partTime);
+  assert.deepEqual(partTime.find(({ title }) => title === "Semester 1").requirements
+    .map((r) => csFirstSemesterChoice(program.id, "Semester 1", r))
+    .filter(Boolean).map((group) => csChoiceSelection(carried, group)), ["CPS 106", "CHY 103"]);
+});
+
+test("major-switch confirmation is based on planning changes, not inspection", () => {
+  const pristine = { completed: new Set(), placements: {}, slotSelections: {}, minorName: "", structuredPlanner: createStructuredPlannerState() };
+  assert.equal(hasProgramPlanningChanges({ ...pristine, selected: { code: "CPS 305" }, pathKey: "current-path" }), false);
+  assert.equal(hasProgramPlanningChanges({ ...pristine, structuredPlanner: { ...pristine.structuredPlanner, selections: { slot: [] }, scopeAssignments: { minor: {} } } }), false);
+  for (const change of [
+    { placements: { "ACC 100": { kind: "extra" } } },
+    { completed: new Set(["CPS 209"]) },
+    { minorName: "Physics" },
+    { slotSelections: { slot: "CPS 510" } },
+    { structuredPlanner: { ...pristine.structuredPlanner, selections: { slot: ["CPS 510"] } } },
+    { structuredPlanner: { ...pristine.structuredPlanner, activeAlternatives: { choice: "first" } } },
+    { structuredPlanner: { ...pristine.structuredPlanner, scopeAssignments: { minor: { "PCS 120": "group" } } } },
+    { structuredPlanner: { ...pristine.structuredPlanner, admissionCohort: "before-fall-2026" } },
+  ]) assert.equal(hasProgramPlanningChanges({ ...pristine, ...change }), true);
+});
+
 test("program and path transitions apply their distinct reset contracts", async () => {
   const state = {
     programId: "computer-science", pathKey: "four-year", minorName: "Physics",
@@ -682,15 +729,17 @@ test("semester placement controls expose accessible warnings and use the unified
   assert.doesNotMatch(submitPlacementSource, /setCompleted/);
 });
 
-test("planner course grids use responsive columns while structural content spans the row", async () => {
+test("the bulletin keeps each semester on one scrollable row with side-by-side course text", async () => {
   const css = await readFile(new URL("app/globals.css", root), "utf8");
-  assert.match(css, /\.semester-courses,\.semester-courses\.structured-requirements\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
-  assert.match(css, /\.structured-requirements>:is\([^}]*\.requirement-warning[^}]*\)\{grid-column:1\/-1\}/);
-  assert.match(css, /\.structured-children>:is\([^}]*\.requirement-information[^}]*\)\{grid-column:1\/-1\}/);
-  assert.match(css, /@media\(max-width:1050px\)\{\.semester-courses,[^}]*repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(css, /@media\(max-width:600px\)\{\.semester-courses,[^}]*repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css, /@media\(max-width:390px\)\{\.semester-courses,[^}]*grid-template-columns:1fr/);
-  assert.match(css, /\.course-node\{min-width:0;[^}]*overflow-wrap:anywhere/);
+  const page = await readFile(new URL("app/page.tsx", root), "utf8");
+  assert.match(css, /\.bulletin-map \.semester-courses \{[^}]*flex-wrap: nowrap;[^}]*overflow-x: auto;/);
+  assert.match(css, /\.bulletin-map \.semester-courses \.course-node \{[^}]*grid-template-columns: max-content minmax\(0, 1fr\)/);
+  assert.match(css, /\.course-node > span \{[^}]*overflow-wrap: anywhere/);
+  assert.match(page, /const \[selected, setSelected\] = useState<MapItem \| null>\(null\)/);
+  assert.match(page, /\{panelOpen && <aside className="detail-panel"/);
+  assert.match(css, /\.bulletin-map \.atlas-workspace \{\s*grid-template-columns: minmax\(0, 1fr\) 17rem/);
+  assert.match(css, /@media \(max-width: 820px\) \{\s*\.bulletin-map \.atlas-workspace \{ grid-template-columns: minmax\(0, 1fr\); \}[^]*?position: fixed/);
+  assert.match(page, /\{placedHere\.map[\s\S]*?className="add-course-label">Add course/);
   assert.match(css, /\.placement-controls,[^}]*\.slot-results article\{min-width:0;max-width:100%\}/);
 });
 
@@ -1013,8 +1062,9 @@ test("minor planner and direct prerequisite arrows are present", async () => {
   assert.match(source, /View Minor Courses/);
   assert.match(source, /Counts toward selected minor/);
   assert.match(source, /direction: "incoming" \| "outgoing"/);
-  assert.match(source, /Requires on this map/);
-  assert.match(source, /Unlocks on this map/);
+  assert.match(source, /<dt>Requires<\/dt>/);
+  assert.match(source, /<dt>Prerequisite for<\/dt>/);
+  assert.match(source, /data-from=\{line\.from\} data-to=\{line\.to\}/);
 });
 
 test("every selectable program-table code exists in the catalogue dataset", async () => {
@@ -1517,6 +1567,80 @@ test("minor selection scopes enforce unique assignment and audited Physics and z
   const zeroMinimum = ["Biology", "Black Studies", "Law", "Public Relations"].map((name) => prerequisiteAtlas.minors.find((minor) => minor.name === name).structured_requirements).flatMap((scope) => scope.constraints.filter((constraint) => constraint.min === 0));
   assert.equal(zeroMinimum.length, 4);
   assert.ok(zeroMinimum.every((constraint) => constraint.optional));
+});
+
+test("Physics minor requires one intact introductory pair in the verified program context", async () => {
+  const { minorPairContext } = await import("../app/structured-requirements.mjs");
+  const { validateSelectionScope } = await import("../research/scripts/selection_scope_validation.mjs");
+  const scope = prerequisiteAtlas.minors.find((minor) => minor.name === "Physics").structured_requirements;
+  const contextFor = (name) => minorPairContext(prerequisiteAtlas.programs.find((program) => program.name === name));
+  const science = contextFor("Computer Science");
+  const engineering = contextFor("Computer Engineering");
+  const unidentified = contextFor("Architectural Science");
+  assert.deepEqual([science, engineering, unidentified], ["science", "engineering", null]);
+  const group = "physics-group-1";
+  const base = [
+    ["physics-group-2", "PCS 228"],
+    ...["PCS 107", "PCS 110", "PCS 300"].map((code) => ["physics-group-3", code]),
+  ].reduce((state, [id, code]) => assignScopeCourse(state, scope, id, code), createStructuredPlannerState());
+  const apply = (codes, context) => codes.reduce((state, code) => assignScopeCourse(state, scope, group, code, context), base);
+  const sciPair = ["PCS 120", "PCS 130"];
+  const engPair = ["PCS 125", "PCS 211"];
+  assert.equal(selectionScopeProgress(scope, apply(sciPair, science), science).complete, true);
+  assert.equal(selectionScopeProgress(scope, apply(engPair, engineering), engineering).complete, true);
+  assert.equal(selectionScopeProgress(scope, apply(["PCS 120"], science), science).complete, false);
+  assert.equal(apply(engPair, science), base);
+  assert.equal(apply(sciPair, engineering), base);
+  const mixed = apply(["PCS 120", "PCS 211"], unidentified);
+  assert.equal(selectionScopeProgress(scope, mixed, unidentified).byGroup[group], 1);
+  const manual = selectionScopeProgress(scope, apply(sciPair, unidentified), unidentified);
+  assert.equal(manual.selected, 6);
+  assert.equal(manual.complete, false);
+  assert.equal(manual.pairApplicabilityUnverified, true);
+  const invalid = structuredClone(scope);
+  delete invalid.groups[0].paired_alternatives;
+  assert.throws(() => validateSelectionScope(invalid), /preserve both official pairs/);
+});
+
+test("Pages bootstrap keeps default map rules and catalogue selection inputs", async () => {
+  const { createMapBootstrap } = await import("../map-bootstrap.mjs");
+  const catalogue = JSON.parse(await readFile(new URL("public/data/electives.json", root), "utf8"));
+  const startup = createMapBootstrap(prerequisiteAtlas, catalogue);
+  const published = JSON.parse(await readFile(new URL("pages-dist/data/map-bootstrap.json", root), "utf8"));
+  assert.deepEqual(published, JSON.parse(JSON.stringify(startup)));
+  assert.deepEqual(startup.atlas.programs.map(({ id }) => id), ["computer-science"]);
+  assert.deepEqual(startup.atlas.program_names, prerequisiteAtlas.programs.map(({ name }) => name));
+  assert.deepEqual(startup.atlas.shared_requirements, prerequisiteAtlas.shared_requirements);
+  assert.ok(startup.atlas.program_tables.some(({ source }) => source.endsWith("/computer_sci/table_i/")));
+  assert.deepEqual(startup.courses.map(({ code, name, prerequisites }) => [code, name, prerequisites]),
+    catalogue.courses.map(({ code, name, prerequisites }) => [code, name, prerequisites]));
+  assert.ok(startup.courses.find(({ code }) => code === "CPS 109").description);
+  assert.equal(startup.atlas.minors.length, 0);
+  assert.ok(Buffer.byteLength(JSON.stringify(startup)) < 4_000_000);
+});
+
+test("catalogue search ranks exact codes and reports minor listings without duplicating them", async () => {
+  const { searchCatalogue, minorCourseListings } = await import("../app/catalogue-search.mjs");
+  const { courses } = JSON.parse(await readFile(new URL("public/data/electives.json", root), "utf8"));
+  for (const input of ["CPS305", "CPS 305", "Data Structures"]) {
+    assert.equal(searchCatalogue(courses, input)[0].code, "CPS 305");
+  }
+  assert.equal(searchCatalogue(courses, "biology II").some(({ code }) => code === "BLG 144"), true);
+  assert.deepEqual(searchCatalogue(courses, "xxx-no-course"), []);
+  assert.deepEqual(minorCourseListings(prerequisiteAtlas.minors, "BLG 144").find(({ name }) => name === "Biology"),
+    { name: "Biology", required: true });
+  assert.deepEqual(minorCourseListings(prerequisiteAtlas.minors, "PCS 228").filter(({ name }) => name === "Physics"),
+    [{ name: "Physics", required: false }]);
+});
+
+test("minor browsing keeps repeated courses in their official groups and finds prerequisite context", async () => {
+  const { minorCourseContext } = await import("../app/minor-browser-data.mjs");
+  const scope = prerequisiteAtlas.minors.find((minor) => minor.name === "Physics").structured_requirements;
+  const prerequisites = new Map([["PCS 300", [{ course_codes: ["PCS 110", "UNRELATED 123"] }]]]);
+  const { groupsByCode, dependents } = minorCourseContext(scope, prerequisites);
+  assert.deepEqual([...groupsByCode.get("PCS 228")], ["physics-group-2", "physics-group-3"]);
+  assert.deepEqual([...dependents.get("PCS 110")], ["PCS 300"]);
+  assert.equal(dependents.has("UNRELATED 123"), false);
 });
 
 test("the 17 narrow warnings remain grouped by owner, exact source, wording, and diagnostic", () => {

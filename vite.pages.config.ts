@@ -2,10 +2,12 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { copyFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { mapBootstrapPlugin } from "./map-bootstrap.mjs";
 
 export default defineConfig({
   plugins: [
     react(),
+    mapBootstrapPlugin(),
     {
       name: "copy-course-data-to-pages-root",
       async closeBundle() {
