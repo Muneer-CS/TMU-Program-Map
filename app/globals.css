@@ -262,6 +262,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   line-height: 1;
 }
 .bulletin-map .add-course-label { font-size: .65rem; }
+.bulletin-map .mobile-add-course { display: none; }
+.bulletin-map .refresh-notice {
+  margin: .5rem var(--gutter);
+  color: var(--muted);
+  font-size: .8rem;
+}
 .bulletin-map .semester-inline-choice {
   align-self: start;
   width: var(--tile-width);
@@ -312,6 +318,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   overflow-wrap: anywhere;
 }
 .bulletin-map .detail-panel h3 { font-family: var(--serif); letter-spacing: normal; }
+.bulletin-map .previous-course {
+  display: block;
+  margin-bottom: .5rem;
+  padding: .35rem .5rem;
+  border: 1px solid var(--rule);
+  background: var(--page);
+  color: var(--accent);
+  cursor: pointer;
+}
 .bulletin-map :is(.detail-panel, .semester-courses) button { border-radius: 0; }
 .bulletin-map .bulletin-notice { padding: 1rem var(--gutter) 1.5rem; }
 .bulletin-map .bulletin-notice .site-disclaimer { margin: 0; }
@@ -335,8 +350,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .bulletin-map .semester-courses > .any-of legend { max-width: 100%; overflow-wrap: anywhere; }
 }
 
+.bulletin-map .course-sheet-backdrop { display: none; }
+
 @media (max-width: 820px) {
   .bulletin-map .atlas-workspace { grid-template-columns: minmax(0, 1fr); }
+  .bulletin-map .course-sheet-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+  }
   .bulletin-map .detail-panel {
     position: fixed;
     inset: auto 0 0;
@@ -355,6 +378,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .bulletin-map .semester-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .55rem; }
   .bulletin-map .semester-title span { margin: 0; }
   .bulletin-map .semester-title .requirement-heading { margin: 0; }
+  .bulletin-map .semester-title .mobile-add-course {
+    display: inline-block;
+    margin-inline-start: auto;
+    min-height: 44px;
+    padding: 0 .55rem;
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--accent);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .bulletin-map .semester-courses .add-course-control { display: none; }
+  .bulletin-map .detail-panel.add-course-panel { max-height: 75dvh; }
   .bulletin-map .semester-notes { grid-column: 1; }
 }
 .bulletin-map .atlas-header nav .bulletin-nav-view {

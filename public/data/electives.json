@@ -82924,7 +82924,9 @@
         "Open Elective"
       ],
       "section": "Open Elective",
-      "restrictions": []
+      "restrictions": [
+        "Departmental consent required"
+      ]
     },
     {
       "code": "NCL 300",

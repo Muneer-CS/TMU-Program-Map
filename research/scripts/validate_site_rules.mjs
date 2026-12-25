@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { academicTableReferences, resolveAcademicTables } from "../../app/academic-table-resolution.mjs";
 import { auditPrerequisiteExpressions } from "../../app/prerequisite-resolution.mjs";
 import { validateStructuredDataset } from "./structured_requirement_generation.mjs";
+import { assembleCurriculumPaths, curriculumReview } from "./curriculum_path_assembly.mjs";
 
 const root = new URL("../../", import.meta.url);
 function argumentPath(flag, fallback) {
@@ -82,6 +83,15 @@ for (const program of atlas.programs) {
     for (const blocks of blockGroups) {
       for (const block of blocks) {
         for (const code of block.course_codes ?? []) assertTrackedCode(code, `${program.name}: ${block.text}`);
+        const year = sequence.source_url?.match(/^https:\/\/www\.torontomu\.ca\/calendar\/(20(?:1\d|2[0-5])-20(?:1[1-9]|2[0-6]))\//)?.[1];
+        const archiveReference = block.archived_selection?.reference_only ? block.archived_selection
+          : year && block.reviewed_table_selection?.reference_only !== false ? block.reviewed_table_selection : null;
+        if (archiveReference) {
+          assert.ok(year && archiveReference.source_url.startsWith(`https://www.torontomu.ca/calendar/${year}/`),
+            `Archived elective link must use the same calendar as its placement: ${program.name} - ${block.text}`);
+          assert.ok(Number.isInteger(archiveReference.minimum) && archiveReference.minimum > 0);
+          continue;
+        }
         if (requirementKeyword.test(block.text)) assert.match(block.text, requirementHeading, `Requirement heading cannot be rendered: ${program.name}, ${sequence.period} - ${block.text}`);
         if (/LIBERAL STUDIES/i.test(block.text) && !/Table [AB]|Lower Level|Upper Level/i.test(block.text)) {
           const explicitCodes = block.course_codes ?? [];
@@ -112,6 +122,10 @@ for (const minor of atlas.minors) {
 }
 
 validateStructuredDataset(atlas, catalogueCodes);
+for (const program of atlas.programs) {
+  const review = curriculumReview(program.id);
+  if (review) assert.deepEqual(program.curriculum_paths, assembleCurriculumPaths(program, review), `${program.name}: published paths differ from reviewed segments`);
+}
 assert.equal(atlas.metadata.structured_requirement_audit.linked_prose_records, 23);
 assert.equal(atlas.metadata.structured_requirement_audit.linked_prose_proven, 22);
 assert.equal(atlas.metadata.structured_requirement_audit.linked_prose_partially_proven, 1);

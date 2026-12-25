@@ -27,7 +27,7 @@ export function stableRequirementId(prefix, ...identity) {
 function provenance(sourceUrl, evidenceIdentity, status = "collected") {
   return {
     source_url: sourceUrl,
-    calendar_year: "2026-2027",
+    calendar_year: sourceUrl.match(/\/calendar\/(\d{4}-\d{4})\//)?.[1] ?? "2026-2027",
     evidence_id: stableRequirementId("evidence", sourceUrl, evidenceIdentity),
     evidence_status: status,
   };
@@ -43,8 +43,12 @@ function statedCount(text, fallback = 1) {
   return countWords[match[1].toLowerCase()] ?? Number(match[1]);
 }
 
+export function isPassFailNote(text) {
+  return /^(?:[*†‡¶]+\s*)?(?:[A-Z]{2,4}\s+\d{3}|this (?:course|test))\s+is graded\s+(?:on a\s+)?pass\/fail(?:\s+basis)?\.?$/i.test(text.trim());
+}
+
 function exactCourseCodes(text) {
-  return [...new Set(text.match(coursePattern) ?? [])];
+  return isPassFailNote(text) ? [] : [...new Set(text.match(coursePattern) ?? [])];
 }
 
 function catalogueRangeCodes(text, catalogueCodes) {
@@ -90,8 +94,7 @@ function sharedRequirementKey(text) {
   return null;
 }
 
-function tableChoice(rawText, urls, identity, sourceUrl) {
-  const count = statedCount(rawText);
+function tableChoice(rawText, urls, identity, sourceUrl, count = statedCount(rawText)) {
   return {
     id: stableRequirementId("choose", identity, rawText, urls),
     type: "choose_n",
@@ -130,6 +133,39 @@ function courseNode(code, identity, sourceUrl, catalogueCodes) {
 }
 
 function blockNode(block, identity, sourceUrl, tableSources, sharedSources, catalogueCodes) {
+  if (block.archived_course) return {
+    id: stableRequirementId("archived-required-course", identity), type: "informational", raw_text: block.text,
+    informational_purpose: "archived_required_course", referenced_course_codes: [block.archived_course],
+    provenance: provenance(sourceUrl, identity, "collected"), validation: validation(),
+  };
+  if (block.kind === "curriculum_note") return {
+    id: stableRequirementId("curriculum-note", identity), type: "informational", raw_text: block.text,
+    informational_purpose: "curriculum_context",
+    ...(block.links?.length ? { source_links: block.links } : {}),
+    provenance: provenance(sourceUrl, identity, "curriculum_context"), validation: validation(),
+  };
+  if (block.archived_selection || block.reviewed_table_selection) {
+    const reviewedTable = block.reviewed_table_selection;
+    const { minimum, source_url: rulesUrl, reference_only: referenceOnly = Boolean(reviewedTable) } = reviewedTable ?? block.archived_selection;
+    const diagnostic = reviewedTable
+      ? ["Use the official table for your cohort. The planner does not apply these table rules automatically.", reviewedTable.condition].filter(Boolean).join(" ")
+      : "Selection is unavailable because no authoritative list of courses has been verified for these archived rules.";
+    return {
+      id: stableRequirementId("archived-choice", identity, rulesUrl),
+      type: "choose_n", raw_text: block.text,
+      selection: { minimum, maximum: minimum, distinct: true },
+      provenance: provenance(sourceUrl, identity),
+      validation: validation("partially_proven", diagnostic),
+      children: [{
+        id: stableRequirementId("archived-choice-candidates", identity, rulesUrl),
+        type: referenceOnly ? "informational" : "unresolved", raw_text: reviewedTable ? "Cohort-specific table rules" : referenceOnly ? "Archived planning rules" : "Archived Open Elective rules", diagnostic,
+        ...(referenceOnly ? { informational_purpose: "archived_selection_rules" } : {}),
+        ...(reviewedTable?.additional_sources?.length ? { additional_sources: reviewedTable.additional_sources } : {}),
+        provenance: provenance(rulesUrl, identity, "unresolved_reference"),
+        validation: referenceOnly ? validation() : validation("unresolved", diagnostic),
+      }],
+    };
+  }
   const evidenceResolution = exactEvidenceResolution(sourceUrl, block.text);
   if (evidenceResolution?.resolution_type === "conditional_course") {
     const course = courseNode(evidenceResolution.course_code, [evidenceResolution.id, evidenceResolution.course_code], sourceUrl, catalogueCodes);
@@ -153,6 +189,13 @@ function blockNode(block, identity, sourceUrl, tableSources, sharedSources, cata
     id: evidenceResolution.id, type: "all_of", raw_text: block.text,
     provenance: provenance(evidenceResolution.evidence_url, evidenceResolution.id, "reviewed"), validation: validation(),
     children: evidenceResolution.groups.map((group) => {
+      if (block.reviewed_table_groups) return blockNode({
+        text: `One course from double-major Table I (${group})`,
+        reviewed_table_selection: {
+          minimum: 1, source_url: block.reviewed_table_groups.source_url,
+          condition: `Use the ${group} section. ${block.reviewed_table_groups.condition}`,
+        },
+      }, [evidenceResolution.id, group], sourceUrl, tableSources, sharedSources, catalogueCodes);
       const choice = tableChoice(`One course from ${group}`, [evidenceResolution.table_url], [evidenceResolution.id, group], sourceUrl);
       choice.children[0].selection_filter = { group_label: group };
       return choice;
@@ -230,7 +273,7 @@ function blockNode(block, identity, sourceUrl, tableSources, sharedSources, cata
       ],
     };
   }
-  if (urls.length) return tableChoice(block.text, urls, identity, sourceUrl);
+  if (urls.length) return tableChoice(block.text, urls, identity, sourceUrl, block.selection_count);
 
   if (codes.length) {
     const children = codes.map((code) => courseNode(code, identity, sourceUrl, catalogueCodes));
@@ -281,6 +324,12 @@ function reviewedLinkedNode(record, tableSources, catalogueCodes, override) {
     validation: validation(record.confidence, record.confidence === "partially_proven" ? record.reasoning : null),
   };
   if (["informational", "unresolved"].includes(base.type)) return { ...base, ...(base.type === "informational" ? { informational_purpose: "reviewed_non_obligatory_context" } : {}), links: record.links };
+  if (base.type === "choose_n" && override?.manual_table_condition && record.links.length === 1 && tableSources.has(record.links[0].url)) {
+    const choice = blockNode({
+      text: record.raw_text, reviewed_table_selection: { minimum: statedCount(record.raw_text), source_url: record.links[0].url, condition: override.manual_table_condition },
+    }, [record.id], record.program.url, tableSources, new Map(), catalogueCodes);
+    return { ...base, selection: choice.selection, validation: choice.validation, children: choice.children };
+  }
   const children = [];
   const reviewedCodes = [...new Set([...exactCourseCodes(record.raw_text), ...(override?.course_codes ?? [])])];
   if (override?.unresolved_text && reviewedCodes.length) {
@@ -303,7 +352,13 @@ function reviewedLinkedNode(record, tableSources, catalogueCodes, override) {
       children.push({ id: stableRequirementId("unknown-table", record.id, link.url), type: "unresolved", raw_text: link.label, diagnostic: "Exact table URL is not canonical.", provenance: provenance(record.program.url, [record.id, link.url], "unresolved_reference"), validation: validation("unresolved", "Unknown table remains unavailable.") });
       continue;
     }
-    children.push(tableChoice(record.raw_text, [link.url], [record.id, link.url], record.program.url));
+    if (override?.manual_table_condition) {
+      children.push(blockNode({
+        text: record.raw_text, reviewed_table_selection: { minimum: 1, source_url: link.url, condition: override.manual_table_condition },
+      }, [record.id, link.url], record.program.url, tableSources, new Map(), catalogueCodes));
+    } else {
+      children.push(tableChoice(record.raw_text, [link.url], [record.id, link.url], record.program.url));
+    }
   }
   if (/or equivalent/i.test(record.raw_text) && !override?.unresolved_text) children.push({
     id: stableRequirementId("equivalent-unresolved", record.id), type: "unresolved", raw_text: "or equivalent",
@@ -323,9 +378,10 @@ function conditionClassification(text) {
   return { category: "unresolved", execution: "none" };
 }
 
-export function buildMinorStructuredRequirements(minor, audit, catalogueCodes) {
+export function buildMinorStructuredRequirements(minor, audit, catalogueCodes, reviewedNotes = []) {
   const candidateGroups = [];
   const evidenceNodes = [];
+  const rowConstraints = [];
   const sourceUrl = minor.evidence.source_url;
   minor.curriculum_groups.forEach((group, sourceIndex) => {
     const reviewed = audit.groups[sourceIndex];
@@ -372,6 +428,25 @@ export function buildMinorStructuredRequirements(minor, audit, catalogueCodes) {
       evidenceNodes.push({ id: reviewed.id, type: "unresolved", raw_text: group.label, diagnostic: "No resolved catalogue candidates remain.", provenance: provenance(sourceUrl, reviewed.id, "unresolved"), validation: validation("unresolved") });
       return;
     }
+    if (minor.name === "Accounting" && group.label === "Three (3) Required courses:") {
+      const names = ["Introductory financial accounting", "Introductory management accounting", "Data analytics"];
+      assert.deepEqual(group.options.map(({ course_codes }) => course_codes), [
+        ["ACC 100", "ACC 110", "AFA 100"], ["ACC 406", "ACC 410", "AFA 200"], ["AFA 620"],
+      ]);
+      group.options.forEach(({ course_codes: codes, text }, index) => {
+        const id = `${reviewed.id}-row-${index + 1}`;
+        const wording = codes.length === 1 ? "Required course: Data analytics" : `Choose one: ${names[index]}`;
+        const options = text.split(/\s+or\s+/i);
+        assert.equal(options.length, codes.length, `Invalid alternatives in Accounting: ${text}`);
+        candidateGroups.push({ id, role: codes.length === 1 ? "fixed" : "selectable", raw_text: wording,
+          source_index: sourceIndex, candidates: uniqueCandidates.filter(({ course_code }) => codes.includes(course_code))
+            .map((candidate) => ({ ...candidate, raw_text: options[codes.indexOf(candidate.course_code)] })),
+          provenance: provenance(sourceUrl, id) });
+        rowConstraints.push({ id: stableRequirementId("constraint", id), type: "cardinality", mode: "exact", min: 1, max: 1,
+          target_group_ids: [id], raw_text: wording, provenance: provenance(sourceUrl, [id, "constraint"]) });
+      });
+      return;
+    }
     const fixed = (reviewed.pattern === "fixed_requirements" && group.options.every((option) => option.course_codes.length === 1) && reviewed.constraint?.min === uniqueCandidates.length)
       || (/required/i.test(group.label) && uniqueCandidates.length <= (reviewed.constraint?.min ?? 0));
     candidateGroups.push({ id: reviewed.id, role: fixed ? "fixed" : "selectable", raw_text: group.label, source_index: sourceIndex, candidates: uniqueCandidates, provenance: provenance(sourceUrl, reviewed.id) });
@@ -393,7 +468,7 @@ export function buildMinorStructuredRequirements(minor, audit, catalogueCodes) {
     };
   }
 
-  const constraints = [];
+  const constraints = [...rowConstraints];
   for (const [reviewedIndex, reviewed] of audit.groups.entries()) {
     if (!reviewed.constraint) continue;
     let targets = candidateGroups.some((group) => group.id === reviewed.id) ? [reviewed.id] : [];
@@ -425,12 +500,21 @@ export function buildMinorStructuredRequirements(minor, audit, catalogueCodes) {
       constraints.push({ id: stableRequirementId("fixed", minor.name, group.id), type: "cardinality", mode: "exact", min: fixedCount, max: fixedCount, target_group_ids: [group.id], raw_text: group.raw_text, provenance: provenance(sourceUrl, [group.id, "fixed"]) });
     }
   }
-  for (const text of audit.count_conditions) {
+  for (const text of [...audit.count_conditions, ...reviewedNotes]) {
     if (audit.groups.some((group) => group.official_wording === text)) continue;
     if (evidenceNodes.some((node) => node.raw_text === text)) continue;
     evidenceNodes.push({ id: stableRequirementId("minor-condition", minor.name, text), type: "informational", raw_text: text, informational_purpose: "attached_condition", condition_classification: conditionClassification(text), provenance: provenance(sourceUrl, [minor.name, text]), validation: validation() });
   }
   const scopeId = stableRequirementId("minor-selection-scope", minor.name, sourceUrl);
+  let programSubstitution;
+  if (minor.name === "Finance") {
+    const group = candidateGroups.find(({ candidates }) => candidates.some(({ course_code }) => course_code === "FIN 300"));
+    assert.ok(group?.role === "fixed" && catalogueCodes.has("HTA 602"));
+    programSubstitution = {
+      program_id: "hospitality-and-tourism-management", group_id: group.id, original_course: "FIN 300",
+      replacement: courseNode("HTA 602", [minor.name, "hospitality substitution"], sourceUrl, catalogueCodes),
+    };
+  }
   for (const node of evidenceNodes.filter((item) => item.condition_classification)) {
     if (minor.name === "Physics" && /if not already taken as a required course/i.test(node.raw_text)) {
       const group = candidateGroups.find((item) => item.id === "physics-group-3");
@@ -456,6 +540,7 @@ export function buildMinorStructuredRequirements(minor, audit, catalogueCodes) {
       delete publicGroup.source_index;
       return publicGroup;
     }), constraints, evidence_nodes: evidenceNodes,
+    ...(programSubstitution ? { program_substitution: programSubstitution } : {}),
     provenance: provenance(sourceUrl, [minor.name, "selection-scope"]), validation: validation(),
   };
 }
@@ -481,6 +566,7 @@ function placementFor(program, sequence, term, termKind, order) {
     term,
     term_kind: termKind,
     order,
+    ...(sequence.source_url ? { source_url: sequence.source_url } : {}),
   };
 }
 
@@ -561,6 +647,7 @@ function explicitCourseChoiceSegment(blocks, start, catalogueCodes, sourceUrl, t
   const optionIndexes = [];
   let end = start + 1;
   for (; end < blocks.length; end += 1) {
+    if (blocks[end].kind === "curriculum_note") break;
     const text = blocks[end].text.trim();
     if (/^(?:OPEN ELECTIVES?|CORE ELECTIVES?|LIBERAL STUDIES|UPPER LIBERAL STUDIES|LOWER LIBERAL STUDIES|REQUIRED(?: GROUP\s+\w+)?|[A-Za-z][A-Za-z ]+ (?:Stream )?(?:Required|Core Elective))\s*[*†¶]*\s*:/i.test(text)) break;
     if (/^(?:One course from the following|OR|AND):?$/i.test(text)) break;
@@ -625,7 +712,7 @@ function explicitOptionChoice(blocks, segment, identity, sourceUrl, tableSources
       const block = blocks[index];
       const codes = exactCourseCodes(block.text);
       const urls = academicTableReferences(block.text, block.links ?? []).filter((url) => tableSources.has(url));
-      if (codes.length === 1 || urls.length) optionChildren.push(blockNode(block, [rootId, ordinal, index, block.text], sourceUrl, tableSources, sharedSources, catalogueCodes));
+      if (codes.length === 1 || urls.length || block.reviewed_table_selection) optionChildren.push(blockNode(block, [rootId, ordinal, index, block.text], sourceUrl, tableSources, sharedSources, catalogueCodes));
     }
     const count = statedCount(optionHeading, 0);
     const children = count > 0 && optionChildren.length
@@ -736,13 +823,14 @@ function makeOccurrence(program, sequence, term, termKind, order, definition, so
     raw_text: definition.raw_text,
     placement,
     source_occurrence_ids: sourceOccurrenceIds,
-    provenance: provenance(program.source, [definition.id, sourceOccurrenceIds], "placed"),
+    provenance: provenance(sequence.source_url ?? program.source, [definition.id, sourceOccurrenceIds], "placed"),
     validation: validation(definition.validation?.status ?? "proven", definition.validation?.diagnostic ?? null),
   };
 }
 
 export function buildProgramStructuredRequirements(program, {
   tableSources, sharedSources, catalogueCodes, linkedRecords, linkedOverrides = new Map(), reviewedAlternativeGroups = [], reviewedHierarchies = [],
+  includeSourceSequenceIds = false,
 }) {
   const definitions = new Map();
   const referencedDefinitionIds = new Set();
@@ -800,10 +888,11 @@ export function buildProgramStructuredRequirements(program, {
       pathNodes.set(sequence.path_key, pathNode);
     }
     const containers = sequence.semesters.length
-      ? sequence.semesters.map((semester) => ({ term: semester.number, termKind: "semester", blocks: semester.blocks }))
-      : [{ term: sequence.period, termKind: "published_period", blocks: sequence.period_blocks }];
+      ? sequence.semesters.map((semester) => ({ term: semester.number, termKind: "semester", blocks: semester.blocks, archiveNotes: semester.archive_notes, curriculumNotes: semester.curriculum_notes, academicYear: semester.academic_year }))
+      : [{ term: sequence.period, termKind: "published_period", blocks: sequence.period_blocks, archiveNotes: sequence.archive_notes }];
     const containerOrdinals = new Map();
     for (const container of containers) {
+      const curriculumNotes = [...(container === containers[0] && includeSourceSequenceIds ? sequence.qualifiers ?? [] : []), ...(container.curriculumNotes ?? [])];
       const fingerprint = stableRequirementId("container", container.termKind, container.term, container.blocks.map((block) => [block.text, block.links ?? []]));
       const containerOrdinal = (containerOrdinals.get(fingerprint) ?? 0) + 1;
       containerOrdinals.set(fingerprint, containerOrdinal);
@@ -812,7 +901,14 @@ export function buildProgramStructuredRequirements(program, {
       const termNode = {
         id: stableRequirementId("program-term", program.id, sequence.id, sequence.path_key, sequence.period, container.term, container.blocks.map((block) => [block.text, block.links ?? []])), type: "all_of", structure_role: "term",
         raw_text: typeof container.term === "number" ? `Semester ${container.term}` : sequence.period,
-        placement: termPlacement, provenance: provenance(program.source, [sequence.id, container.term], "normalized_term"), validation: validation(), children: [],
+        placement: {
+          ...termPlacement,
+          ...(container.academicYear ? { academic_year: container.academicYear } : {}),
+          ...(includeSourceSequenceIds ? { source_sequence_id: sequence.id } : {}),
+          ...(curriculumNotes.length ? { curriculum_notes: curriculumNotes } : {}),
+          ...(container.archiveNotes?.length ? { archive_notes: container.archiveNotes } : {}),
+        },
+        provenance: provenance(sequence.source_url ?? program.source, [sequence.id, container.term], "normalized_term"), validation: validation(), children: [],
       };
       const duplicateOrdinals = new Map();
       const sourceIds = container.blocks.map((block) => {
@@ -857,7 +953,7 @@ export function buildProgramStructuredRequirements(program, {
         if (consumed.has(index)) continue;
         const labeledSegment = labeledAlternativeSegment(container.blocks, index);
         if (labeledSegment) {
-          const definition = labeledAlternativeChoice(container.blocks, labeledSegment, [program.id, sequence.id, sequence.period, container.term, block.text], program.source, catalogueCodes);
+          const definition = labeledAlternativeChoice(container.blocks, labeledSegment, [program.id, sequence.id, sequence.period, container.term, block.text], (sequence.source_url ?? program.source), catalogueCodes);
           const ids = sourceIds.slice(labeledSegment.start, labeledSegment.end);
           ids.forEach((id) => mappedSourceOccurrenceIds.add(id));
           for (let item = labeledSegment.start + 1; item < labeledSegment.end; item += 1) consumed.add(item);
@@ -869,7 +965,7 @@ export function buildProgramStructuredRequirements(program, {
         }
         const contextualSegment = contextualCourseChoiceSegment(container.blocks, index);
         if (contextualSegment) {
-          const definition = contextualCourseChoice(container.blocks, contextualSegment, [program.id, sequence.id, sequence.period, container.term, block.text], program.source, catalogueCodes);
+          const definition = contextualCourseChoice(container.blocks, contextualSegment, [program.id, sequence.id, sequence.period, container.term, block.text], (sequence.source_url ?? program.source), catalogueCodes);
           const ids = sourceIds.slice(contextualSegment.start, contextualSegment.end);
           ids.forEach((id) => mappedSourceOccurrenceIds.add(id));
           for (let item = contextualSegment.start + 1; item < contextualSegment.end; item += 1) consumed.add(item);
@@ -881,7 +977,7 @@ export function buildProgramStructuredRequirements(program, {
         }
         const optionSegment = explicitOptionSegment(container.blocks, index);
         if (optionSegment) {
-          const definition = explicitOptionChoice(container.blocks, optionSegment, [program.id, sequence.id, sequence.period, container.term, block.text], program.source, tableSources, sharedSources, catalogueCodes);
+          const definition = explicitOptionChoice(container.blocks, optionSegment, [program.id, sequence.id, sequence.period, container.term, block.text], (sequence.source_url ?? program.source), tableSources, sharedSources, catalogueCodes);
           const ids = sourceIds.slice(optionSegment.start, optionSegment.end);
           ids.forEach((id) => mappedSourceOccurrenceIds.add(id));
           for (let item = optionSegment.start + 1; item < optionSegment.end; item += 1) consumed.add(item);
@@ -893,7 +989,7 @@ export function buildProgramStructuredRequirements(program, {
         }
         const explicitSegment = explicitCourseChoiceSegment(container.blocks, index, catalogueCodes, program.source, tableSources);
         if (explicitSegment) {
-          const definition = explicitCourseChoice(container.blocks, explicitSegment, [program.id, sequence.id, sequence.period, container.term, block.text], program.source, tableSources, sharedSources, catalogueCodes);
+          const definition = explicitCourseChoice(container.blocks, explicitSegment, [program.id, sequence.id, sequence.period, container.term, block.text], (sequence.source_url ?? program.source), tableSources, sharedSources, catalogueCodes);
           const ids = sourceIds.slice(explicitSegment.start, explicitSegment.end);
           ids.forEach((id) => mappedSourceOccurrenceIds.add(id));
           for (let item = explicitSegment.start + 1; item < explicitSegment.end; item += 1) consumed.add(item);
@@ -915,7 +1011,7 @@ export function buildProgramStructuredRequirements(program, {
         if (/^(?:LIBERAL STUDIES|LOWER LIBERAL STUDIES|UPPER LIBERAL STUDIES)\s*[*†¶]*\s*:\s*(?:One course from the following:?)?$/i.test(block.text.trim()) && container.blocks[index + 1]) {
           const continuation = container.blocks[index + 1];
           const combined = { text: `${block.text} ${continuation.text}`, links: [...(block.links ?? []), ...(continuation.links ?? [])] };
-          const definition = blockNode(combined, [program.id, sequence.id, sequence.period, container.term, block.text, continuation.text], program.source, tableSources, sharedSources, catalogueCodes);
+          const definition = blockNode(combined, [program.id, sequence.id, sequence.period, container.term, block.text, continuation.text], (sequence.source_url ?? program.source), tableSources, sharedSources, catalogueCodes);
           if (definition.type === "choose_n") {
             const ids = [sourceIds[index], sourceIds[index + 1]];
             ids.forEach((id) => mappedSourceOccurrenceIds.add(id));
@@ -929,7 +1025,7 @@ export function buildProgramStructuredRequirements(program, {
         const signature = JSON.stringify([block.text, block.links ?? []]);
         const ids = [sourceIds[index]];
         mappedSourceOccurrenceIds.add(sourceIds[index]);
-        const definition = blockNode(block, [program.id, sequence.id, sequence.period, container.term, signature], program.source, tableSources, sharedSources, catalogueCodes);
+        const definition = blockNode(block, [program.id, sequence.id, sequence.period, container.term, signature], (sequence.source_url ?? program.source), tableSources, sharedSources, catalogueCodes);
         if (definition.condition_classification) {
           const exactPriorTarget = definition.condition_target_kind === "open_elective"
             ? [...termNode.children].reverse().map((occurrence) => definitions.get(occurrence.definition_id)).find((candidate) => /^OPEN ELECTIVES?\s*[*†¶]*\s*:/i.test(candidate?.raw_text))?.id

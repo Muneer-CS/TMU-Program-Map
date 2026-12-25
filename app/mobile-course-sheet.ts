@@ -6,6 +6,7 @@ export function useMobileCourseSheet(
   open: boolean,
   panelRef: RefObject<HTMLElement | null>,
   openerRef?: RefObject<HTMLElement | null>,
+  backdropRef?: RefObject<HTMLElement | null>,
 ) {
   useLayoutEffect(() => {
     const panel = panelRef.current;
@@ -24,7 +25,7 @@ export function useMobileCourseSheet(
       const inactive: HTMLElement[] = [];
       for (let child: HTMLElement = panel; child.parentElement && child.parentElement !== document.body; child = child.parentElement) {
         for (const sibling of child.parentElement.children) {
-          if (sibling !== child && sibling instanceof HTMLElement && !sibling.inert) {
+          if (sibling !== child && sibling !== backdropRef?.current && sibling instanceof HTMLElement && !sibling.inert) {
             sibling.inert = true;
             inactive.push(sibling);
           }
@@ -64,5 +65,5 @@ export function useMobileCourseSheet(
         if (opener?.isConnected && opener.getClientRects().length) opener.focus({ preventScroll: true });
       }
     };
-  }, [open, openerRef, panelRef]);
+  }, [open, openerRef, panelRef, backdropRef]);
 }

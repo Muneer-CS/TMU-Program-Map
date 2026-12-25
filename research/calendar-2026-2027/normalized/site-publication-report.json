@@ -1,6 +1,6 @@
 {
   "calendar_year": "2026-2027",
-  "generated_at": "2026-09-07T21:56:24.400Z",
+  "generated_at": "2026-12-24T22:50:43.744Z",
   "counts": {
     "semester_ready": 35,
     "published_period_only": 37,
@@ -170,8 +170,9 @@
       "id": "biomedical-sciences",
       "name": "Biomedical Sciences",
       "source": "https://www.torontomu.ca/calendar/2026-2027/programs/science/biomedical_sci/",
-      "publication_status": "semester_ready",
+      "publication_status": "published_period_only",
       "review_flags": [
+        "official_source_does_not_split_every_period_by_semester",
         "curriculum_variants_separated"
       ],
       "unresolved_references": []
@@ -201,9 +202,8 @@
       "id": "business-technology-management",
       "name": "Business Technology Management",
       "source": "https://www.torontomu.ca/calendar/2026-2027/programs/trsm/business_tech/",
-      "publication_status": "published_period_only",
+      "publication_status": "semester_ready",
       "review_flags": [
-        "official_source_does_not_split_every_period_by_semester",
         "curriculum_variants_separated"
       ],
       "unresolved_references": [
@@ -218,7 +218,9 @@
       "name": "Chemical Engineering Co-operative Program",
       "source": "https://www.torontomu.ca/calendar/2026-2027/programs/feas/chemical/",
       "publication_status": "semester_ready",
-      "review_flags": [],
+      "review_flags": [
+        "curriculum_variants_separated"
+      ],
       "unresolved_references": []
     },
     {
@@ -313,7 +315,8 @@
       "source": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/creative_industries/",
       "publication_status": "published_period_only",
       "review_flags": [
-        "official_source_does_not_split_every_period_by_semester"
+        "official_source_does_not_split_every_period_by_semester",
+        "curriculum_variants_separated"
       ],
       "unresolved_references": [
         {
@@ -488,7 +491,9 @@
       "name": "Electrical Engineering",
       "source": "https://www.torontomu.ca/calendar/2026-2027/programs/feas/electrical/",
       "publication_status": "semester_ready",
-      "review_flags": [],
+      "review_flags": [
+        "curriculum_variants_separated"
+      ],
       "unresolved_references": [
         {
           "code": "ENG 377",
@@ -774,7 +779,8 @@
       "source": "https://www.torontomu.ca/calendar/2026-2027/programs/fcad/interior/",
       "publication_status": "published_period_only",
       "review_flags": [
-        "official_source_does_not_split_every_period_by_semester"
+        "official_source_does_not_split_every_period_by_semester",
+        "curriculum_variants_separated"
       ],
       "unresolved_references": []
     },

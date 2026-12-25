@@ -37,12 +37,26 @@
   ],
   "linked_prose_additions": [
     {
+      "record_id": "pog-soc-1-2-two-humanities",
+      "manual_table_condition": "Use the Humanities section. POG and SOC courses are excluded from Table I. Check any language placement-test requirements."
+    },
+    {
+      "record_id": "pog-soc-3-4-bundle-pog230",
+      "manual_table_condition": "Use the Sociology section. The double major requires eleven Table II courses overall, including at least eight POG courses (at least three at the 400 level) and at least two SOC courses. At most two double-asterisk courses can satisfy the 300-level requirement."
+    },
+    {
+      "record_id": "pog-soc-3-4-bundle-soc411",
+      "manual_table_condition": "Use the Politics and Governance section. The double major requires eleven Table II courses overall, including at least eight POG courses (at least three at the 400 level) and at least two SOC courses. At most two double-asterisk courses can satisfy the 300-level requirement."
+    },
+    {
       "record_id": "crm-pog-3-4-bundle-crm204",
-      "course_codes": ["CRM 204"]
+      "course_codes": ["CRM 204"],
+      "manual_table_condition": "Use the Politics and Governance section of this double-major table."
     },
     {
       "record_id": "crm-pog-3-4-bundle-pog230",
-      "course_codes": ["POG 230"]
+      "course_codes": ["POG 230"],
+      "manual_table_condition": "Use the Criminology section of this double-major table."
     },
     {
       "record_id": "crm-soc-3-4-bundle-crm204",

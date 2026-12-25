@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { minorCourseContext } from "./minor-browser-data.mjs";
-import { minorPairContext, scopeEvidenceForGroup, unattachedScopeEvidence } from "./structured-requirements.mjs";
+import { minorPairContext, minorScopeForProgram, scopeEvidenceForGroup, unattachedScopeEvidence } from "./structured-requirements.mjs";
 import MinorPairRule from "./minor-pair-rule";
 import type { AtlasMinor, CourseRecord } from "./page";
 
@@ -35,7 +35,7 @@ export default function MinorsBrowser({ minors, majorName, program, overlap, cou
   const normalize = (name: string) => name.toLocaleLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
   const matches = minors.filter((minor) => normalize(displayName(minor.name)).includes(normalize(query.trim())));
   const minor = minors.find((entry) => entry.name === selected);
-  const scope = minor?.structured_requirements;
+  const scope = minorScopeForProgram(minor?.structured_requirements, program?.id);
   const groups: Group[] = scope?.groups ?? [];
   const constraints: Constraint[] = scope?.constraints ?? [];
   const context = scope ? minorCourseContext(scope, parsedPrerequisites) : null;

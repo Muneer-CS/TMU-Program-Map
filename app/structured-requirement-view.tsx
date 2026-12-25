@@ -68,15 +68,30 @@ export default function StructuredRequirementView(props: Props) {
   if (node.type === "choose_n") {
     const candidates = selectableCandidates(node, { ...adapterOptions, courseMap });
     const allowedCodes = candidates.filter((candidate: any) => candidate.selectable && candidate.code).map((candidate: any) => candidate.code);
+    const unresolved = node.children?.find((child: any) =>
+      (child.type === "unresolved" || child.informational_purpose === "archived_selection_rules") && child.diagnostic);
+    if (!allowedCodes.length && unresolved) return <article className="structured-choice" data-requirement-id={node.id}>
+      <div className="structured-choice-heading"><strong>{node.raw_text}</strong><button type="button" disabled>Choose {node.selection.minimum}</button></div>
+      <p>{unresolved.diagnostic}</p>
+      <a className="structured-source" href={unresolved.provenance.source_url} target="_blank" rel="noreferrer">Official selection rules</a>
+      {unresolved.additional_sources?.map((source: string) => <a key={source} className="structured-source" href={source} target="_blank" rel="noreferrer">Additional official table</a>)}
+    </article>;
     const unavailable = candidates.filter((candidate: any) => !candidate.selectable);
-    const selectedCodes = plannerState.selections?.[instanceId] ?? [];
-    const progress = requirementProgress(node, instanceId, plannerState);
+    const allowed = new Set(allowedCodes);
     const maximum = node.selection?.maximum ?? node.selection?.minimum ?? 1;
+    const selectedCodes = [...new Set<string>((plannerState.selections?.[instanceId] ?? []).filter((code: string) => allowed.has(code)))].slice(0, maximum);
+    const progress = requirementProgress(node, instanceId, { ...plannerState, selections: { [instanceId]: selectedCodes } });
+    const openElective = candidates.some((candidate: any) => candidate.openElective);
     return <article className="structured-choice" data-requirement-id={node.id}>
-      <div className="structured-choice-heading"><div><strong>{node.raw_text}</strong><small>{progress.text}</small></div><button type="button" disabled={!allowedCodes.length} aria-label={`Choose courses for ${node.raw_text}`} onClick={() => onOpenChoice({ id: instanceId, structuredInstanceId: instanceId, originOccurrenceId: occurrenceId, officialSemesterKey: semesterKey, definitionId: node.id, code: node.raw_text, name: "Search exact official candidates", type: "slot", allowedCodes, maximum, source: candidates.find((candidate: any) => candidate.source)?.source ?? node.provenance?.source_url, evidence: node.raw_text, unavailableCandidates: unavailable })}>{selectedCodes.length ? "Change selection" : semesterKey ? `Choose ${node.selection?.minimum ?? 1}` : "Choose courses"}</button></div>
+      <div className="structured-choice-heading"><div><strong>{node.raw_text}</strong><small>{progress.text}</small></div><button type="button" disabled={!allowedCodes.length && !openElective} aria-label={`Choose courses for ${node.raw_text}`} onClick={() => onOpenChoice({
+        id: instanceId, structuredInstanceId: instanceId, originOccurrenceId: occurrenceId, officialSemesterKey: semesterKey,
+        definitionId: node.id, requirementNode: node, code: node.raw_text, name: "Search exact official candidates", type: "slot", allowedCodes, maximum,
+        source: candidates.find((candidate: any) => candidate.source)?.source ?? node.provenance?.source_url,
+        evidence: node.raw_text, unavailableCandidates: unavailable, openElective,
+      })}>{selectedCodes.length ? "Change selection" : !allowedCodes.length && openElective ? "Review courses" : semesterKey ? `Choose ${node.selection?.minimum ?? 1}` : "Choose courses"}</button></div>
       <p className={`planning-status status-${progress.status}`} aria-live="polite">{statusText(progress.status)} · {selectedCodes.length} of {node.selection?.minimum ?? 1} selected</p>
       {selectedCodes.length > 0 && <div className="selected-requirement-courses">{selectedCodes.map((code: string) => <CourseButton key={code} code={code} id={`${instanceId}-${code}`} planningLabel="Elective choice · Planned course" {...{ courseMap, completed, eligibility, prerequisiteStatuses, minorCodes, onOpenCourse, hiddenCourseRenderIds, courseFocus }} />)}</div>}
-      {unavailable.length > 0 && <details className="unavailable-candidates"><summary>{unavailable.length} unavailable or conditional official course{unavailable.length === 1 ? "" : "s"}</summary>{unavailable.map((candidate: any, index: number) => <p key={`${candidate.code}-${index}`}><strong>{candidate.code ?? "Official table"}</strong> — {studentFacingReview(candidate.reason, "TMU lists this course, but the planner cannot currently confirm that it applies here. Check the official source.")}</p>)}</details>}
+      {!openElective && unavailable.length > 0 && <details className="unavailable-candidates"><summary>{unavailable.length} unavailable or conditional official course{unavailable.length === 1 ? "" : "s"}</summary>{unavailable.map((candidate: any, index: number) => <p key={`${candidate.code}-${index}`}><strong>{candidate.code ?? "Official table"}</strong> — {studentFacingReview(candidate.reason, "TMU lists this course, but the planner cannot currently confirm that it applies here. Check the official source.")}</p>)}</details>}
       {candidates.some((candidate: any) => candidate.source) && <a className="structured-source" href={candidates.find((candidate: any) => candidate.source)?.source} target="_blank" rel="noreferrer">Official table source</a>}
     </article>;
   }
@@ -84,12 +99,12 @@ export default function StructuredRequirementView(props: Props) {
   if (node.type === "any_of") {
     const activeId = plannerState.activeAlternatives?.[instanceId];
     const active = (node.children ?? []).find((child: any) => child.id === activeId);
-    const progress = requirementProgress(node, instanceId, plannerState);
+    const progress = requirementProgress(node, instanceId, plannerState, adapterOptions);
     return <fieldset className="structured-group any-of"><legend>{node.raw_text}</legend><p className={`planning-status status-${progress.status}`} aria-live="polite">{progress.text}</p><div className="alternative-controls">{(node.children ?? []).map((child: any, index: number) => { const disabled = !alternativeSelectable(child); return <label key={child.id}><input type="radio" name={instanceId} checked={activeId === child.id} disabled={disabled} onChange={() => setPlannerState((current: any) => switchAlternative(current, instanceId, node, child.id, { ...adapterOptions, courseMap }))} />Alternative {index + 1}: {child.label ?? child.raw_text}{disabled ? " — unavailable" : ""}</label>; })}</div>{active && <div className="active-alternative"><StructuredRequirementView {...childProps(active, active.id)} /></div>}</fieldset>;
   }
 
   if (node.type === "bundle" || node.type === "all_of") {
-    const progress = requirementProgress(node, instanceId, plannerState);
+    const progress = requirementProgress(node, instanceId, plannerState, adapterOptions);
     return <section className={`structured-group ${node.type}`} aria-label={node.raw_text}><div className="structured-group-title"><strong>{node.type === "bundle" ? node.label ?? node.raw_text : node.raw_text}</strong><small>{node.type === "bundle" ? `Complete this option · ${statusText(progress.status)}` : `Every item is required · ${statusText(progress.status)}`}</small></div><div className="structured-children">{(node.children ?? []).map((child: any) => <StructuredRequirementView key={child.id} {...childProps(child)} />)}</div></section>;
   }
 
@@ -99,6 +114,10 @@ export default function StructuredRequirementView(props: Props) {
     return <article className="requirement-condition" role="status"><strong>{state === "unmet" ? "Condition does not apply to this path" : "Check this requirement manually"}</strong><p>{node.raw_text}</p></article>;
   }
 
+  if (node.informational_purpose === "archived_required_course") return <article className="requirement-information">
+    <strong>{node.raw_text}</strong><p>Required in this archived curriculum. Current catalogue details are unavailable.</p>
+    <a href={node.provenance.source_url} target="_blank" rel="noreferrer">Official archived requirements</a>
+  </article>;
   if (node.type === "informational") return node.informational_purpose === "structural_heading" ? <p className="requirement-heading">{node.raw_text}</p> : <aside className="requirement-information"><strong>Official information</strong><p>{node.raw_text}</p>{node.provenance?.source_url && <a href={node.provenance.source_url} target="_blank" rel="noreferrer">Official source</a>}</aside>;
   if (node.type === "manual_condition") return <aside className="requirement-condition" role="status"><strong>Check this requirement manually</strong><p>{node.raw_text}</p>{node.diagnostic && <small>{studentFacingReview(node.diagnostic)}</small>}</aside>;
   if (node.type === "unresolved") return <article className="requirement-warning" role="status" data-warning-owner={owner}><strong>Unresolved official information</strong><p>{node.raw_text}</p><small>{studentFacingReview(node.diagnostic ?? node.validation?.diagnostic)}</small>{(node.provenance?.source_url ?? node.source_url) && <a href={node.provenance?.source_url ?? node.source_url} target="_blank" rel="noreferrer">Official source</a>}</article>;

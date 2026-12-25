@@ -11,14 +11,14 @@ The three extra identities are reviewed period evidence retained alongside norma
 ## Before and after
 
 - Baseline: 1015 unresolved definition IDs, 272 investigated signatures, 1036 placements.
-- After: 17 owner-specific signatures across 17 nested appearances; zero top-level unresolved placements and zero wholly unavailable requirements.
-- Known selectable structures preserved beside narrow uncertainty: 1.
+- After: 25 owner-specific signatures across 26 nested appearances; zero top-level unresolved placements and zero wholly unavailable requirements.
+- Known selectable structures preserved beside narrow uncertainty: 2.
 
 | Classification | Signatures | Baseline placements |
 | --- | ---: | ---: |
 | genuinely unresolved academic meaning | 2 | 2 |
-| manual conditional but structurally known | 23 | 35 |
-| informational | 217 | 959 |
+| manual conditional but structurally known | 16 | 27 |
+| informational | 224 | 967 |
 | partially resolved | 2 | 4 |
 | parser normalizer generator defect | 28 | 36 |
 | duplicate occurrence provenance only | 0 | 0 |
@@ -37,7 +37,15 @@ The reviewed evidence map recovers exact course `SSH 104` and 4 exact academic-t
 
 | Kind | Map | Evidence | Appearances | Reason |
 | --- | --- | --- | ---: | --- |
+| program | Biomedical Sciences | Archived Open Elective rules | 2 | Selection is unavailable because no authoritative list of courses has been verified for these archived rules. |
+| program | Biomedical Sciences | Archived Open Elective rules | 1 | Selection is unavailable because no authoritative list of courses has been verified for these archived rules. |
 | program | Criminology and Sociology Double Major | or equivalent | 1 | No equivalent course is identified by the official evidence. |
+| program | History and Politics and Governance Double Major | HIS 238 | 1 | Official course reference HIS 238 is absent from the current catalogue. |
+| program | History and Politics and Governance Double Major | HIS 248 | 1 | Official course reference HIS 248 is absent from the current catalogue. |
+| program | History and Politics and Governance Double Major | HIS 279 | 1 | Official course reference HIS 279 is absent from the current catalogue. |
+| program | History and Politics and Governance Double Major | HIS 338 | 1 | Official course reference HIS 338 is absent from the current catalogue. |
+| program | History and Politics and Governance Double Major | HIS 377 | 1 | Official course reference HIS 377 is absent from the current catalogue. |
+| program | History and Politics and Governance Double Major | HIS 379 | 1 | Official course reference HIS 379 is absent from the current catalogue. |
 | program | Media Production | Two courses from Core Elective Table I. | 1 | Official 2026-2027 program page links to the non-equivalent 2021-2022 table; no authoritative replacement relationship is stated. |
 | program | Media Production | NMA 968 Emerging New Media Practices | 1 | Official course reference NMA 968 is absent from the current catalogue. |
 | program | Public Administration and Governance | POG 300 | 1 | Official course reference POG 300 is absent from the current catalogue. |
@@ -59,15 +67,17 @@ These leaves remain visible and fail closed. Unknown catalogue codes are not tre
 
 ## Simulated generic-renderer impact
 
-- 130 of 141 maps have zero warnings; 11 have at least one.
-- Median warnings per map: 0; maximum: 4.
+- 128 of 141 maps have zero warnings; 13 have at least one.
+- Median warnings per map: 0; maximum: 6.
 - No map is unusable or substantially incomplete.
 - Rendering baseline placements independently would have emitted 1036 warnings. Stable evidence grouping reduces this to 272 investigated baseline signatures while retaining placement provenance.
 
 | Affected map | Grouped warnings |
 | --- | ---: |
+| program:History and Politics and Governance Double Major | 6 |
 | minor:Ethics | 4 |
 | minor:News Studies | 2 |
+| program:Biomedical Sciences | 2 |
 | program:Media Production | 2 |
 | program:Public Administration and Governance | 2 |
 | minor:Family Supports and Community Practice | 1 |

@@ -55,7 +55,12 @@ export function validateStructuredUiReadiness(dataset, catalogueCodes) {
         assert.equal(node.type, "choose_n", `Liberal/open requirement is not selectable at ${node.id}`);
         const tableChildren = node.children.filter((child) => child.type === "table_reference");
         const explicitCandidates = /from the following/i.test(node.raw_text) && node.children.every((child) => child.type === "course_reference");
-        assert.ok(tableChildren.length === 1 || explicitCandidates, `Liberal/open requirement lacks one exact source at ${node.id}`);
+        const [reference] = node.children;
+        const archivedEvidence = node.children.length === 1 && reference?.type === "informational"
+          && reference.informational_purpose === "archived_selection_rules" && Boolean(reference.diagnostic)
+          && reference.provenance.calendar_year === node.provenance.calendar_year
+          && /^https:\/\/www\.torontomu\.ca\/calendar\/20(?:1\d|2[0-5])-20(?:1[1-9]|2[0-6])\//.test(reference.provenance.source_url);
+        assert.ok(tableChildren.length === 1 || explicitCandidates || archivedEvidence, `Liberal/open requirement lacks one exact source at ${node.id}`);
       }
       if (node.condition_classification) {
         const attachment = node.condition_attachment;

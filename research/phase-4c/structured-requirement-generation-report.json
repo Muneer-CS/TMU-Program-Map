@@ -1,6 +1,6 @@
 {
   "schema_version": "phase-4c-production-1",
-  "generated_at": "2026-09-07T21:56:24.400Z",
+  "generated_at": "2026-12-24T22:50:43.744Z",
   "determinism": {
     "volatile_timestamp_fields_excluded_from_substantive_hash": [
       "public/data/course-atlas.json:metadata.generated_at",
@@ -10,23 +10,23 @@
   },
   "counts": {
     "node_types": {
-      "all_of": 1207,
-      "requirement_occurrence": 5583,
-      "informational": 1160,
-      "course_reference": 12637,
-      "choose_n": 1747,
-      "table_reference": 1566,
-      "any_of": 74,
-      "bundle": 178,
-      "manual_condition": 47,
+      "all_of": 1512,
+      "requirement_occurrence": 6986,
+      "informational": 1869,
+      "course_reference": 13608,
+      "choose_n": 2180,
+      "table_reference": 1555,
+      "any_of": 68,
+      "bundle": 167,
+      "manual_condition": 35,
       "conditional": 4,
-      "unresolved": 139,
+      "unresolved": 148,
       "selection_scope": 69
     },
     "selection_scopes": 69,
-    "constraints": 249,
-    "conditions": 221,
-    "unresolved": 142,
+    "constraints": 251,
+    "conditions": 189,
+    "unresolved": 151,
     "linked_prose_records": 23,
     "linked_prose_proven": 22,
     "linked_prose_partially_proven": 1,
@@ -178,6 +178,18 @@
     }
   ],
   "condition_classifications": {
+    "partially_resolved": [
+      {
+        "id": "minor-condition-af7449e35015",
+        "raw_text": "This minor cannot be taken in conjunction with the Minor in Biomedical Sciences.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/biology_minor/"
+      },
+      {
+        "id": "embedded-minor-condition-c460761f344a",
+        "raw_text": "Plus three (3) of the following: Choose any three courses on this list. The courses have been grouped into themes to facilitate an informed choice. Some courses have prerequisites. Child and Youth Care students must choose non-CYC courses.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/social_innovation_minor/"
+      }
+    ],
     "structurally_representable_requires_future_user_context": [
       {
         "id": "minor-condition-b89402fd7ffe",
@@ -304,11 +316,16 @@
         "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/cyber_studies/"
       }
     ],
-    "partially_resolved": [
+    "unresolved": [
       {
-        "id": "embedded-minor-condition-c460761f344a",
-        "raw_text": "Plus three (3) of the following: Choose any three courses on this list. The courses have been grouped into themes to facilitate an informed choice. Some courses have prerequisites. Child and Youth Care students must choose non-CYC courses.",
-        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/social_innovation_minor/"
+        "id": "minor-condition-0ff897e627d3",
+        "raw_text": "Students that have completed AFF courses and are no longer registered in the School of Accounting and Finance may use certain AFF courses in place of FIN courses, if applicable and approved by the department, for the completion of the Minor.",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/finance_minor/"
+      },
+      {
+        "id": "minor-condition-439f5fbd4924",
+        "raw_text": "* Hospitality and Tourism Management students will take HTA 602 Financial Management for Hosp/Tourism in place of FIN 300 .",
+        "source_url": "https://www.torontomu.ca/calendar/2026-2027/minors/finance_minor/"
       }
     ]
   }

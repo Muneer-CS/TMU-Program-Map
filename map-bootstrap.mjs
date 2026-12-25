@@ -1,4 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { hasIndividualCalendarRecord } from "./app/open-elective-eligibility.mjs";
 
 const assetPath = "data/map-bootstrap.json";
 
@@ -32,11 +33,13 @@ export function createMapBootstrap(atlas, catalogue) {
     courses: catalogue.courses.map((course) => {
       const {
         code, name, source, sections, prerequisites, corequisites, antirequisites,
-        restrictions, requisite_text, custom_requisites, open_elective_status, topic_tags_inferred,
+        restrictions, requisite_text, catalog_requisites_pdf, custom_requisites, grade_basis, gpa_weight, course_count, topic_tags_inferred,
       } = course;
       return {
         code, name, source, sections, prerequisites, corequisites, antirequisites,
-        restrictions, requisite_text, custom_requisites, open_elective_status, topic_tags_inferred,
+        restrictions, requisite_text, custom_requisites, grade_basis, gpa_weight, course_count, topic_tags_inferred,
+        ...(catalog_requisites_pdf !== requisite_text ? { catalog_requisites_pdf } : {}),
+        calendar_course_verified: hasIndividualCalendarRecord(course),
         description: codes.has(code) ? course.description : "",
       };
     }),

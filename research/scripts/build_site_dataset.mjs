@@ -2,8 +2,11 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { auditRestrictionRecords } from "../../app/restriction-resolution.mjs";
 import { auditPrerequisiteExpressions } from "../../app/prerequisite-resolution.mjs";
-import { buildMinorStructuredRequirements, buildProgramStructuredRequirements, buildReviewedMediaSemesterEight, hydrateReviewedTree, stableRequirementId, summarizeStructuredDataset, validateStructuredDataset } from "./structured_requirement_generation.mjs";
+import { buildMinorStructuredRequirements, buildProgramStructuredRequirements, buildReviewedMediaSemesterEight, hydrateReviewedTree, isPassFailNote, stableRequirementId, summarizeStructuredDataset, validateStructuredDataset } from "./structured_requirement_generation.mjs";
 import { buildStructuredUiReadinessReport, validateStructuredUiReadiness } from "./validate_structured_ui_readiness.mjs";
+import { assembleCurriculumPaths, curriculumReview } from "./curriculum_path_assembly.mjs";
+import { extractReviewedCurriculum } from "./reviewed_curriculum_sections.mjs";
+import assert from "node:assert/strict";
 
 const root = new URL("../../", import.meta.url);
 const calendarRoot = new URL("../calendar-2026-2027/", import.meta.url);
@@ -14,6 +17,8 @@ const output = new URL("public/data/course-atlas.json", root);
 
 const readJson = async (url) => JSON.parse(await readFile(url, "utf8"));
 const catalogue = await readJson(new URL("public/data/electives.json", root));
+const catalogueCodes = new Set(catalogue.courses.map((course) => course.code));
+const archivedCurriculum = await readJson(new URL("research/archived-curriculum-evidence.json", root));
 const linkedProseInventory = await readJson(new URL("research/phase-4b/ambiguous-linked-prose-inventory.json", root));
 const minorCardinalityAudit = await readJson(new URL("research/phase-4b/minor-cardinality-audit.json", root));
 const structuredFixtures = await readJson(new URL("research/phase-4b/structured-requirement-fixtures.json", root));
@@ -48,12 +53,51 @@ function liberalTableCodes(record) {
 
 function openElectiveRestrictions(record, programNames) {
   const restrictions = [];
-  const texts = (record.blocks ?? []).filter((block) => block.kind === "text").map((block) => block.text);
-  for (let index = 0; index < texts.length - 1; index += 1) {
-    const program = programNames.find((name) => texts[index] === name);
-    if (program && /cannot|may not|No .* courses/i.test(texts[index + 1])) restrictions.push({ program_label: program, text: texts[index + 1] });
+  const blocks = record.blocks ?? [];
+  for (const [index, block] of blocks.entries()) {
+    if (block.text !== "Program" || blocks[index + 1]?.text !== "Exclusions") continue;
+    for (let row = index + 2; blocks[row]?.kind === "text"; row += 2) {
+      const officialHeading = blocks[row].text;
+      assert.equal(blocks[row + 1]?.kind, "text", `Missing Open Elective exclusion for ${officialHeading}`);
+      const text = blocks[row + 1].text;
+      if (officialHeading === "Business Management - Health Services Management Major") {
+        restrictions.push({ program_label: "Business Management", official_heading: officialHeading, path_key: "health-services-management-major", text });
+      } else {
+        assert.ok(programNames.includes(officialHeading), `Review the new Open Elective scope: ${officialHeading}`);
+        restrictions.push({ program_label: officialHeading, text });
+      }
+    }
   }
   return restrictions;
+}
+
+function openElectivePolicy(record, computerScience, programNames) {
+  const wording = record.blocks.map(({ text }) => text);
+  assert.ok(wording.some((text) => text.includes("fulfilled using graded, degree level courses")));
+  assert.ok(wording.includes("Lower Level Liberal Studies courses"));
+  assert.ok(wording.includes("an Upper Level Liberal Studies course"));
+  const directEntry = wording.find((text) => text.startsWith("Direct Entry students in "));
+  assert.match(directEntry, /Business Management, Business Technology Management, Child and Youth Care, Early Childhood Studies and Social Work cannot use core required courses, including antirequisites, from Years 1 and 2/);
+  const lastPeriod = computerScience.blocks.findIndex(({ text }) => text === "7th & 8th Semester");
+  const end = computerScience.blocks.findIndex((block, index) => index > lastPeriod && block.level === 1);
+  const finalRestriction = computerScience.blocks.slice(lastPeriod, end).find(({ text }) => /^\*\s*Course selection may not include CPS 513\b/.test(text));
+  assert.ok(lastPeriod >= 0 && end > lastPeriod && finalRestriction, "Review the Computer Science final-year Open Elective note");
+  const [slotRule] = auditRestrictionRecords([{ program_label: "Computer Science", program_id: "computer-science",
+    path_key: "full-time-four-year-program-and-five-year-co-op-program", terms: [7, 8], text: finalRestriction.text }],
+  programNames, catalogue.courses, computerScience.source_url);
+  assert.equal(slotRule.clauses[0].status, "enforced");
+  return { direct_entry_program_ids: ["business-management", "business-technology-management", "child-and-youth-care", "early-childhood-studies", "social-work"],
+    slot_restrictions: [slotRule] };
+}
+
+function auditOpenElectiveRestrictions(record, programNames, courses) {
+  return auditRestrictionRecords(openElectiveRestrictions(record, programNames), programNames, courses, record.source_url).map((rule) => {
+    if (rule.program_label !== "Nutrition and Food") return rule;
+    // The wording repeats the owning program, with no additional route or cohort condition.
+    const [clause] = rule.clauses;
+    assert.match(clause.text, /are not available to students in the Nutrition and Food program\.$/);
+    return { ...rule, clauses: [{ ...clause, status: "enforced", categories: clause.categories.filter((category) => category !== "conditional") }] };
+  });
 }
 
 function compactBlock(block, academicTableSources) {
@@ -61,7 +105,7 @@ function compactBlock(block, academicTableSources) {
   return {
     kind: block.kind,
     text: block.text,
-    course_codes: [...new Set(block.text.match(courseCode) ?? [])],
+    course_codes: isPassFailNote(block.text) ? [] : [...new Set(block.text.match(courseCode) ?? [])],
     ...(links.length ? { links } : {}),
   };
 }
@@ -81,7 +125,7 @@ function evidenceLinksByText(blocks = [], academicTableSources) {
 
 function compactText(text, linksByText = new Map()) {
   const links = linksByText.get(text) ?? [];
-  return { kind: "text", text, course_codes: [...new Set(text.match(courseCode) ?? [])], ...(links.length ? { links } : {}) };
+  return { kind: "text", text, course_codes: isPassFailNote(text) ? [] : [...new Set(text.match(courseCode) ?? [])], ...(links.length ? { links } : {}) };
 }
 
 function audienceFromQualifiers(qualifiers, context = []) {
@@ -101,8 +145,48 @@ function audienceFromQualifiers(qualifiers, context = []) {
   };
 }
 
+const reviewedOpenElectivePrograms = new Set(["Interior Design", "Media Production", "Nutrition and Food", "Professional Music", "Performance: Acting/Dance/Design and Production", "Business Technology Management", "Creative Industries", "Criminology", "Criminology and Politics and Governance Double Major", "Economics and Finance", "English", "Geographic Analysis", "History and Politics and Governance Double Major", "History"]);
+const reviewedGradingNotePrograms = new Set(["Fashion", "Interior Design", "Medical Physics", "Performance: Acting/Dance/Design and Production"]);
+
+function reviewedTermBlocks(content, programName, linksByText, reviewedMathCount = false) {
+  return content.flatMap((text) => {
+    const block = compactText(text, linksByText);
+    if (programName === "Business Technology Management"
+        && text === "CORE ELECTIVE: One course from Table I . OPEN ELECTIVE: Two Open Electives") {
+      const [core, open] = text.split(/ (?=OPEN ELECTIVE:)/);
+      return [{ ...block, text: core }, { ...compactText(open, linksByText), selection_count: 2 }];
+    }
+    const count = text.match(/^OPEN ELECTIVES?\s*:\s*(Two|Three|Four|Five) Open Electives\s*\.?$/i)?.[1]?.toLowerCase();
+    if (count && (reviewedMathCount || reviewedOpenElectivePrograms.has(programName))) {
+      return [{ ...block, selection_count: { two: 2, three: 3, four: 4, five: 5 }[count] }];
+    }
+    if (programName === "Business Technology Management" && /^\* ITM 415 and ITM 706 will be timetabled in either 5th or 6th semester\.$/.test(text)) {
+      return [{ ...block, kind: "curriculum_note", course_codes: [] }];
+    }
+    if (reviewedGradingNotePrograms.has(programName)
+        && /^(?:\*+\s*)?[A-Z]{2,4} (?:\d{3}|\d{2}A\/B)\b.*(?:has a (?:GPA weight|course count)|have a GPA weight|is a two-term course)/i.test(text)) {
+      return [{ ...block, kind: "curriculum_note", course_codes: [] }];
+    }
+    if (programName === "Fashion" && text === "CORE ELECTIVE: Two courses from Table I (opens in new window) Two courses from Table II or III (opens in new window) *") {
+      assert.equal(block.links?.length, 2, "Fashion Semester 3 must link both core elective tables");
+      return [
+        { ...block, text: "CORE ELECTIVE: Two courses from Table I", links: block.links.filter(({ url }) => url.endsWith("/core_table_i/")) },
+        { ...block, text: "CORE ELECTIVE: Two courses from Table II or III", links: block.links.filter(({ url }) => url.endsWith("/core_table_ii_iii/")) },
+      ].map((choice) => {
+        assert.equal(choice.links.length, 1, "Fashion Semester 3 must bind each count to its official table");
+        return choice;
+      });
+    }
+    return [block];
+  });
+}
+
 function extractNormalizedSequences(program, evidenceBlocks, academicTableSources) {
   const sequences = [];
+  const mathematics = program.name === "Mathematics and Its Applications";
+  const businessTechnology = program.name === "Business Technology Management";
+  const termMarker = mathematics ? /^(\d+)(?:st|nd|rd|th) Semester(?: \((Offered in Winter Term Only)\))?$/i
+    : businessTechnology ? /^(\d+)(?:st|nd|rd|th) Semester(?: \((Offered in (?:Winter|Fall) Only)\))?$/i : semesterMarker;
   const linksByText = evidenceLinksByText(evidenceBlocks, academicTableSources);
   const periodRecords = [...(program.curriculum_periods ?? [])];
   let periodRecordIndex = 0;
@@ -116,21 +200,39 @@ function extractNormalizedSequences(program, evidenceBlocks, academicTableSource
     const periodRecord = periodRecords[periodRecordIndex++];
     const context = periodRecord?.heading_path?.slice(0, -1) ?? [];
     if (trackContext && !context.includes(trackContext)) context.unshift(trackContext);
+    const reviewedMathCount = mathematics && (context.includes("Regular, Full-Time Four-Year Program and Five-Year Co-op Program")
+      || (section.heading === "7th & 8th Semester" && context.some((heading) =>
+        /^Computer Science Option, Full-Time Four-Year Program and Five-Year Co-Op Program$|^Economics Option, Full-Time Four-Year Program and Five-Year Co-Op Program$/.test(heading))));
     const allowed = [...section.heading.matchAll(/\d+/g)].map((match) => Number(match[0]));
+    const workSchedule = ["Criminology", "Economics and Finance", "Geographic Analysis", "History"].includes(program.name);
+    const englishSchedule = program.name === "English" && context.includes("Full-Time, Five-Year Co-op Program") && section.heading === "7th & 8th Semester";
     const stopPattern = /^(?:The following (?:table )?shows|The following shows the alternative|Sequence of Academic|A Concentration is|Concentrations$|Addenda and Errata$)/i;
-    const sectionStop = section.content.findIndex((text) => stopPattern.test(text));
+    const sectionStop = section.content.findIndex((text) => stopPattern.test(text)
+      || (workSchedule && text === "The sequencing of academic and work terms is shown below:")
+      || (englishSchedule && text === "Fall"));
     const academicContent = sectionStop >= 0 ? section.content.slice(0, sectionStop) : section.content;
     const markerIndexes = academicContent
-      .map((text, index) => ({ index, match: text.match(semesterMarker) }))
+      .map((text, index) => ({ index, match: text.match(termMarker) }))
       .filter((item) => item.match && allowed.includes(Number(item.match[1])));
     const qualifiers = academicContent
       .slice(0, markerIndexes[0]?.index ?? academicContent.length)
       .filter((text) => /admitted|offered|revised|program|option|co-op|full-time|part-time|stream|curriculum/i.test(text));
+    if (businessTechnology && markerIndexes[0]?.match[2]) {
+      const firstTermNotes = academicContent.slice(markerIndexes[0].index + 1, markerIndexes[1]?.index);
+      const cohortNote = firstTermNotes.find((text) => /^(?:Last offered|Revised curriculum begins).*students admitted Fall/i.test(text));
+      assert.ok(cohortNote, `Missing BTM co-op cohort note for ${section.heading}`);
+      qualifiers.push(cohortNote);
+    }
     const semesters = markerIndexes.map((marker, markerIndex) => {
       const end = markerIndexes[markerIndex + 1]?.index ?? academicContent.length;
-      return { number: Number(marker.match[1]), blocks: academicContent.slice(marker.index + 1, end).map((text) => compactText(text, linksByText)) };
+      const number = Number(marker.match[1]);
+      return {
+        number,
+        blocks: reviewedTermBlocks(academicContent.slice(marker.index + 1, end), program.name, linksByText, reviewedMathCount),
+        ...(marker.match[2] ? { curriculum_notes: [marker.match[2]] } : {}),
+      };
     });
-    const periodBlocks = academicContent.map((text) => compactText(text, linksByText));
+    const periodBlocks = reviewedTermBlocks(academicContent, program.name, linksByText, reviewedMathCount);
     sequences.push({
       id: `${program.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${sequences.length + 1}`,
       context,
@@ -263,11 +365,77 @@ const programTablesSource = await readJson(new URL("program-tables.json", normal
 const academicTableSources = new Set(programTablesSource.records.map((table) => table.evidence.source_url));
 const normalizedProgramsByName = new Map(normalizedProgramsSource.records.map((program) => [program.name, program]));
 const programs = [];
+const curriculumReviews = new Map();
+function archivedBlocks({ required, otherBlocks }) {
+  const requiredBlocks = required.map((code) => catalogueCodes.has(code)
+    ? compactText(code) : { ...compactText(code), course_codes: [], archived_course: code });
+  return [compactText("REQUIRED:"), ...requiredBlocks, ...otherBlocks.map((entry) =>
+    typeof entry === "string" ? compactText(entry) : {
+      ...compactText(entry.text),
+      ...(entry.kind === "curriculum_note" ? { kind: entry.kind, course_codes: [] } : {}),
+      ...(entry.archived_selection ? { archived_selection: entry.archived_selection } : {}),
+      ...(entry.reviewed_table_selection ? { reviewed_table_selection: entry.reviewed_table_selection } : {}),
+    })];
+}
+
+function reviewedSupplement(record, supplement, tableSources) {
+  let semesters;
+  if (supplement.headingTerms) {
+    const anchor = record.blocks.findIndex(({ kind, text }) => kind === "heading" && text === supplement.anchor);
+    assert.ok(anchor >= 0, `Missing official heading: ${supplement.anchor}`);
+    const subsequent = record.blocks.slice(anchor + 1);
+    const boundary = subsequent.findIndex(({ kind, level }) => kind === "heading" && level === 2);
+    const section = subsequent.slice(0, boundary < 0 ? undefined : boundary);
+    semesters = supplement.headingTerms.map((heading) => {
+      const start = section.findIndex((block) => block.kind === "heading" && block.text === heading);
+      assert.ok(start >= 0, `Missing official term: ${heading}`);
+      const following = section.slice(start + 1);
+      const next = following.findIndex(({ kind }) => kind === "heading");
+      const blocks = following.slice(0, next < 0 ? undefined : next)
+        .filter((block) => block.text && ["text", "list_item"].includes(block.kind))
+        .map((block) => compactBlock(block, tableSources));
+      return { number: Number(heading.match(semesterMarker)[1]), blocks };
+    });
+  } else {
+    semesters = (supplement.terms ?? []).map((term) => ({
+      number: term.number,
+      blocks: archivedBlocks(term),
+      archive_notes: term.notes,
+      ...(term.academic_year ? { academic_year: term.academic_year } : {}),
+      ...(term.curriculum_notes ? { curriculum_notes: term.curriculum_notes } : {}),
+    }));
+  }
+  const termNumbers = supplement.termNumbers ?? semesters.map(({ number }) => number);
+  return {
+    id: supplement.id,
+    context: [supplement.anchor ?? "Verified archived curriculum"],
+    qualifiers: supplement.qualifiers ?? [],
+    path_key: supplement.id,
+    path_label: supplement.anchor ?? "Archived curriculum evidence",
+    audience_key: supplement.id,
+    audience_label: supplement.anchor ?? "Archived curriculum evidence",
+    source_url: supplement.source ?? record.source_url,
+    period: supplement.period,
+    term_numbers: termNumbers,
+    academic_years: [...new Set(termNumbers.map((number) => Math.ceil(number / 2)))],
+    semesters,
+    period_blocks: supplement.groupedTerm ? archivedBlocks(supplement.groupedTerm) : [],
+    ...(supplement.groupedTerm ? { archive_notes: supplement.groupedTerm.notes } : {}),
+    display_mode: supplement.groupedTerm ? "published_period" : "semester",
+  };
+}
+
 for (const file of programFiles) {
+  const id = file.replace(/\.json$/, "");
   const record = await readJson(new URL(file, collectedPrograms));
   const normalized = normalizedProgramsByName.get(record.inventory_name || record.title);
   const extractedSequences = normalized ? extractNormalizedSequences(normalized, record.blocks, academicTableSources) : extractSemesterSequences(record, academicTableSources);
-  const sequences = applyVerifiedVariantOverrides(record.inventory_name || record.title, extractedSequences);
+  const original = applyVerifiedVariantOverrides(record.inventory_name || record.title, extractedSequences);
+  const reviewed = extractReviewedCurriculum(id, record, original, (block) => compactBlock(block, academicTableSources), archivedCurriculum, catalogueCodes);
+  const sequences = reviewed?.sequences ?? original;
+  const review = reviewed?.routes ? reviewed : curriculumReview(id);
+  if (review) curriculumReviews.set(id, review);
+  for (const supplement of review?.supplements ?? []) sequences.push(reviewedSupplement(record, supplement, academicTableSources));
   const periodGroups = Map.groupBy(sequences, (item) => item.period);
   const variantGroups = [...periodGroups.values()].filter((items) => new Set(items.map((item) => JSON.stringify(item.semesters))).size > 1);
   const variantsSeparated = variantGroups.length > 0 && variantGroups.every((items) => {
@@ -276,7 +444,7 @@ for (const file of programFiles) {
   });
   const variantsNeedReview = variantGroups.length > 0 && !variantsSeparated;
   programs.push({
-    id: file.replace(/\.json$/, ""),
+    id,
     name: record.inventory_name || record.title,
     title: record.title,
     source: record.source_url,
@@ -310,7 +478,18 @@ for (const program of programs) {
 }
 
 const minorAuditByName = new Map(minorCardinalityAudit.minors.map((minor) => [minor.minor, minor]));
-const catalogueCodes = new Set(catalogue.courses.map((course) => course.code));
+const reviewedMinorNotes = new Map();
+for (const [name, file, patterns] of [
+  ["Finance", "finance.json", [/^Students that have completed AFF courses and .*approved by the department/, /^\* Hospitality and Tourism Management students will take HTA 602 .* in place of FIN 300/]],
+  ["Biology", "biology.json", [/^This minor cannot be taken in conjunction with the Minor in Biomedical Sciences\./]],
+]) {
+  const record = await readJson(new URL(`collected/minors/${file}`, calendarRoot));
+  reviewedMinorNotes.set(name, patterns.map((pattern) => {
+    const note = record.blocks.find(({ text }) => pattern.test(text));
+    assert.ok(note, `Missing reviewed ${name} minor condition: ${pattern}`);
+    return note.text;
+  }));
+}
 const minors = minorsSource.records.map((minor) => ({
   name: minor.name,
   title: minor.official_title,
@@ -319,7 +498,7 @@ const minors = minorsSource.records.map((minor) => ({
   groups: minor.curriculum_groups,
   notes: minor.published_notes,
   source: minor.evidence.source_url,
-  structured_requirements: buildMinorStructuredRequirements(minor, minorAuditByName.get(minor.name), catalogueCodes),
+  structured_requirements: buildMinorStructuredRequirements(minor, minorAuditByName.get(minor.name), catalogueCodes, reviewedMinorNotes.get(minor.name)),
 }));
 
 const candidateConditions = new Map(reviewedStructuredRules.table_candidate_conditions.map((rule) => [`${rule.table_url}\0${rule.course_code}`, rule]));
@@ -360,7 +539,8 @@ const sharedRequirements = {
   open_elective: {
     label: "Open Elective",
     source: openElectiveSource.source_url,
-    restrictions: auditRestrictionRecords(openElectiveRestrictions(openElectiveSource, programNames), programNames, catalogue.courses, openElectiveSource.source_url),
+    restrictions: auditOpenElectiveRestrictions(openElectiveSource, programNames, catalogue.courses),
+    policy: openElectivePolicy(openElectiveSource, await readJson(new URL("computer-science.json", collectedPrograms)), programNames),
   },
 };
 
@@ -408,6 +588,7 @@ for (const program of programs) {
       match: /^(?:REQUIRED GROUP [12]|Option [1-4]:|RTA (?:704|705|888)|Two courses from|Plus one course from)/i,
     });
   }
+  const review = curriculumReviews.get(program.id);
   program.structured_requirements = buildProgramStructuredRequirements(program, {
     tableSources,
     sharedSources,
@@ -416,7 +597,9 @@ for (const program of programs) {
     linkedOverrides,
     reviewedAlternativeGroups: reviewedStructuredRules.reviewed_alternative_groups,
     reviewedHierarchies,
+    includeSourceSequenceIds: Boolean(review),
   });
+  if (review) program.curriculum_paths = assembleCurriculumPaths(program, review);
   for (const record of linkedRecords.filter((item) => item.classification.primary !== "informational")) {
     let omittedOccurrences = 0;
     for (const sequence of program.sequences.filter((item) => item.period === record.placement.period)) {

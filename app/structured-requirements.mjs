@@ -1,4 +1,5 @@
 import { permittedByRestrictions, restrictionsForProgram } from "./restriction-resolution.mjs";
+import { resolveOpenElectives } from "./open-elective-eligibility.mjs";
 
 export const ADMISSION_COHORTS = Object.freeze({
   UNSPECIFIED: "unspecified",
@@ -15,6 +16,16 @@ export function definitionIndex(structuredRequirements) {
 }
 
 export function structuredPathOptions(program) {
+  if (program?.curriculum_paths) {
+    const terms = new Map((program.structured_requirements?.children ?? []).flatMap((path) =>
+      (path.children ?? []).map((term) => [term.id, term])));
+    return program.curriculum_paths.map((path) => ({
+      key: path.key,
+      label: path.label,
+      missingTerms: path.missing_terms,
+      node: { children: path.term_ids.map((id) => terms.get(id)).filter(Boolean) },
+    }));
+  }
   return (program?.structured_requirements?.children ?? [])
     .filter((node) => node?.structure_role === "path")
     .map((node) => ({ key: node.path_key, label: node.path_label, node }));
@@ -27,7 +38,7 @@ export function structuredProgramRows(program, pathKey) {
   const paths = structuredPathOptions(program);
   const exact = paths.filter((path) => path.key === pathKey);
   const common = paths.filter((path) => /common/i.test(path.label));
-  const selected = [...common, ...exact].length ? [...common, ...exact] : paths;
+  const selected = program.curriculum_paths ? exact : [...common, ...exact].length ? [...common, ...exact] : paths;
   return selected.flatMap((path) => (path.node.children ?? [])
     .filter((term) => term?.structure_role === "term")
     .map((term) => ({
@@ -39,6 +50,10 @@ export function structuredProgramRows(program, pathKey) {
       placement: term.placement,
       requirements: (term.children ?? []).map((occurrence) => ({ occurrence, definition: definitions.get(occurrence.definition_id) ?? null })),
     })));
+}
+
+export function electiveSlotContext(row) {
+  return { pathKey: row.pathKey, term: row.placement?.term, sourceUrl: row.placement?.source_url };
 }
 
 export function predicateState(predicate, context = {}) {
@@ -72,14 +87,15 @@ function tableCandidateRecords(table, context) {
   });
 }
 
-export function resolveStructuredTable(tableReference, { atlas, courses = [], program, activeContext = [], admissionCohort = ADMISSION_COHORTS.UNSPECIFIED } = {}) {
+export function resolveStructuredTable(tableReference, { atlas, courses = [], program, activeContext = [], admissionCohort = ADMISSION_COHORTS.UNSPECIFIED, slotContext } = {}) {
   const tableUrl = tableReference?.table_url;
   if (!tableUrl) return { status: "unresolved", codes: [], unavailable: [], source: null, diagnostic: "Missing exact academic-table URL." };
+  const shared = sharedRequirementByUrl(atlas, tableUrl);
+  if (shared && shared === atlas.shared_requirements.open_elective) return resolveOpenElectives(shared, { atlas, courses, program, slotContext });
   const courseMap = new Map(courses.map((course) => [course.code, course]));
   const context = { activePath: activeContext[0] ?? "", admissionCohort };
-  const shared = sharedRequirementByUrl(atlas, tableUrl);
   if (shared) {
-    const codes = shared.course_codes ?? courses.filter((course) => course.open_elective_status === "eligible" || course.sections?.includes("Open Elective")).map((course) => course.code);
+    const codes = shared.course_codes ?? [];
     const restrictions = program ? restrictionsForProgram(program.name, shared.restrictions ?? []) : [];
     return {
       status: "resolved",
@@ -128,8 +144,12 @@ export function selectableCandidates(node, options = {}) {
     }
     if (candidate.type === "table_reference") {
       const resolved = resolveStructuredTable(candidate, options);
-      resolved.codes.forEach((code) => records.push({ code, node: candidate, selectable: true, source: resolved.source }));
-      resolved.unavailable.forEach((entry) => records.push({ code: entry.code, node: candidate, selectable: false, reason: entry.state === "manual" ? entry.wording : entry.state === "unmet" ? entry.wording : "Official course code is absent from the current catalogue.", source: resolved.source }));
+      resolved.codes.forEach((code) => records.push({ code, node: candidate, selectable: true, source: resolved.source, openElective: resolved.openElective }));
+      resolved.unavailable.forEach((entry) => records.push({
+        code: entry.code, node: candidate, selectable: false,
+        reason: entry.state === "missing_catalogue" ? "Official course code is absent from the current catalogue." : entry.wording,
+        eligibility: entry.state, evidenceSource: entry.evidenceSource, source: resolved.source, openElective: resolved.openElective,
+      }));
       if (resolved.status === "unresolved") records.push({ code: null, node: candidate, selectable: false, reason: resolved.diagnostic, source: resolved.source });
       return;
     }
@@ -153,9 +173,16 @@ export function selectedCodesFor(instanceId, state) {
 
 export function updateRequirementSelection(state, instanceId, code, maximum, allowedCodes) {
   if (!allowedCodes.includes(code)) return state;
-  const current = selectedCodesFor(instanceId, state);
+  const current = [...new Set(selectedCodesFor(instanceId, state).filter((candidate) => allowedCodes.includes(candidate)))].slice(0, maximum);
   const next = current.includes(code) ? current.filter((candidate) => candidate !== code) : current.length < maximum ? [...current, code] : current;
   return { ...state, selections: { ...state.selections, [instanceId]: next } };
+}
+
+function eligibleSelectedCodes(node, instanceId, state, options) {
+  const selected = selectedCodesFor(instanceId, state);
+  if (!selected.length || !options?.atlas) return selected;
+  const allowed = candidateCodes(node, options);
+  return [...new Set(selected.filter((code) => allowed.has(code)))].slice(0, node.selection?.maximum ?? node.selection?.minimum ?? 1);
 }
 
 function candidateCodes(node, options) {
@@ -179,7 +206,7 @@ export function switchAlternative(state, instanceId, anyOfNode, alternativeId, o
     delete selections[key];
   }
   const selectionTarget = (node, prefix, code) => {
-    if (node?.type === "choose_n" && candidateCodes(node, options).has(code)) return prefix;
+    if (node?.type === "choose_n" && candidateCodes(node, options).has(code)) return { key: prefix, maximum: node.selection?.maximum ?? node.selection?.minimum ?? 1 };
     for (const child of node?.children ?? []) {
       const target = selectionTarget(child, `${prefix}/${child.id}`, code);
       if (target) return target;
@@ -188,7 +215,7 @@ export function switchAlternative(state, instanceId, anyOfNode, alternativeId, o
   };
   for (const code of [...new Set(retained)].filter((candidate) => nextCodes.has(candidate))) {
     const target = selectionTarget(next, `${instanceId}/${alternativeId}`, code);
-    if (target) selections[target] = [...new Set([...(selections[target] ?? []), code])];
+    if (target) selections[target.key] = [...new Set([...(selections[target.key] ?? []), code])].slice(0, target.maximum);
   }
   return { ...state, activeAlternatives: { ...state.activeAlternatives, [instanceId]: alternativeId }, selections };
 }
@@ -216,6 +243,18 @@ export function minorPairContext(program) {
   if (/^https:\/\/www\.torontomu\.ca\/calendar\/2026-2027\/programs\/feas\//.test(source) &&
       engineeringPrograms.has(program?.id)) return "engineering";
   return null;
+}
+
+export function minorScopeForProgram(scope, programId) {
+  const substitution = scope?.program_substitution;
+  if (!substitution || substitution.program_id !== programId) return scope;
+  return {
+    ...scope,
+    groups: scope.groups.map((group) => group.id === substitution.group_id ? {
+      ...group,
+      candidates: group.candidates.map((candidate) => candidate.course_code === substitution.original_course ? substitution.replacement : candidate),
+    } : group),
+  };
 }
 
 function matchingScopePairs(group, codes, context) {
@@ -285,13 +324,13 @@ export function selectionScopeProgress(scope, state, context = null) {
     complete: constraints.every((constraint) => constraint.met) && pairsMatch && !pairApplicabilityUnverified };
 }
 
-export function requirementProgress(node, instanceId, state) {
+export function requirementProgress(node, instanceId, state, options) {
   if (!node) return { status: "unresolved", text: "Unresolved official requirement" };
   if (["informational", "manual_condition"].includes(node.type)) return { status: "not_applicable", text: node.type === "manual_condition" ? "Check this requirement manually" : "Official information" };
   if (node.type === "unresolved" || node.validation?.status === "unresolved") return { status: "unresolved", text: "Unresolved official requirement" };
   if (node.type === "course_reference") return { status: "planned", text: "Required course" };
   if (node.type === "choose_n") {
-    const count = selectedCodesFor(instanceId, state).length;
+    const count = eligibleSelectedCodes(node, instanceId, state, options).length;
     const minimum = node.selection?.minimum ?? 1;
     return { status: count >= minimum ? "complete" : count ? "incomplete" : "not_selected", text: `${count} of ${minimum} selected`, count, minimum };
   }
@@ -303,12 +342,12 @@ export function requirementProgress(node, instanceId, state) {
     const active = state.activeAlternatives?.[instanceId];
     const child = (node.children ?? []).find((candidate) => candidate.id === active);
     if (!child) return { status: "not_selected", text: "Not selected" };
-    const progress = requirementProgress(child, `${instanceId}/${child.id}`, state);
+    const progress = requirementProgress(child, `${instanceId}/${child.id}`, state, options);
     return { status: progress.status === "complete" ? "complete" : "incomplete", text: progress.status === "complete" ? "Selection complete" : "Alternative selected; complete its requirements" };
   }
   if (["all_of", "bundle"].includes(node.type)) {
     const children = (node.children ?? []).filter((child) => !["informational", "manual_condition"].includes(child.type));
-    const childProgress = children.map((child) => requirementProgress(child, `${instanceId}/${child.id}`, state));
+    const childProgress = children.map((child) => requirementProgress(child, `${instanceId}/${child.id}`, state, options));
     const complete = childProgress.length > 0 && childProgress.every((progress) => ["complete", "planned"].includes(progress.status));
     return { status: complete ? "complete" : "incomplete", text: complete ? "Selection complete" : "Selection incomplete" };
   }
@@ -346,7 +385,7 @@ export function alternativeSelectable(node) {
 export function activePlannedCourseCodes(node, instanceId, state, context = {}) {
   if (!node) return [];
   if (node.type === "course_reference") return [node.course_code];
-  if (node.type === "choose_n") return selectedCodesFor(instanceId, state);
+  if (node.type === "choose_n") return eligibleSelectedCodes(node, instanceId, state, context);
   if (node.type === "any_of") {
     const activeId = state.activeAlternatives?.[instanceId];
     const active = (node.children ?? []).find((child) => child.id === activeId);
@@ -360,7 +399,7 @@ export function activePlannedCourseCodes(node, instanceId, state, context = {}) 
 export function activePlannedCourseOccurrences(node, instanceId, state, context = {}) {
   if (!node) return [];
   if (node.type === "course_reference") return [{ code: node.course_code, instanceId, definitionId: node.id, renderId: instanceId, sourceKind: "fixed" }];
-  if (node.type === "choose_n") return selectedCodesFor(instanceId, state).map((code) => ({ code, instanceId, definitionId: node.id, renderId: `${instanceId}-${code}`, sourceKind: "selected" }));
+  if (node.type === "choose_n") return eligibleSelectedCodes(node, instanceId, state, context).map((code) => ({ code, instanceId, definitionId: node.id, renderId: `${instanceId}-${code}`, sourceKind: "selected" }));
   if (node.type === "any_of") {
     const activeId = state.activeAlternatives?.[instanceId];
     const active = (node.children ?? []).find((child) => child.id === activeId);
@@ -375,17 +414,23 @@ export function structuredPlannerIdentitiesForRows(rows, state, optionsForRow = 
   const selectionIds = new Map();
   const alternativeIds = new Map();
   const occurrenceIds = new Set();
+  const openElectiveIds = new Set();
   const visit = (node, instanceId, options) => {
     if (!node) return;
-    if (node.type === "choose_n") selectionIds.set(instanceId, { definitionId: node.id, allowedCodes: new Set(selectableCandidates(node, options).filter((candidate) => candidate.selectable && candidate.code).map((candidate) => candidate.code)) });
+    if (node.type === "choose_n") {
+      const openSource = options.atlas?.shared_requirements?.open_elective?.source;
+      if (openSource && node.children?.some((child) => child.type === "table_reference" && child.table_url === openSource)) openElectiveIds.add(instanceId);
+      selectionIds.set(instanceId, { definitionId: node.id,
+        allowedCodes: candidateCodes(node, options), maximum: node.selection?.maximum ?? node.selection?.minimum ?? 1 });
+    }
     if (node.type === "any_of") alternativeIds.set(instanceId, { definitionId: node.id, allowedIds: new Set((node.children ?? []).filter(alternativeSelectable).map((child) => child.id)) });
     for (const child of node.children ?? []) visit(child, `${instanceId}/${child.id}`, options);
   };
   for (const row of rows ?? []) for (const { occurrence, definition } of row.requirements ?? []) {
     occurrenceIds.add(occurrence.id);
-    visit(definition, occurrence.id, optionsForRow(row));
+    visit(definition, occurrence.id, { slotContext: electiveSlotContext(row), ...optionsForRow(row) });
   }
-  return { selectionIds, alternativeIds, occurrenceIds };
+  return { selectionIds, alternativeIds, occurrenceIds, openElectiveIds, rows, optionsForRow };
 }
 
 export function pruneStructuredPlannerForRows(state, identities, { resetCohort = false, previousIdentities } = {}) {
@@ -397,7 +442,7 @@ export function pruneStructuredPlannerForRows(state, identities, { resetCohort =
     const target = exact ? [instanceId, exact] : compatible.length === 1 ? compatible[0] : null;
     if (!target) continue;
     const retained = codes.filter((code) => target[1].allowedCodes.has(code));
-    if (retained.length) selections[target[0]] = [...new Set([...(selections[target[0]] ?? []), ...retained])];
+    if (retained.length) selections[target[0]] = [...new Set([...(selections[target[0]] ?? []), ...retained])].slice(0, target[1].maximum);
   }
   const activeAlternatives = {};
   for (const [instanceId, alternativeId] of Object.entries(state.activeAlternatives ?? {})) {
@@ -407,7 +452,32 @@ export function pruneStructuredPlannerForRows(state, identities, { resetCohort =
     const target = exact ? [instanceId, exact] : compatible.length === 1 ? compatible[0] : null;
     if (target?.[1].allowedIds.has(alternativeId)) activeAlternatives[target[0]] = alternativeId;
   }
-  return { ...state, selections, activeAlternatives, scopeAssignments: {}, ...(resetCohort ? { admissionCohort: ADMISSION_COHORTS.UNSPECIFIED } : {}) };
+  const next = { ...state, selections, activeAlternatives, scopeAssignments: {}, ...(resetCohort ? { admissionCohort: ADMISSION_COHORTS.UNSPECIFIED } : {}) };
+  const hasOpenSelection = [...(identities.openElectiveIds ?? [])].some((id) => selections[id]?.length);
+  if (hasOpenSelection) {
+    // TMU does not let one course satisfy an Open Elective and another program
+    // requirement. A route can turn a formerly elective course into a fixed one.
+    const used = new Set();
+    const activeOpenIds = new Set();
+    for (const row of identities.rows) for (const { occurrence, definition } of row.requirements ?? []) {
+      const activePath = identities.optionsForRow(row).activeContext?.[0];
+      const occurrences = activePlannedCourseOccurrences(definition, occurrence.id, next, { activePath, admissionCohort: next.admissionCohort });
+      for (const entry of occurrences) {
+        if (identities.openElectiveIds.has(entry.instanceId)) activeOpenIds.add(entry.instanceId);
+        else used.add(entry.code);
+      }
+    }
+    for (const id of activeOpenIds) {
+      const retained = (selections[id] ?? []).filter((code) => {
+        if (used.has(code)) return false;
+        used.add(code);
+        return true;
+      });
+      if (retained.length) selections[id] = retained;
+      else delete selections[id];
+    }
+  }
+  return next;
 }
 
 export function activeChoiceCount(node, instanceId, state, context = {}) {

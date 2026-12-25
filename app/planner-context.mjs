@@ -47,6 +47,31 @@ export function pathContextTransition(current, nextPathKey, compatible = {}) {
   };
 }
 
+export function pathTransitionDiscardsPlan(current, next) {
+  // Compatible requirements and placements may get new occurrence or term keys.
+  const chosenCourses = (plan) => [
+    ...Object.values(plan.slotSelections).filter(Boolean),
+    ...Object.values(plan.structuredPlanner.selections).flat(),
+  ];
+  const chosenAlternatives = (plan) => Object.entries(plan.structuredPlanner.activeAlternatives)
+    .filter(([id]) => id !== plan.structuredPlanner.automaticIntroChoice).map(([, choice]) => choice);
+  const losesEntries = (before, after) => {
+    const remaining = [...after];
+    return before.some((value) => {
+      const index = remaining.indexOf(value);
+      if (index < 0) return true;
+      remaining.splice(index, 1);
+      return false;
+    });
+  };
+  return losesEntries(chosenCourses(current), chosenCourses(next)) ||
+    losesEntries(chosenAlternatives(current), chosenAlternatives(next)) ||
+    Object.entries(current.placements).some(([code, placement]) => next.placements[code]?.kind !== placement.kind) ||
+    Object.entries(current.structuredPlanner.scopeAssignments).some(([scope, assignments]) =>
+      Object.entries(assignments).some(([code, group]) => next.structuredPlanner.scopeAssignments[scope]?.[code] !== group)) ||
+    current.structuredPlanner.admissionCohort !== next.structuredPlanner.admissionCohort;
+}
+
 export function toggleCompletedCourse(previous, code) {
   const next = new Set(previous);
   if (next.has(code)) next.delete(code);

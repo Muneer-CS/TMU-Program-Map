@@ -70,6 +70,9 @@ export function carryCsFirstSemesterChoices(previous, next, programId, fromRows,
     if (!source) continue;
     const code = csChoiceSelection(previous, source);
     if (code) next = changeCsChoice(next, group, code);
+    else if (source.kind === "intro" && previous.activeAlternatives[source.instanceId] === null) {
+      next = changeCsChoice(next, group, null);
+    }
     if (previous.automaticIntroChoice === source.instanceId && code) {
       next = { ...next, automaticIntroChoice: group.instanceId };
     }

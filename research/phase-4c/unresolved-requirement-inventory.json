@@ -47,12 +47,12 @@
         "occurrences": 2
       },
       "manual_conditional_but_structurally_known": {
-        "signatures": 23,
-        "occurrences": 35
+        "signatures": 16,
+        "occurrences": 27
       },
       "informational": {
-        "signatures": 217,
-        "occurrences": 959
+        "signatures": 224,
+        "occurrences": 967
       },
       "partially_resolved": {
         "signatures": 2,
@@ -17094,9 +17094,9 @@
         "condition_exception_language": "Students must successfully complete a minimum of three work terms in order to graduate from the Co-op program. In most cases the Co-op program requires five years to complete the degree in Language and Intercultural Relations. Students will have the option to fast track if they choose to take electives during the Spring/Summer. The regular program can be completed in four years. All Co-op placements must be approved by the Career, Co-op & Student Success Centre and the Faculty Advisor for the Language and Intercultural Relations program.",
         "legacy_behavior": "The unchanged flat compatibility planner remains available; the baseline structured requirement itself was fail-closed with no selectable structured child.",
         "academic_impact": "blocked_or_removed_student_visible_requirement",
-        "current_outcome": "manual_or_conditional",
-        "evidence_supported_classification": "manual_conditional_but_structurally_known",
-        "recommended_action": "Render the known structure and expose the attached manual condition."
+        "current_outcome": "informational",
+        "evidence_supported_classification": "informational",
+        "recommended_action": "Retain as non-selectable contextual evidence."
       },
       {
         "stable_id": "unresolved-signature-fd5811df343550d6",
@@ -19512,9 +19512,9 @@
         "condition_exception_language": "*Not available if taken as a Core Elective Table I course.",
         "legacy_behavior": "The unchanged flat compatibility planner remains available; the baseline structured requirement itself was fail-closed with no selectable structured child.",
         "academic_impact": "blocked_or_removed_student_visible_requirement",
-        "current_outcome": "manual_or_conditional",
-        "evidence_supported_classification": "manual_conditional_but_structurally_known",
-        "recommended_action": "Render the known structure and expose the attached manual condition."
+        "current_outcome": "informational",
+        "evidence_supported_classification": "informational",
+        "recommended_action": "Retain as non-selectable contextual evidence."
       },
       {
         "stable_id": "unresolved-signature-c6d2f32e58833b98",
@@ -19747,9 +19747,9 @@
         "condition_exception_language": "Students must successfully complete a minimum of three work terms in order to graduate from the Co-op program. Once the requirements are satisfied, the possibility of doing another work term is at the discretion of the Career & Co-op Centre, in consultation with the Faculty Advisor. In most cases the Co-op program requires five years to complete the degree in Criminology. Students may have the option to fast track if they choose to take electives during the Spring/Summer. The regular program can be completed in four years. All Co-op placements must be approved by the Career, Co-op & Student Success Centre and the Faculty Advisor.",
         "legacy_behavior": "The unchanged flat compatibility planner remains available; the baseline structured requirement itself was fail-closed with no selectable structured child.",
         "academic_impact": "blocked_or_removed_student_visible_requirement",
-        "current_outcome": "manual_or_conditional",
-        "evidence_supported_classification": "manual_conditional_but_structurally_known",
-        "recommended_action": "Render the known structure and expose the attached manual condition."
+        "current_outcome": "informational",
+        "evidence_supported_classification": "informational",
+        "recommended_action": "Retain as non-selectable contextual evidence."
       },
       {
         "stable_id": "unresolved-signature-555e77e3bd7fc988",
@@ -20217,9 +20217,9 @@
         "condition_exception_language": "*Students will normally enrol in the Required Group 1 course during the term of their placement.",
         "legacy_behavior": "The unchanged flat compatibility planner remains available; the baseline structured requirement itself was fail-closed with no selectable structured child.",
         "academic_impact": "blocked_or_removed_student_visible_requirement",
-        "current_outcome": "manual_or_conditional",
-        "evidence_supported_classification": "manual_conditional_but_structurally_known",
-        "recommended_action": "Render the known structure and expose the attached manual condition."
+        "current_outcome": "informational",
+        "evidence_supported_classification": "informational",
+        "recommended_action": "Retain as non-selectable contextual evidence."
       },
       {
         "stable_id": "unresolved-signature-656c00cef18c599f",
@@ -20264,9 +20264,9 @@
         "condition_exception_language": "*Students will normally enrol in the Required Group 1 course during the term of their placement. †This course is graded on a pass/fail basis.",
         "legacy_behavior": "The unchanged flat compatibility planner remains available; the baseline structured requirement itself was fail-closed with no selectable structured child.",
         "academic_impact": "blocked_or_removed_student_visible_requirement",
-        "current_outcome": "manual_or_conditional",
-        "evidence_supported_classification": "manual_conditional_but_structurally_known",
-        "recommended_action": "Render the known structure and expose the attached manual condition."
+        "current_outcome": "informational",
+        "evidence_supported_classification": "informational",
+        "recommended_action": "Retain as non-selectable contextual evidence."
       },
       {
         "stable_id": "unresolved-signature-726ad60cd33c97b9",
@@ -20405,9 +20405,9 @@
         "condition_exception_language": "Students must successfully complete a minimum of three work terms in order to graduate from the Co-op program. Once the requirements are satisfied, the possibility of doing another work term is at the discretion of the Career & Co-op Centre, in consultation with the Faculty Advisor. In most cases the Co-op program requires five years to complete the degree in Economics and Finance. Students may have the option to fast track if they choose to take electives during the Spring/Summer. The regular program can be completed in four years. All Co-op placements must be approved by the Career, Co-op & Student Success Centre and the Faculty Advisor for the Economics and Finance program.",
         "legacy_behavior": "The unchanged flat compatibility planner remains available; the baseline structured requirement itself was fail-closed with no selectable structured child.",
         "academic_impact": "blocked_or_removed_student_visible_requirement",
-        "current_outcome": "manual_or_conditional",
-        "evidence_supported_classification": "manual_conditional_but_structurally_known",
-        "recommended_action": "Render the known structure and expose the attached manual condition."
+        "current_outcome": "informational",
+        "evidence_supported_classification": "informational",
+        "recommended_action": "Retain as non-selectable contextual evidence."
       },
       {
         "stable_id": "unresolved-signature-b0362cdffb529956",
@@ -21580,9 +21580,9 @@
         "condition_exception_language": "Students must successfully complete a minimum of three work terms in order to graduate from the co-op program. Once the requirements are satisfied, the possibility of doing another work term is at the discretion of the Career & Co-op Centre, in consultation with the Faculty Advisor. In most cases the co-op program requires five years to complete the degree in History. Students may have the option to fast track if they choose to take electives during the Spring/Summer. The regular program can be completed in four years. All co-op placements must be approved by the Career & Co-op Centre and the Faculty Advisor.",
         "legacy_behavior": "The unchanged flat compatibility planner remains available; the baseline structured requirement itself was fail-closed with no selectable structured child.",
         "academic_impact": "blocked_or_removed_student_visible_requirement",
-        "current_outcome": "manual_or_conditional",
-        "evidence_supported_classification": "manual_conditional_but_structurally_known",
-        "recommended_action": "Render the known structure and expose the attached manual condition."
+        "current_outcome": "informational",
+        "evidence_supported_classification": "informational",
+        "recommended_action": "Retain as non-selectable contextual evidence."
       },
       {
         "stable_id": "unresolved-signature-244e50cd03c64c64",
@@ -25302,9 +25302,34 @@
     ]
   },
   "after": {
-    "remaining_unique_signatures": 17,
-    "remaining_node_appearances": 17,
+    "remaining_unique_signatures": 25,
+    "remaining_node_appearances": 26,
     "remaining": [
+      {
+        "stable_id": "remaining-unresolved-349a89ee7a345431",
+        "owner_type": "program",
+        "owner": "Biomedical Sciences",
+        "raw_official_wording": "Archived Open Elective rules",
+        "source_url": "https://www.torontomu.ca/calendar/2024-2025/open-electives/",
+        "diagnostic": "Selection is unavailable because no authoritative list of courses has been verified for these archived rules.",
+        "node_ids": [
+          "archived-choice-candidates-3da1cd637b0d",
+          "archived-choice-candidates-b92684ae533c"
+        ],
+        "appearances": 2
+      },
+      {
+        "stable_id": "remaining-unresolved-fcb268dd1d064357",
+        "owner_type": "program",
+        "owner": "Biomedical Sciences",
+        "raw_official_wording": "Archived Open Elective rules",
+        "source_url": "https://www.torontomu.ca/calendar/2023-2024/open-elective-table/",
+        "diagnostic": "Selection is unavailable because no authoritative list of courses has been verified for these archived rules.",
+        "node_ids": [
+          "archived-choice-candidates-dcdb4e7f65b5"
+        ],
+        "appearances": 1
+      },
       {
         "stable_id": "remaining-unresolved-6b20109be77283be",
         "owner_type": "program",
@@ -25314,6 +25339,78 @@
         "diagnostic": "No equivalent course is identified by the official evidence.",
         "node_ids": [
           "equivalent-unresolved-8c8a383fc20f"
+        ],
+        "appearances": 1
+      },
+      {
+        "stable_id": "remaining-unresolved-821f3a1244ba4a8a",
+        "owner_type": "program",
+        "owner": "History and Politics and Governance Double Major",
+        "raw_official_wording": "HIS 238",
+        "source_url": "https://www.torontomu.ca/calendar/2025-2026/programs/arts/history_politics_governance/",
+        "diagnostic": "Official course reference HIS 238 is absent from the current catalogue.",
+        "node_ids": [
+          "unknown-course-30ad8301f38a"
+        ],
+        "appearances": 1
+      },
+      {
+        "stable_id": "remaining-unresolved-ee5d23c94337a59d",
+        "owner_type": "program",
+        "owner": "History and Politics and Governance Double Major",
+        "raw_official_wording": "HIS 248",
+        "source_url": "https://www.torontomu.ca/calendar/2025-2026/programs/arts/history_politics_governance/",
+        "diagnostic": "Official course reference HIS 248 is absent from the current catalogue.",
+        "node_ids": [
+          "unknown-course-31c190d8f3ff"
+        ],
+        "appearances": 1
+      },
+      {
+        "stable_id": "remaining-unresolved-3d8c19a5ba97e690",
+        "owner_type": "program",
+        "owner": "History and Politics and Governance Double Major",
+        "raw_official_wording": "HIS 279",
+        "source_url": "https://www.torontomu.ca/calendar/2025-2026/programs/arts/history_politics_governance/",
+        "diagnostic": "Official course reference HIS 279 is absent from the current catalogue.",
+        "node_ids": [
+          "unknown-course-ff1b020c4cc6"
+        ],
+        "appearances": 1
+      },
+      {
+        "stable_id": "remaining-unresolved-7e186bbf14fab607",
+        "owner_type": "program",
+        "owner": "History and Politics and Governance Double Major",
+        "raw_official_wording": "HIS 338",
+        "source_url": "https://www.torontomu.ca/calendar/2025-2026/programs/arts/history_politics_governance/",
+        "diagnostic": "Official course reference HIS 338 is absent from the current catalogue.",
+        "node_ids": [
+          "unknown-course-8e3fd9377b4b"
+        ],
+        "appearances": 1
+      },
+      {
+        "stable_id": "remaining-unresolved-50f9aba38bbdd7bf",
+        "owner_type": "program",
+        "owner": "History and Politics and Governance Double Major",
+        "raw_official_wording": "HIS 377",
+        "source_url": "https://www.torontomu.ca/calendar/2025-2026/programs/arts/history_politics_governance/",
+        "diagnostic": "Official course reference HIS 377 is absent from the current catalogue.",
+        "node_ids": [
+          "unknown-course-76df6a35f745"
+        ],
+        "appearances": 1
+      },
+      {
+        "stable_id": "remaining-unresolved-7f617eeaad4f4a06",
+        "owner_type": "program",
+        "owner": "History and Politics and Governance Double Major",
+        "raw_official_wording": "HIS 379",
+        "source_url": "https://www.torontomu.ca/calendar/2025-2026/programs/arts/history_politics_governance/",
+        "diagnostic": "Official course reference HIS 379 is absent from the current catalogue.",
+        "node_ids": [
+          "unknown-course-762704d8594a"
         ],
         "appearances": 1
       },
@@ -25512,13 +25609,15 @@
     ],
     "top_level_unresolved_placements": 0,
     "requirements_unavailable": 0,
-    "known_selectable_requirements_preserved_beside_partial_uncertainty": 1
+    "known_selectable_requirements_preserved_beside_partial_uncertainty": 2
   },
   "ui_impact": {
     "warnings_are_grouped_by": "owner + exact source URL + raw wording + diagnostic; all node IDs and occurrence provenance remain available in data",
     "warnings_per_map": {
+      "program:History and Politics and Governance Double Major": 6,
       "minor:Ethics": 4,
       "minor:News Studies": 2,
+      "program:Biomedical Sciences": 2,
       "program:Media Production": 2,
       "program:Public Administration and Governance": 2,
       "minor:Family Supports and Community Practice": 1,
@@ -25595,7 +25694,6 @@
       "program:Arts and Contemporary Studies": 0,
       "program:Biology": 0,
       "program:Biomedical Engineering": 0,
-      "program:Biomedical Sciences": 0,
       "program:Business Management": 0,
       "program:Business Technology Management": 0,
       "program:Chemical Engineering Co-operative Program": 0,
@@ -25624,7 +25722,6 @@
       "program:Health Administration": 0,
       "program:History": 0,
       "program:History and Philosophy Double Major": 0,
-      "program:History and Politics and Governance Double Major": 0,
       "program:History and Sociology Double Major": 0,
       "program:Hospitality and Tourism Management": 0,
       "program:Image Arts": 0,
@@ -25659,10 +25756,10 @@
       "program:Undeclared Engineering (First Year Studies Only)": 0,
       "program:Urban and Regional Planning": 0
     },
-    "maximum_warnings_on_one_map": 4,
+    "maximum_warnings_on_one_map": 6,
     "median_warnings_per_map": 0,
-    "maps_with_zero_warnings": 130,
-    "maps_with_at_least_one_warning": 11,
+    "maps_with_zero_warnings": 128,
+    "maps_with_at_least_one_warning": 13,
     "maps_total": 141,
     "any_map_unusable_or_substantially_incomplete": false,
     "baseline_ungrouped_warning_count": 1036,
